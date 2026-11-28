@@ -4,7 +4,7 @@ summary: "At the Israel Junior Judo Championship in Ra'anana the club finished s
 date: 2026-11-27
 author: ilana-kratysh
 cover: cover.jpg
-cover_alt: "Two judoka with medals on the podium, Israel Junior Championship 2026"
+cover_alt: "Athletes with medals on the podium, Israel Junior Championship"
 hero: { eyebrow: "Israel Junior Championship", rank: "#2", headline: "Second place in Israel", subline: "in the club rankings", wide: wide.jpg }
 medals: { gold: 2, silver: 2, bronze: 1, note: "one 5th place and one 7th place" }
 results:
@@ -24,8 +24,14 @@ results:
       - { name: "Liza Lazar", weight: "up to 48 kg", years: "third place" }
 gallery:
   - src: photo-01.jpg
-    alt: "Two judoka with gold and silver medals on the podium"
+    alt: "Four medallists on the podium in front of the Israel Judo Association logo"
   - src: photo-02.jpg
+    alt: "Women's podium with gold, silver and bronze"
+  - src: photo-03.jpg
+    alt: "Men's podium, Israel Junior Championship"
+  - src: photo-04.jpg
+    alt: "Two judoka with gold and silver medals on the podium"
+  - src: photo-05.jpg
     alt: "Club medal table: Unifight Haifa in second place"
 ---
 
