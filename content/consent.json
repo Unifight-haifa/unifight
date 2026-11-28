@@ -144,6 +144,12 @@
     "c-2026-003"
    ]
   },
+  "src/content/news/2026-11-27-juniors-championship/wide.jpg": {
+   "minors": true,
+   "consents": [
+    "c-2026-003"
+   ]
+  },
   "src/content/news/2026-11-27-juniors-championship/photo-01.jpg": {
    "minors": true,
    "consents": [
@@ -151,13 +157,25 @@
    ]
   },
   "src/content/news/2026-11-27-juniors-championship/photo-02.jpg": {
-   "minors": false
-  },
-  "src/content/news/2026-11-27-juniors-championship/wide.jpg": {
    "minors": true,
    "consents": [
     "c-2026-003"
    ]
+  },
+  "src/content/news/2026-11-27-juniors-championship/photo-03.jpg": {
+   "minors": true,
+   "consents": [
+    "c-2026-003"
+   ]
+  },
+  "src/content/news/2026-11-27-juniors-championship/photo-04.jpg": {
+   "minors": true,
+   "consents": [
+    "c-2026-003"
+   ]
+  },
+  "src/content/news/2026-11-27-juniors-championship/photo-05.jpg": {
+   "minors": false
   }
  }
 }
