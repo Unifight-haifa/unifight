@@ -10,8 +10,10 @@ interface Props {
   hero: { eyebrow: string; rank: string; headline: string; subline?: string; wide?: ImageMetadata };
 }
 const { slug, date, cover, coverAlt, hero } = Astro.props;
-const src = (img: ImageMetadata, widths: number[]) =>
-  getImage({ src: img, widths: widths.filter((w) => w <= img.width), format: 'webp' });
+const src = (img: ImageMetadata, widths: number[]) => {
+  const fit = widths.filter((w) => w <= img.width);
+  return getImage({ src: img, widths: fit.length ? fit : [img.width], format: 'webp' });
+};
 // portrait cover on phones, the optional landscape shot from 700px up
 const tall = await src(cover, [480, 800, 1200]);
 const wide = hero.wide && (await src(hero.wide, [1280, 1920, 2048]));
