@@ -14,3 +14,5 @@ incoming/
 # secrets, archive, source media: local only
 private/
 unifight-secrets/
+# webp copies scripts/landing/build.py makes on each gen
+public/_img/
