@@ -1,0 +1,137 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import Base from '../../../layouts/Base.astro';
+import PageHead from '../../../components/PageHead.astro';
+import JsonLd from '../../../components/JsonLd.astro';
+import { LANGS, t, type Lang } from '../../../i18n/ui';
+import { phone } from '../../../lib/site';
+import { schedules, venues } from '../../../lib/changes';
+import { gradeLabel } from '../../../lib/schedule-changes.mjs';
+import geo from '../../../../content/venues-geo.json';
+import '../../../styles/landing.css';
+import '../../../styles/news.css';
+import '../../../styles/club.css';
+
+type V = keyof typeof venues;
+const coaches = import.meta.glob<{ name: Record<Lang, string> }>('../../../../content/coaches/*.json', { eager: true, import: 'default' });
+const sessions = Object.entries(schedules).flatMap(([cid, sd]) => sd.sessions.map((s: any) => ({ cid, sd, s })));
+const used = [...new Set(sessions.map((x) => x.s.venue as V))];
+
+// one page per hall that has classes, so a search for judo in that neighbourhood lands here
+export function getStaticPaths() {
+  const halls = [...new Set(Object.values(schedules).flatMap((sd) => sd.sessions.map((s: any) => s.venue)))];
+  return LANGS.flatMap((lang) => halls.map((venue) => ({ params: { lang, venue } })));
+}
+
+const lang = Astro.params.lang as Lang;
+const id = Astro.params.venue as V;
+const v = venues[id];
+const name = v[lang];
+const city = v.address[lang].split(', ').at(-1)!;
+const rows = sessions
+  .filter((x) => x.s.venue === id)
+  .sort((a, b) => a.s.day - b.s.day || a.s.start.localeCompare(b.s.start))
+  .map(({ cid, sd, s }) => ({
+    day: sd.days[lang][s.day],
+    time: `${s.start}–${s.end}`,
+    who: s.audience ? sd.audiences[s.audience][lang] : s.grades ? gradeLabel(s.grades, sd.grade_letters_he, lang) : '',
+    kind: sd.kinds[s.kind][lang],
+    coach: coaches[`../../../../content/coaches/${cid}.json`].name[lang],
+  }));
+const groups = [...new Set(rows.map((r) => r.who).filter(Boolean))];
+const coachNames = [...new Set(rows.map((r) => r.coach))];
+const days = [...new Set(rows.map((r) => r.day))];
+const multi = coachNames.length > 1;
+
+const s = {
+  he: {
+    title: `חוג ג׳ודו ב${name}, ${city}`,
+    h1: `ג׳ודו ב${name}`,
+    desc: `אימוני ג׳ודו ב${name}, ${v.address.he}. קבוצות: ${groups.join(', ')}. מאמנים: ${coachNames.join(', ')}.`,
+    with: 'עם', sched: 'לוח האימונים', day: 'יום', time: 'שעה', who: 'קבוצה', coach: 'מאמן',
+    where: 'איך מגיעים', bus: 'בתחבורה ציבורית', cal: 'הוספה ליומן',
+    join: 'כתבו לנו בוואטסאפ', form: 'השארת פרטים', others: 'אולמות נוספים',
+    wa: `שלום, אשמח לפרטים על אימוני הג׳ודו ב${name}`,
+  },
+  ru: {
+    title: `Секция дзюдо — ${name}, ${city}`,
+    h1: `Дзюдо — ${name}`,
+    desc: `Тренировки по дзюдо: ${name}, ${v.address.ru}. Группы: ${groups.join(', ')}. Тренеры: ${coachNames.join(', ')}.`,
+    with: 'Тренер:', sched: 'Расписание', day: 'День', time: 'Время', who: 'Группа', coach: 'Тренер',
+    where: 'Как добраться', bus: 'Общественным транспортом', cal: 'Добавить в календарь',
+    join: 'Написать в WhatsApp', form: 'Оставить заявку', others: 'Другие залы',
+    wa: `Здравствуйте, хочу узнать о тренировках по дзюдо: ${name}`,
+  },
+  en: {
+    title: `Judo classes at ${name}, ${city}`,
+    h1: `Judo at ${name}`,
+    desc: `Judo training at ${name}, ${v.address.en}. Groups: ${groups.join(', ')}. Coaches: ${coachNames.join(', ')}.`,
+    with: 'Coach:', sched: 'Schedule', day: 'Day', time: 'Time', who: 'Group', coach: 'Coach',
+    where: 'Getting there', bus: 'By public transport', cal: 'Add to calendar',
+    join: 'Message us on WhatsApp', form: 'Leave your details', others: 'Other halls',
+    wa: `Hello, I'd like details about judo classes at ${name}`,
+  },
+}[lang];
+
+const title = `${s.title} · ${t(lang, 'siteName')}`;
+const q = encodeURIComponent(v.address.he);
+const home = getRelativeLocaleUrl(lang);
+const abs = (p: string) => new URL(p, Astro.site).href;
+const g = geo[id as keyof typeof geo];
+const [streetAddress] = v.address[lang].split(/, (?=[^,]+$)/);
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'SportsActivityLocation',
+  name: `${t(lang, 'siteName')} · ${name}`,
+  url: abs(getRelativeLocaleUrl(lang, `venues/${id}/`)),
+  telephone: phone.ld,
+  address: { '@type': 'PostalAddress', streetAddress, addressLocality: city, addressCountry: 'IL' },
+  ...(g ? { geo: { '@type': 'GeoCoordinates', latitude: g.lat, longitude: g.lng } } : {}),
+  parentOrganization: { '@id': abs(`${import.meta.env.BASE_URL}#club`) },
+};
+---
+<Base lang={lang} title={title} description={s.desc}>
+  <Fragment slot="head">
+    <PageHead lang={lang} path={`venues/${id}/`} title={title} desc={s.desc} />
+    <JsonLd data={ld} />
+  </Fragment>
+  <div class="news club">
+    <h1 class="h2">{s.h1}</h1>
+    <p class="lead">{v.address[lang]}</p>
+    <p class="club-empty">{groups.join(' · ')} — {days.join(', ')}</p>
+    {!multi && <p class="club-empty">{s.with} {coachNames[0]}</p>}
+    <p class="cta-row">
+      <a class="btn btn-wa" href={`${phone.wa}?text=${encodeURIComponent(s.wa)}`} rel="noopener" data-ga="whatsapp_click" data-ga-placement="venue">{s.join}</a>
+      <a class="btn btn-ghost" href={`${home}#lead`}>{s.form}</a>
+    </p>
+    <section aria-labelledby="sched">
+      <h2 class="h3" id="sched">{s.sched}</h2>
+      <table class="venue-sched">
+        <thead><tr><th scope="col">{s.day}</th><th scope="col">{s.time}</th><th scope="col">{s.who}</th>{multi && <th scope="col">{s.coach}</th>}</tr></thead>
+        <tbody>
+          {rows.map((r) => <tr><td>{r.day}</td><td><bdi dir="ltr">{r.time}</bdi></td><td>{[r.who, r.kind].filter(Boolean).join(' · ')}</td>{multi && <td>{r.coach}</td>}</tr>)}
+        </tbody>
+      </table>
+      <a class="news-back" href={`${home}schedule/${id}.ics`}>{s.cal}</a>
+    </section>
+    <section aria-labelledby="where">
+      <h2 class="h3" id="where">{s.where}</h2>
+      <p class="v-links">
+        <a href={`https://www.google.com/maps/search/?api=1&query=${q}`} target="_blank" rel="noopener">Google Maps</a>
+        <a href={`https://waze.com/ul?q=${q}&navigate=yes`} target="_blank" rel="noopener">Waze</a>
+        <a href={`https://www.google.com/maps/dir/?api=1&destination=${q}&travelmode=transit`} target="_blank" rel="noopener">{s.bus}</a>
+      </p>
+    </section>
+    <section aria-labelledby="others">
+      <h2 class="h3" id="others">{s.others}</h2>
+      <p class="v-links">
+        {used.filter((o) => o !== id).map((o) => <a href={getRelativeLocaleUrl(lang, `venues/${o}/`)}>{venues[o][lang]}</a>)}
+      </p>
+    </section>
+  </div>
+</Base>
+<style>
+  .venue-sched { inline-size: 100%; border-collapse: collapse; margin-block: 12px 16px; }
+  .venue-sched :is(th, td) { padding: 10px 8px; border-block-end: 1px solid var(--line); text-align: start; }
+  .venue-sched th { color: var(--mute); font-weight: 500; }
+</style>

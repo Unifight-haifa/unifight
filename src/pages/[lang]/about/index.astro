@@ -66,7 +66,7 @@ const cities = [...new Set(Object.values(venues).map((v) => v.address[lang].spli
 const events = [...tournaments].sort((a, b) => b.date.localeCompare(a.date));
 const stats = published(site.achievements.stats) as { value: string; label: T }[];
 const home = getRelativeLocaleUrl(lang);
-const title = `${meta.title[lang]} · ${t(lang, 'siteName')}`;
+const title = `${meta.seo[lang]} · ${t(lang, 'siteName')}`;
 const abs = (p: string) => new URL(p, Astro.site).href;
 const ld = {
   '@context': 'https://schema.org',
