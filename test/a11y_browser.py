@@ -31,10 +31,9 @@ with sync_playwright() as p:
                     page.keyboard.press("Escape")
                     assert not page.evaluate("document.querySelector('.menu').open"), f"{lang}: Esc left the menu open"
                     assert page.evaluate("document.activeElement.matches('.menu summary')"), lang
-                    # the pause button stops every endless animation (WCAG 2.2.2)
-                    page.click(".tk-pause")
+                    # nothing on the landing loops forever, so no pause control is needed (WCAG 2.2.2)
                     looping = page.evaluate("document.getAnimations().filter(a => a.playState === 'running' && a.effect.getTiming().iterations === Infinity).length")
-                    assert looping == 0, f"{lang}: {looping} animations still running after pause"
+                    assert looping == 0, f"{lang}: {looping} endless animations on the landing"
                     # the film loop starts in view and has its own pause button
                     page.evaluate("document.querySelector('.film-v').scrollIntoView({block: 'center'})")
                     page.wait_for_function("!document.querySelector('.film-v').paused")

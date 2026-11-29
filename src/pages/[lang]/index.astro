@@ -16,6 +16,7 @@ import { GA_ID } from '../../lib/analytics';
 import { CHANGES, TODAY, schedules } from '../../lib/changes';
 import { GATE_JS, fillSchedule, renderSchedule } from '../../lib/schedule-changes.mjs';
 import '../../styles/landing.css';
+import '../../styles/calm.css';
 
 export function getStaticPaths() {
   return i18n!.locales.map((lang) => ({ params: { lang } }));
