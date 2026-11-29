@@ -707,7 +707,7 @@ def branches():
             ds = sorted({s["day"] for sc in SCHEDS.values() for s in sc["sessions"] if s["venue"] == k})
             days = "".join(f'<span data-l="{l}">{" · ".join(DAY_SHORT[l][d] for d in ds)}</span>' for l in LANGS)
             v += (f'<article class="venue rv" id="v-{k}" style="--vc:{VENUE_COLOR[k]}"><span class="v-i" aria-hidden="true">{i:02}</span>'
-                  f'<h4 class="h3">{t({l: vn[l] for l in LANGS})}</h4><p class="v-addr">{t(vn["address"])}</p><p class="v-note">{t(BR_UI["days"])}: {days}</p>'
+                  f'<h4 class="h3"><a href="venues/{k}/">{t({l: vn[l] for l in LANGS})}</a></h4><p class="v-addr">{t(vn["address"])}</p><p class="v-note">{t(BR_UI["days"])}: {days}</p>'
                   f'<div class="v-links"><a href="https://www.google.com/maps/search/?api=1&amp;query={q}" target="_blank" rel="noopener" {ga("map_open", venue=k, provider="google_maps")}>Google Maps</a>'
                   f'<a href="https://waze.com/ul?q={q}&amp;navigate=yes" target="_blank" rel="noopener" {ga("map_open", venue=k, provider="waze")}>Waze</a>'
                   f'<a href="https://www.google.com/maps/dir/?api=1&amp;destination={q}&amp;travelmode=transit" target="_blank" rel="noopener" {ga("map_open", venue=k, provider="transit")}>{t(BR_UI["bus"])}</a>'

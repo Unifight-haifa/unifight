@@ -39,7 +39,7 @@ const abs = (path: string) => new URL(path, Astro.site).href;
 const LOCALE = { he: 'he_IL', ru: 'ru_RU', en: 'en_US' };
 // the map is an Astro component, so it is slotted into the generated HTML at a marker
 const [beforeMap, afterMap] = body.split('<!--VENUE_MAP-->');
-const title = `${site.club.name[lang]} · ${site.hero.headline[lang]}`;
+const title = `${site.pages.home.seo[lang]} · ${site.club.name[lang]}`;
 const desc = site.hero.subline[lang];
 // SportsClub alone has no `sport`; that comes from SportsOrganization
 const club = {
@@ -67,7 +67,7 @@ const club = {
   }),
 };
 ---
-<Base lang={lang} bare>
+<Base lang={lang} title={title} bare>
   <Fragment slot="head">
     <meta name="description" content={desc} />
     <link rel="canonical" href={abs(getRelativeLocaleUrl(lang))} />

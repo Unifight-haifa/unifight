@@ -9,6 +9,11 @@
    "he": "מועדון הג׳ודו יוניפייט חיפה: העמותה, ההנהלה והמאמנים, הענפים, האולמות והתחרויות שארגנו.",
    "ru": "Клуб дзюдо «Юнифайт Хайфа»: амута, руководство и тренеры, виды спорта, залы и турниры, которые мы провели.",
    "en": "The Unifight Haifa judo club: the association, its leadership and coaches, disciplines, venues and the tournaments we have run."
+  },
+  "seo": {
+   "he": "מועדון ג׳ודו בחיפה: המאמנים, האולמות והעמותה",
+   "ru": "Клуб дзюдо в Хайфе: тренеры, залы и амута",
+   "en": "Judo club in Haifa: coaches, venues and the association"
   }
  },
  "contact": {
@@ -16,6 +21,11 @@
    "he": "איך יוצרים קשר עם מועדון הג׳ודו יוניפייט חיפה: וואטסאפ, טלפונים, מייל, כתובות האולמות ומפה.",
    "ru": "Как связаться с клубом дзюдо «Юнифайт Хайфа»: WhatsApp, телефоны, почта, адреса залов и карта.",
    "en": "How to reach the Unifight Haifa judo club: WhatsApp, phones, email, venue addresses and a map."
+  },
+  "seo": {
+   "he": "הרשמה לג׳ודו בחיפה: טלפון, וואטסאפ וכתובות",
+   "ru": "Записаться на дзюдо в Хайфе: телефон, WhatsApp, адреса",
+   "en": "Join judo in Haifa: phone, WhatsApp and addresses"
   }
  },
  "achievements": {
@@ -78,6 +88,13 @@
    "he": "כתובות ומפה של מקומות האימון של יוניפייט חיפה.",
    "ru": "Адреса и карта мест тренировок «Юнифайт Хайфа».",
    "en": "Addresses and a map of Unifight Haifa training venues."
+  }
+ },
+ "home": {
+  "seo": {
+   "he": "ג׳ודו בחיפה לילדים, לנוער ולמבוגרים",
+   "ru": "Дзюдо в Хайфе для детей, подростков и взрослых",
+   "en": "Judo in Haifa for kids, teens and adults"
   }
  }
 }
