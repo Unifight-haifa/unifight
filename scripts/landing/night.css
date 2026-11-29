@@ -295,8 +295,7 @@ html[lang=he] .r-day{font-weight:400}
 /* branches */
 .br-grid{display:grid;gap:28px}
 .venues{display:grid;gap:12px}
-.venue{position:relative;padding:22px 22px 22px;border:1px solid var(--line);background:rgba(10,9,8,.75);display:grid;gap:6px;padding-inline-start:78px}
-.v-i{position:absolute;inset-inline-start:22px;top:20px;font:600 34px/1 var(--num);color:var(--red-3)}
+.venue{position:relative;padding:16px 18px;border:1px solid var(--line);background:rgba(10,9,8,.75);display:grid;gap:4px}
 .v-note{color:var(--gold);font-size:14px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
 .hoods{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin-block-start:22px}
 .hoods li{padding:8px 14px;border:1px solid rgba(243,234,216,.22);font-size:15px;background:rgba(10,9,8,.6)}

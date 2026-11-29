@@ -10,12 +10,15 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import Base from '../../layouts/Base.astro';
 import VenueMap from '../../components/VenueMap.astro';
 import JsonLd from '../../components/JsonLd.astro';
+import NewsCards from '../../components/NewsCards.astro';
 import VideoModal from '../../components/VideoModal.astro';
 import { LANGS, t, type Lang } from '../../i18n/ui';
 import { GA_ID } from '../../lib/analytics';
+import { getPosts } from '../../lib/news';
 import { CHANGES, TODAY, schedules } from '../../lib/changes';
 import { GATE_JS, fillSchedule, renderSchedule } from '../../lib/schedule-changes.mjs';
 import '../../styles/landing.css';
+import '../../styles/news.css';
 import '../../styles/calm.css';
 
 export function getStaticPaths() {
@@ -38,7 +41,9 @@ body = fillSchedule(body, renderSchedule(CHANGES, lang, TODAY, schedules, venues
 const abs = (path: string) => new URL(path, Astro.site).href;
 const LOCALE = { he: 'he_IL', ru: 'ru_RU', en: 'en_US' };
 // the map is an Astro component, so it is slotted into the generated HTML at a marker
-const [beforeMap, afterMap] = body.split('<!--VENUE_MAP-->');
+const [beforeNews, rest] = body.split('<!--NEWS-->');
+const [beforeMap, afterMap] = rest.split('<!--VENUE_MAP-->');
+const posts = (await getPosts()).filter((p) => p.lang[lang]).slice(0, 3);
 const title = `${site.pages.home.seo[lang]} · ${site.club.name[lang]}`;
 const desc = site.hero.subline[lang];
 // SportsClub alone has no `sport`; that comes from SportsOrganization
@@ -90,6 +95,9 @@ const club = {
     <Font cssVariable="--font-playfair" />
     <Font cssVariable="--font-frank" />
   </Fragment>
+  <Fragment set:html={beforeNews} />
+  <NewsCards lang={lang} posts={posts} h="h3" />
+  <p class="more-link"><a class="btn btn-ghost" href={getRelativeLocaleUrl(lang, 'news/')}>{t(lang, 'newsAll')} <span aria-hidden="true">{lang === 'he' ? '←' : '→'}</span></a></p>
   <Fragment set:html={beforeMap} />
   <VenueMap lang={lang} />
   <Fragment set:html={afterMap} />

@@ -1,0 +1,31 @@
+---
+import { Image } from 'astro:assets';
+import type { Lang } from '../i18n/ui';
+import { fmtDate, postPath, type Post } from '../lib/news';
+
+interface Props {
+  lang: Lang;
+  posts: Post[];
+  h?: 'h2' | 'h3';
+}
+const { lang, posts, h: H = 'h2' } = Astro.props;
+---
+<ul class="news-list">
+  {posts.map((p) => {
+    const d = p.lang[lang].data;
+    return (
+      <li class="news-card">
+        <a href={postPath(lang, p.slug)} data-vt={p.slug}>
+          <Image src={d.cover} alt={d.cover_alt ?? ''} widths={[400, 800]} sizes="(min-width: 900px) 400px, 100vw" />
+          <time datetime={d.date.toISOString().slice(0, 10)}>{fmtDate(d.date, lang)}</time>
+          <H class="h3">{d.title}</H>
+          <p>{d.summary}</p>
+        </a>
+      </li>
+    );
+  })}
+</ul>
+<script is:inline>
+  // the clicked card's title takes the post h1's view-transition-name, so it morphs into the header
+  (() => { let named; document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[data-vt]'); if (!a) return; if (named) named.style.viewTransitionName = ''; named = a.querySelector('.h3'); named.style.viewTransitionName = 'news-' + a.dataset.vt; }); })();
+</script>

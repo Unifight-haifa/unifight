@@ -24,9 +24,6 @@
     const m = document.querySelector('.menu[open]');
     if (e.key === 'Escape' && m) { m.open = false; m.querySelector('summary').focus(); }
   });
-  document.querySelector('.tk-pause')?.addEventListener('click', e => {
-    e.currentTarget.setAttribute('aria-pressed', H.classList.toggle('still'));
-  });
 
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => es.forEach(e => {

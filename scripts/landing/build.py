@@ -289,12 +289,6 @@ def film():
 </section>'''
 
 
-def ticker():
-    ks = ["七転八起", "柔道", "礼"]
-    items = "".join(f'<span class="tk-t">{t(tl)}</span><span class="tk-k kj">{k}</span>' for tl, k in zip(C["taglines"], ks))
-    # WCAG 2.2.2: endless motion needs a pause; the same button stills the grain and petals
-    return (f'<div class="ticker"><div class="ticker-track" aria-hidden="true">{items}{items}{items}{items}</div>'
-            f'<button type="button" class="tk-pause" aria-pressed="false" {attr("aria-label", A11Y["pause"])}></button></div>')
 
 
 ICON_K = {"bow": "礼", "belt": "帯", "fall": "受", "balance": "体", "handshake": "友", "rise": "起"}
@@ -412,14 +406,12 @@ def achievements():
     a = C["achievements"]
     stats = "".join(f'<div class="stat rv"><span class="num">{ltr(s["value"])}</span><p>{t(s["label"])}</p></div>' for s in a["stats"])
     hls = ""
-    for h in newest(a["highlights"]):
+    for h in newest(a["highlights"])[:3]:
         sp = split_dash(h["title"])
         title = (f'<span class="hl-who">{t(sp[0])}</span><h3 class="h3 hl-t">{t(sp[1])}</h3>' if sp
                  else f'<h3 class="h3 hl-t">{t(h["title"])}</h3>')
         mark = '<span class="hl-k kj" aria-hidden="true">五輪</span>' if h["kind"] == "olympic" else ""
         hls += f'<article class="hl hl-{h["kind"]} rv">{mark}<span class="hl-y">{ltr(h["year"])}</span>{title}<p>{t(h["detail"])}</p></article>'
-    more = "".join(f'<li><span class="mr-y">{ltr(m["year"])}</span><span>{t(m["text"])}</span></li>' for m in newest(a["more_results"]))
-    pics = "".join(img(n, "pic", sizes=HALF) for n in ["medals-kids.jpg", "intl-medals.jpg", "result-cadets-trio.jpg", "hadera-team.jpg"])
     return f'''
 <section class="sec ach" id="achievements">
  <div class="ach-bg">{img("medals-team.jpg")}</div>
@@ -427,23 +419,14 @@ def achievements():
   {head("achievements", "一本", a["title"], a["intro"])}
   <div class="stats">{stats}</div>
   <div class="hl-grid">{hls}</div>
-  <div class="more-wrap">
-   <ul class="more-list rv">{more}</ul>
-   <div class="ach-pics rv">{pics}</div>
-  </div>
   {more_link(a, "achievements/")}
-  <div class="cta-band rv">
-   <p class="cta-line">{t(C["taglines"][2])}</p>
-   <div class="cta-row"><a class="btn btn-wa btn-lg" href="{html.escape(hero["cta_primary"]["href"])}">{t(hero["cta_primary"])} {ARROW}</a></div>
-  </div>
  </div>
 </section>'''
 
 
 def history():
     hi = C["history"]
-    items = "".join(f'<li class="tl-i rv"><span class="tl-y">{ltr(i["year"])}</span><h3 class="h3 tl-t">{t(i["title"])}</h3><p>{t(i["text"])}</p></li>' for i in hi["items"])
-    strip = "".join(f'<figure>{img(n, "pic", sizes="(max-width: 700px) 70vw, 300px")}</figure>' for n in C["photos"]["gallery_strip"] if n != IMAGES["hero"]["src"])
+    items = "".join(f'<li class="tl-i rv"><span class="tl-y">{ltr(i["year"])}</span><h3 class="h3 tl-t">{t(i["title"])}</h3><p>{t(i["text"])}</p></li>' for i in hi["items"][:3])
     return f'''
 <section class="sec tatami" id="history">
  <div class="wrap">
@@ -455,7 +438,6 @@ def history():
   </div>
   {more_link(hi, "history/")}
  </div>
- <div class="strip" tabindex="0" role="region" {attr("aria-label", A11Y["gallery"])}>{strip}</div>
 </section>'''
 
 
@@ -467,19 +449,24 @@ def tournaments():
         part = f'<span class="tour-num">{ltr(o["participants"])}</span>' if o["participants"] else ""
         cards += (f'<article class="tour rv">{img(bg[o["id"]], "tour-img")}<span class="tag">{ltr(o["year"])}</span>{part}'
                   f'<h3 class="h3 tour-t">{t(o["name"])}</h3><p class="tour-pl">{t(o["place"])}</p><p>{t(o["text"])}</p></article>')
-    s = to["sumo"]
-    pics = "".join(img(n, "pic", sizes="(max-width: 700px) 30vw, 370px") for n in ["tour-kids-warmup.jpg", "result-jfp-haifa.jpg", "tour-hadera-arena.jpg"])
     return f'''
 <section class="sec" id="tournaments">
  <div class="wrap">
   {head("tournaments", "試合", to["title"], to["intro"])}
   <div class="t-grid">{cards}</div>
-  <p class="more-ph">{t(to["earlier_editions"])}</p>
-  <div class="t-pics rv">{pics}</div>
-  <article class="sumo rv"><div class="sumo-k kj" aria-hidden="true"><span>相撲</span></div>
-   <div class="sumo-b"><h3 class="h3 sumo-t">{t(s["title"])}</h3>
-   <p>{t(s["text"])}</p></div></article>
   {more_link(to, "tournaments/")}
+ </div>
+</section>'''
+
+
+def news():
+    n = nav_label("news")
+    # src/pages/[lang]/index.astro puts the newest posts at the marker
+    return f'''
+<section class="sec" id="news">
+ <div class="wrap">
+  {head("news", "", {l: n[l] for l in LANGS})}
+  <!--NEWS-->
  </div>
 </section>'''
 
@@ -721,20 +708,15 @@ def cal(k):
 
 def branches():
     b = C["branches"]
-    v, i = "", 0
+    v = ""
     for c, vs in by_city():
         v += f'<h3 class="v-city">{t(c)}</h3><div class="venues v4">'
         for k, vn in vs:
-            i += 1
-            q = urllib.parse.quote(vn["address"]["he"])
             ds = sorted({s["day"] for sc in SCHEDS.values() for s in sc["sessions"] if s["venue"] == k})
             days = "".join(f'<span data-l="{l}">{" · ".join(DAY_SHORT[l][d] for d in ds)}</span>' for l in LANGS)
-            v += (f'<article class="venue rv" id="v-{k}" style="--vc:{VENUE_COLOR[k]}"><span class="v-i" aria-hidden="true">{i:02}</span>'
+            v += (f'<article class="venue rv" id="v-{k}" style="--vc:{VENUE_COLOR[k]}">'
                   f'<h4 class="h3"><a href="venues/{k}/">{t({l: vn[l] for l in LANGS})}</a></h4><p class="v-addr">{t(vn["address"])}</p><p class="v-note">{t(BR_UI["days"])}: {days}</p>'
-                  f'<div class="v-links"><a href="https://www.google.com/maps/search/?api=1&amp;query={q}" target="_blank" rel="noopener" {ga("map_open", venue=k, provider="google_maps")}>Google Maps</a>'
-                  f'<a href="https://waze.com/ul?q={q}&amp;navigate=yes" target="_blank" rel="noopener" {ga("map_open", venue=k, provider="waze")}>Waze</a>'
-                  f'<a href="https://www.google.com/maps/dir/?api=1&amp;destination={q}&amp;travelmode=transit" target="_blank" rel="noopener" {ga("map_open", venue=k, provider="transit")}>{t(BR_UI["bus"])}</a>'
-                  f'<a href="#lead" data-hall="{k}">{t(BR_UI["form"])}</a>{cal(k) if ds else ""}{hall_group(k, vn)}</div></article>')
+                  f'<div class="v-links"><a href="#lead" data-hall="{k}">{t(BR_UI["form"])}</a>{cal(k) if ds else ""}{hall_group(k, vn)}</div></article>')
         v += '</div>'
     nb = "".join(f'<li>{t(n["name"])}</li>' for n in b["neighbourhoods"])
     return f'''
@@ -818,7 +800,7 @@ JS = (HERE / "night.js").read_text()
 def render(site):
     global SITE, PFX
     SITE, PFX = site, ("%BASE%" if site else "")  # the site build swaps in its base path
-    body = kanji(header() + '\n<main id="main">' + hero_sec() + ticker() + film() + parents() + coaches() + achievements() + history() + tournaments() + camps() + schedule() + first_class() + branches() + contact() + "\n</main>" + footer(), "mincho")
+    body = kanji(header() + '\n<main id="main">' + hero_sec() + film() + news() + parents() + coaches() + achievements() + history() + tournaments() + camps() + schedule() + first_class() + branches() + contact() + "\n</main>" + footer(), "mincho")
     return body + kanji_defs(body)
 
 

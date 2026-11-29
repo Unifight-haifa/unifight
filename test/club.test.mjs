@@ -157,7 +157,7 @@ test('sitemap, landing nav and "more" links reach the new pages', () => {
   for (const [l] of LANGS) for (const p of PAGES) assert.match(xml, new RegExp(`<loc>[^<]*/${l}/${p}</loc>`), `${l}/${p}`);
   const landing = read('he/index.html');
   for (const p of ['history/', 'achievements/', 'tournaments/', 'nivheret/', 'contact/', 'belts/', 'techniques/']) assert.ok(landing.includes(`href="${p}"`), p);
-  assert.equal(landing.match(/class="more-link"/g).length, 4);
+  assert.equal(landing.match(/class="more-link"/g).length, 5);
 });
 
 test('achievement cards show a photo only when its photo_source says why it matches', () => {
@@ -307,7 +307,6 @@ test('dated lists in dist read newest first, undated last', () => {
     const tours = read(`${l}/tournaments/index.html`);
     const checks = {
       'home highlights': lists(home, 'id="achievements"', '</section>', /class="hl-y">(.*?)<\/span>/g),
-      'home more results': lists(home, 'id="achievements"', '</section>', /class="mr-y">(.*?)<\/span>/g),
       'home tournaments': lists(home, 'id="tournaments"', '</section>', /class="tag">(.*?)<\/span>/g),
       'home camps': lists(home, 'id="camps"', '<div class="jsport">', /class="tag">(.*?)<\/span>/g),
       'home J-Sport camps': lists(home, '<div class="jsport">', '</section>', /class="js-w">(.*?)<\/span>/g),
