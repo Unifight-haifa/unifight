@@ -62,7 +62,7 @@ const meta = site.pages.contact;
 
 const co = site.contact;
 const heading = site.nav.find((n) => n.id === 'contact')![lang];
-const title = `${heading} · ${t(lang, 'siteName')}`;
+const title = `${meta.seo[lang]} · ${t(lang, 'siteName')}`;
 const wa = `${phone.wa}?text=${encodeURIComponent(s.msg)}`;
 const social = co.social.filter((x) => !('placeholder' in x) && x.url);
 const PROVIDERS = ['google_maps', 'waze', 'transit'];
