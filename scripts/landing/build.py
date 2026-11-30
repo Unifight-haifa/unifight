@@ -4,7 +4,7 @@
 Default: writes src/generated/*, src/styles/landing.css for the Astro site.
 --preview DIR: also writes a single-file preview (images resolve against public/).
 """
-import html, json, re, sys, urllib.parse
+import base64, html, io, json, re, sys, urllib.parse
 from pathlib import Path
 from PIL import Image
 
@@ -107,7 +107,7 @@ def attr(name, o):
     return f'{name}="{html.escape(o["en"])}"'
 
 
-def img(name, cls="", eager=False, alt=None):
+def img(name, cls="", eager=False, alt=None, sizes=None):
     """alt: {he, ru, en}, or "" for decorative; photos default to content's photos.alt."""
     p = name if "/" in name else f"img-night/{name}"
     if p not in USED:
@@ -116,7 +116,30 @@ def img(name, cls="", eager=False, alt=None):
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
     a = PHOTO_ALT.get(Path(name).name, "") if alt is None else alt
     a = f'alt="{html.escape(a)}"' if isinstance(a, str) else attr("alt", a)
-    return f'<img class="{cls}" src="{PFX}{p}" width="{w}" height="{h}" {a} {load} decoding="async">'
+    return (f'<img class="{cls}" src="{PFX}{p}" srcset="{srcset(p, w, h)}" sizes="{sizes or SIZES.get(cls, "100vw")}" '
+            f'width="{w}" height="{h}" {a} {load} decoding="async">')
+
+
+# widest each class renders (measured at 390 and 1440 px); the browser picks a copy from it
+HALF = "(max-width: 700px) 42vw, 280px"
+SIZES = {"ava-i": "68px", "portrait": "320px", "pic": "(max-width: 700px) 90vw, 480px", "tour-img": "(max-width: 700px) 90vw, 360px"}
+
+
+def srcset(p, w, h):
+    return ", ".join(f"{PFX}{v} {vw}w" for v, vw in webp(p, w, h))
+
+
+def webp(p, w, h):
+    """WebP copies at 320, 640 and full width under public/_img/ (gitignored, made on each gen)."""
+    out = []
+    for vw in [x for x in (320, 640) if x < w] + [w]:
+        rel = f"_img/{Path(p).with_suffix('')}-{vw}.webp"
+        dst = PUB / rel
+        if not dst.exists() or dst.stat().st_mtime < (PUB / p).stat().st_mtime:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            Image.open(PUB / p).convert("RGB").resize((vw, round(h * vw / w)), Image.LANCZOS).save(dst, "WEBP", quality=78)
+        out.append((rel, vw))
+    return out
 
 
 def slot(name, cls="", eager=False):
@@ -213,7 +236,7 @@ def header():
     return f'''
 <header class="hd" id="hd">
  <div class="hd-in">
-  <a class="brand" href="#top"><span class="plate"><img src="{PFX}{LOGO}" width="256" height="256" alt=""></span>
+  <a class="brand" href="#top"><span class="plate"><img src="{PFX}{LOGO}" srcset="{srcset(LOGO, 256, 256)}" sizes="48px" width="256" height="256" alt=""></span>
    <span class="brand-t">{t(club["name"])}</span></a>
   <div class="hd-r">
    <div class="lang" role="group" {attr("aria-label", A11Y["language"])}>{langs}</div>
@@ -282,7 +305,7 @@ def parents():
         f'<article class="ben rv"><span class="ben-n" aria-hidden="true">0{i+1}</span><span class="ben-k kj" aria-hidden="true">{ICON_K[b["icon_hint"]]}</span>'
         f'<h3 class="h3">{t(b["title"])}</h3><p>{t(b["text"])}</p></article>'
         for i, b in enumerate(kids["benefits"]))
-    mos = "".join(f'<figure class="mo mo{i}">{img(n, "pic")}</figure>' for i, n in enumerate(["kids-coach.jpg", "rope-climb.jpg", "belt-class.jpg", "kids-belt-cheer.jpg"]))
+    mos = "".join(f'<figure class="mo mo{i}">{img(n, "pic", sizes=HALF)}</figure>' for i, n in enumerate(["kids-coach.jpg", "rope-climb.jpg", "belt-class.jpg", "kids-belt-cheer.jpg"]))
     st = C["success_triangle"]
     return f'''
 <section class="sec tatami" id="parents">
@@ -291,7 +314,7 @@ def parents():
   <div class="mosaic rv">{mos}</div>
   <div class="bens">{bens}</div>
   <p class="st-intro rv"><span class="kj" aria-hidden="true">三</span>{t(st["intro"])}</p>
-  {TRIANGLE}
+  {TRIANGLE.replace("%BASE%", PFX)}
  </div>
 </section>'''
 
@@ -396,7 +419,7 @@ def achievements():
         mark = '<span class="hl-k kj" aria-hidden="true">五輪</span>' if h["kind"] == "olympic" else ""
         hls += f'<article class="hl hl-{h["kind"]} rv">{mark}<span class="hl-y">{ltr(h["year"])}</span>{title}<p>{t(h["detail"])}</p></article>'
     more = "".join(f'<li><span class="mr-y">{ltr(m["year"])}</span><span>{t(m["text"])}</span></li>' for m in newest(a["more_results"]))
-    pics = "".join(img(n, "pic") for n in ["medals-kids.jpg", "intl-medals.jpg", "result-cadets-trio.jpg", "hadera-team.jpg"])
+    pics = "".join(img(n, "pic", sizes=HALF) for n in ["medals-kids.jpg", "intl-medals.jpg", "result-cadets-trio.jpg", "hadera-team.jpg"])
     return f'''
 <section class="sec ach" id="achievements">
  <div class="ach-bg">{img("medals-team.jpg")}</div>
@@ -420,7 +443,7 @@ def achievements():
 def history():
     hi = C["history"]
     items = "".join(f'<li class="tl-i rv"><span class="tl-y">{ltr(i["year"])}</span><h3 class="h3 tl-t">{t(i["title"])}</h3><p>{t(i["text"])}</p></li>' for i in hi["items"])
-    strip = "".join(f'<figure>{img(n, "pic")}</figure>' for n in C["photos"]["gallery_strip"] if n != IMAGES["hero"]["src"])
+    strip = "".join(f'<figure>{img(n, "pic", sizes="(max-width: 700px) 70vw, 300px")}</figure>' for n in C["photos"]["gallery_strip"] if n != IMAGES["hero"]["src"])
     return f'''
 <section class="sec tatami" id="history">
  <div class="wrap">
@@ -445,7 +468,7 @@ def tournaments():
         cards += (f'<article class="tour rv">{img(bg[o["id"]], "tour-img")}<span class="tag">{ltr(o["year"])}</span>{part}'
                   f'<h3 class="h3 tour-t">{t(o["name"])}</h3><p class="tour-pl">{t(o["place"])}</p><p>{t(o["text"])}</p></article>')
     s = to["sumo"]
-    pics = "".join(img(n, "pic") for n in ["tour-kids-warmup.jpg", "result-jfp-haifa.jpg", "tour-hadera-arena.jpg"])
+    pics = "".join(img(n, "pic", sizes="(max-width: 700px) 30vw, 370px") for n in ["tour-kids-warmup.jpg", "result-jfp-haifa.jpg", "tour-hadera-arena.jpg"])
     return f'''
 <section class="sec" id="tournaments">
  <div class="wrap">
@@ -636,7 +659,7 @@ def first_class():
     {notes}
     {wa(fc["cta"], "first_class", msg=fc["cta"]["message"])}
    </div>
-   <div class="fc-pics">{img("result-jfp-mascot.jpg", "pic")}{img("result-kids-certificates.jpg", "pic")}</div>
+   <div class="fc-pics">{img("result-jfp-mascot.jpg", "pic", sizes=HALF)}{img("result-kids-certificates.jpg", "pic", sizes=HALF)}</div>
   </div>
  </div>
 </section>'''
@@ -767,7 +790,7 @@ def footer():
     return f'''
 <footer class="ft">
  <div class="wrap ft-in">
-  <div class="ft-brand"><span class="plate plate-lg"><img src="{PFX}{LOGO}" width="256" height="256" alt="" loading="lazy"></span>
+  <div class="ft-brand"><span class="plate plate-lg"><img src="{PFX}{LOGO}" srcset="{srcset(LOGO, 256, 256)}" sizes="96px" width="256" height="256" alt="" loading="lazy"></span>
    <div><p class="ft-name">{t(club["name"])}</p><p>{t(f["tagline"])}</p></div></div>
   <div class="ft-meta"><p>{t(f["legal"])} {t(f["amuta_number"])}</p><p class="ft-legal">{LEGAL_LINKS}<!--COOKIES--></p><p class="copy">{t(f["copyright"])}</p></div>
  </div>
@@ -780,6 +803,11 @@ st_css = src[src.index("/* ---------- embeddable section ---------- */"):src.ind
 st_sec = src[src.index('<section class="success-triangle"'):src.index("</section>", src.index('<section class="success-triangle"')) + len("</section>")]
 st_sec = st_sec.replace('<section class="success-triangle"',
                         '<section class="success-triangle rv" data-theme="night" style="--st-paper:#13110f;--st-ink:#f3ead8;--st-text:#cfc5b2;--st-accent:#e44f57;--st-blossom:#e9a0a8;--st-card:#1c1915;--st-kanji:kj"', 1)
+# the embedded base64 logo weighed ~90 KB in every page load; serve it as a cached file instead
+m = re.search(r'src="data:image/png;base64,([^"]+)"', st_sec)
+(PUB / "_img").mkdir(exist_ok=True)
+Image.open(io.BytesIO(base64.b64decode(m[1]))).save(PUB / "_img/triangle-logo.webp", "WEBP", quality=85)
+st_sec = st_sec.replace(m[0], 'src="%BASE%_img/triangle-logo.webp"')
 TRIANGLE = kanji(st_sec, "brush")
 
 CSS = (HERE / "night.css").read_text()
