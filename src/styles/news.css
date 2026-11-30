@@ -8,7 +8,7 @@
 .news-card a { display: grid; gap: 10px; text-decoration: none; background: var(--ink-2); border: 1px solid var(--line); border-radius: 2px; padding-block-end: 18px; transition: border-color .2s; }
 .news-card a:hover { border-color: var(--gold); }
 .news-card a > :not(img) { margin-inline: 18px; }
-.news-card img { inline-size: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.news-card img { inline-size: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 20%; }
 .news-card .h3 { color: var(--paper); }
 .news-card p { color: var(--paper-2); font-size: 16px; }
 
@@ -43,9 +43,8 @@
 .news { --sec: 56px; }
 @media (min-width: 700px) { .news { --sec: 96px; } }
 
-/* full-bleed: out of the post column to the page edges, minus the news rail on wide screens */
-.bleed { margin-inline: calc(50% - (100vw - var(--nr-w, 0px)) / 2); }
-/* with the news rail beside it a bleed can't be symmetric, so wide screens keep the content column */
+/* full-bleed: out of the post column to the page edges; wide screens keep the content column */
+.bleed { margin-inline: calc(50% - 50vw); }
 @media (min-width: 1100px) {
   .bleed { margin-inline: 0; }
   .rh-pic { overflow: hidden; border-radius: 24px 24px 0 0; }
