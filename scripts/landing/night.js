@@ -56,7 +56,7 @@
         s.classList.toggle('off', !ok); n += ok;
       });
       d.classList.toggle('empty', !n); d.classList.toggle('shown', i === shown); total += n;
-      tabs[i].querySelector('.tab-n').textContent = n || '–';
+      tabs[i].classList.toggle('none', !n);
     });
     tabs.forEach((t, i) => t.setAttribute('aria-pressed', i === shown));
     press('[data-grade]', b => +b.dataset.grade === grade);

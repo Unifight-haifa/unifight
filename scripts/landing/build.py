@@ -77,6 +77,13 @@ def ltr(s):
     return f'<bdi dir="ltr">{esc(s)}</bdi>'
 
 
+def num(s):
+    # Russian doesn't use a comma as the thousands separator
+    if "," not in s:
+        return ltr(s)
+    return "".join(f'<span data-l="{l}">{ltr(s.replace(",", "") if l == "ru" else s)}</span>' for l in LANGS)
+
+
 KANJI, GLYPHS = load("kanji.json"), json.loads((R / "src/generated/kanji-glyphs.json").read_text())
 # a seal stacks a word with <br>, still one word
 CJK = re.compile(r"[\u3000-\u9fff]+(?:<br>[\u3000-\u9fff]+)*")
@@ -404,7 +411,7 @@ def coaches():
 
 def achievements():
     a = C["achievements"]
-    stats = "".join(f'<div class="stat rv"><span class="num">{ltr(s["value"])}</span><p>{t(s["label"])}</p></div>' for s in a["stats"])
+    stats = "".join(f'<div class="stat rv"><span class="num">{num(s["value"])}</span><p>{t(s["label"])}</p></div>' for s in a["stats"])
     hls = ""
     for h in newest(a["highlights"])[:3]:
         sp = split_dash(h["title"])
@@ -446,7 +453,7 @@ def tournaments():
     bg = {"north-2025": "tour-north-hall.jpg", "north-2022": "tour-kids-bout.jpg", "fight-sim-2026": "tour-kids-referee.jpg"}
     cards = ""
     for o in newest(to["organized"]):
-        part = f'<span class="tour-num">{ltr(o["participants"])}</span>' if o["participants"] else ""
+        part = f'<span class="tour-num">{num(o["participants"])}</span>' if o["participants"] else ""
         cards += (f'<article class="tour rv">{img(bg[o["id"]], "tour-img")}<span class="tag">{ltr(o["year"])}</span>{part}'
                   f'<h3 class="h3 tour-t">{t(o["name"])}</h3><p class="tour-pl">{t(o["place"])}</p><p>{t(o["text"])}</p></article>')
     return f'''
@@ -584,7 +591,7 @@ def schedule():
         name = {l: SC["days"][l][d] for l in LANGS}
         days += (f'<section class="day" data-day="{d}"><h4 class="day-h">{t(name)}<span class="day-today">{t(U["today"])}</span></h4>'
                  f'<ul class="ses-list ses-xl"><!--SES_X {d}--></ul><div class="vgs">{vgs}</div><p class="day-none">{t(U["none_day"])}</p></section>')
-    tabs = "".join(f'<button type="button" class="tab" data-tab="{d}" aria-pressed="false">{t({l: DAY_SHORT[l][d] for l in LANGS})}<b class="tab-n"></b></button>' for d in range(6))
+    tabs = "".join(f'<button type="button" class="tab" data-tab="{d}" aria-pressed="false">{t({l: DAY_SHORT[l][d] for l in LANGS})}</button>' for d in range(6))
     grades = [(-1, U["all"])] + [(0, {"he": "גן", "ru": "Сад", "en": "KG"})] + [
         (g, {"he": SC["grade_letters_he"][g] + ("+" if g == 8 else ""), "ru": f"{g}{'+' if g == 8 else ''}", "en": f"{g}{'+' if g == 8 else ''}"}) for g in range(1, 9)] + [
         (18, U["adults"])]
@@ -732,7 +739,8 @@ def branches():
 
 def contact():
     co = C["contact"]
-    phones = "".join(f'<li><span>{t(p["name"])}</span><a href="tel:{p["tel"]}" {ga("phone_click", placement="contact")}>{ltr(p["phone"])}</a></li>' for p in co["phones"])
+    # the WhatsApp row already shows the club number
+    phones = "".join(f'<li><span>{t(p["name"])}</span><a href="tel:{p["tel"]}" {ga("phone_click", placement="contact")}>{ltr(p["phone"])}</a></li>' for p in co["phones"] if p["phone"] != WA_NUM)
     soc = ""
     for s in co["social"]:
         if s.get("placeholder"):
@@ -749,7 +757,7 @@ def contact():
   <div class="ct-grid">
    <div class="ct-card rv">
     {wa(co["whatsapp_cta"]["label"], "contact", "wa-big")}
-    <ul class="phones">{phones}</ul>
+    {f'<ul class="phones">{phones}</ul>' if phones else ""}
     <p class="mail"><a href="mailto:{html.escape(co["email"]["value"])}">{ltr(co["email"]["value"])}</a></p>
     <div class="socs">{soc}</div>
    </div>
