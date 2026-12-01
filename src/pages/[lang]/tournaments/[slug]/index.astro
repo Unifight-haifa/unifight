@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import videos from '../../../../../content/videos.json';
 import Base from '../../../../layouts/Base.astro';
+import PageKanji from '../../../../components/PageKanji.astro';
 import JsonLd from '../../../../components/JsonLd.astro';
 import PageHead from '../../../../components/PageHead.astro';
 import { LANGS, t, type Lang } from '../../../../i18n/ui';
@@ -54,6 +55,7 @@ const ld = {
   <article class="news club">
     <a class="news-back" href={getRelativeLocaleUrl(lang, 'tournaments/')}>{s.all}</a>
     <p><span class="tag">{s[ev.discipline]}</span></p>
+    <PageKanji lang={lang} word={ev.discipline === 'judo' ? '試合' : '相撲'} label={false} />
     <h1 class="h2" set:html={bidi(lang, name)} />
     <dl class="club-facts">
       <div><dt>{s.date}</dt><dd><time datetime={ev.date}>{date}</time></dd></div>

@@ -1,0 +1,14 @@
+---
+import kickers from '../../content/kickers.json';
+import type { Lang } from '../i18n/ui';
+import { kanji, kanjiDefs } from '../lib/kanji';
+
+// same markup as kicker() and head() in scripts/landing/build.py; defs={false} where the page already defines the glyphs
+interface Props { lang: Lang; word: string; label?: boolean; defs?: boolean }
+const { lang, word, label = true, defs = true } = Astro.props;
+const text = kickers[word as keyof typeof kickers]?.[lang];
+if (label && !text) throw new Error(`${word}: add it to content/kickers.json`);
+---
+{defs && <Fragment set:html={kanjiDefs([word])} />}
+<div class={`wm wm${word.length} kj`} aria-hidden="true"><span set:html={kanji(word)} /></div>
+{label && <p class="pg-kicker"><span class="kicker"><span class="kj" aria-hidden="true" set:html={kanji(word)} />{text}</span></p>}

@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { i18n } from 'astro:config/client';
 import { site } from '../../../lib/site';
 import Base from '../../../layouts/Base.astro';
+import PageKanji from '../../../components/PageKanji.astro';
 import PageHead from '../../../components/PageHead.astro';
 import { t, type Lang } from '../../../i18n/ui';
 import { about, history, photo, tr } from '../../../lib/club';
@@ -23,6 +24,7 @@ const title = `${h.title[lang]} · ${t(lang, 'siteName')}`;
 <Base lang={lang} title={title} description={desc}>
   <Fragment slot="head"><PageHead lang={lang} path="history/" title={title} desc={desc} /></Fragment>
   <div class="news club">
+    <PageKanji lang={lang} word="歴史" />
     <h1 class="h2">{h.title[lang]}</h1>
     <p class="lead" set:html={bidi(lang, h.intro[lang])} />
     <ol class="tl club-tl">

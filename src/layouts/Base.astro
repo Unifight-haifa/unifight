@@ -37,7 +37,7 @@ const rest = Astro.url.pathname.slice(import.meta.env.BASE_URL.length).split('/'
     <Fonts lang={lang} />
     <slot name="head" />
   </head>
-  <body>
+  <body class={bare ? undefined : 'inner'}>
     <a class="skip" href="#main">{t(lang, 'skipToContent')}</a>
     {bare ? <slot /> : <Fragment>
     <header class="site-header">

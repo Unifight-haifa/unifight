@@ -1,6 +1,11 @@
 /* palette comes from tokens.css, type classes from landing.css; this file only lays out the news pages */
 
-.news { padding-block: 1rem 4rem; }
+.news { position: relative; isolation: isolate; padding-block: 1rem 4rem; }
+/* the page's kanji hangs beside its heading, and out in the margin where the page has one */
+.news .wm { inset-block-start: 12px; inset-inline-end: 0; font-size: 46px; line-height: .95; color: rgb(212 168 75 / .5); }
+@media (min-width: 1240px) { .news .wm { inset-inline-end: -120px; font-size: 104px; } }
+.news > .h2 + :is(.chips, .news-list) { margin-block-start: 24px; }
+.pg-kicker { margin-block-start: 20px; }
 .news .h2 { font-size: clamp(30px, 6vw, 56px); }
 .news .news-h { text-transform: none; }
 .news time, .news-meta { color: var(--mute); font-size: 15px; }
@@ -48,7 +53,7 @@
 .bleed { margin-inline: calc(50% - 50vw); }
 @media (min-width: 1100px) {
   .bleed { margin-inline: 0; }
-  .rh-pic { overflow: hidden; border-radius: 24px 24px 0 0; }
+  .rh-pic { overflow: hidden; border-radius: var(--r) var(--r) 0 0; }
 }
 
 /* results hero: the team photo fading fully to black, then the eyebrow, #1, headline and subline under it */
@@ -97,7 +102,7 @@
 .pd-h { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--mc); font: 600 17px/1.3 var(--body); text-align: center; }
 .pd-disc { display: grid; place-items: center; flex: none; inline-size: 34px; block-size: 34px; border-radius: 50%; background: var(--mg); color: var(--ink); font: 600 17px/1 var(--body); font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 2px rgb(0 0 0 / .15); }
 .pd-tiles { list-style: none; padding: 0; inline-size: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-.pd-tile { inline-size: var(--tile); display: grid; align-content: start; gap: 6px; padding: 16px 14px 18px; border-radius: 12px; background: rgb(255 255 255 / .04); border-block-start: 2px solid var(--mc); text-align: center; }
+.pd-tile { inline-size: var(--tile); display: grid; align-content: start; gap: 6px; padding: 16px 14px 18px; border-radius: var(--r); background: rgb(255 255 255 / .04); border-block-start: 2px solid var(--mc); text-align: center; }
 .pd-name { color: var(--paper); font-size: 17px; font-weight: 600; line-height: 1.3; text-wrap: balance; }
 .pd-meta { color: var(--mute); font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; }
 /* weight and birth years on their own lines, so every tile has the same shape */
@@ -122,12 +127,12 @@
 .gs-track { -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
 /* same evenly widened band as the results rows */
 @media (min-width: 1360px) { .news .gs { margin-inline: -64px; } }
-.gs-slide { flex: none; inline-size: var(--sw); aspect-ratio: 3 / 4; overflow: hidden; border-radius: 20px; scroll-snap-align: center; background: var(--ink-2); box-shadow: 0 24px 60px -24px #000; transition: scale .5s cubic-bezier(.2, .7, .2, 1), opacity .5s; }
+.gs-slide { flex: none; inline-size: var(--sw); aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--r); scroll-snap-align: center; background: var(--ink-2); box-shadow: 0 24px 60px -24px #000; transition: scale .5s cubic-bezier(.2, .7, .2, 1), opacity .5s; }
 .gs:has(.gs-nav:not([hidden])) .gs-slide:not(.is-on) { scale: .9; opacity: .45; }
 .gs-jump { scroll-behavior: auto; }
 .gs-jump .gs-slide { transition: none; }
 .gs-slide a { display: block; block-size: 100%; cursor: zoom-in; }
-.gs-slide a:focus-visible { outline: 3px solid var(--gold-2); outline-offset: -3px; border-radius: 20px; }
+.gs-slide a:focus-visible { outline: 3px solid var(--gold-2); outline-offset: -3px; border-radius: var(--r); }
 .gs-slide img { inline-size: 100%; block-size: 100%; object-fit: cover; }
 .gs-nav { direction: ltr; display: flex; align-items: center; justify-content: center; gap: 18px; margin-block-start: 6px; }
 .gs-nav[hidden] { display: none; }
