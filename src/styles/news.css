@@ -10,7 +10,7 @@
 .news-card a:hover { border-color: var(--gold); }
 .news-card a > :not(img) { margin-inline: 18px; }
 .news-card img { inline-size: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 20%; }
-.news-card .h3 { color: var(--paper); }
+:is(.news-card, .club-card) .h3 { color: var(--paper); }
 .news-card p { color: var(--paper-2); font-size: 16px; }
 
 .news-back { color: var(--gold); font-size: 15px; text-decoration: none; }
@@ -165,3 +165,5 @@
 .lb-prev, .lb-next { inset-block-start: calc(50% - 22px); }
 .lb-prev { inset-inline-start: 8px; }
 .lb-next { inset-inline-end: 8px; }
+/* card titles are sentences; capitals make them hard to read */
+:is(.news-card, .club-card) .h3 { text-transform: none; }
