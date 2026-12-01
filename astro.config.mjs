@@ -18,8 +18,6 @@ export default defineConfig({
     ['Rubik', '--font-body', ['300 900'], ['hebrew', 'cyrillic', 'latin', 'latin-ext']],
     ['Oswald', '--font-oswald', ['500 700'], ['cyrillic', 'latin', 'latin-ext']],
     ['Secular One', '--font-secular', [400], ['hebrew', 'latin']],
-    ['Playfair Display', '--font-playfair', ['600 800'], ['cyrillic', 'latin']],
-    ['Frank Ruhl Libre', '--font-frank', ['500 900'], ['hebrew']],
   ].map(([name, cssVariable, weights, subsets]) => ({
     provider: fontProviders.fontsource(),
     name,

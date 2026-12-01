@@ -6,7 +6,7 @@
 
 .video-list { list-style: none; padding: 0; display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
 .video-list.shorts { gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(45%, 200px), 1fr)); }
-.video-card a { display: grid; align-content: start; gap: 10px; block-size: 100%; text-decoration: none; background: var(--ink-2); border: 1px solid var(--line); border-radius: 2px; padding-block-end: 18px; transition: border-color .2s; }
+.video-card a { overflow: hidden; display: grid; align-content: start; gap: 10px; block-size: 100%; text-decoration: none; background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r); padding-block-end: 18px; transition: border-color .2s; }
 .video-card a:hover { border-color: var(--gold); }
 .video-card a:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 2px; }
 .video-card a > :not(.video-thumb) { margin-inline: 18px; }
@@ -22,7 +22,7 @@
 /* media controls point the same way in RTL */
 .video-play::after { content: ""; position: absolute; inset: 0; margin: auto; inline-size: 18px; block-size: 20px; translate: 2px 0; background: var(--paper); clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .video-card a:hover .video-play { background: var(--red); }
-.video-dur { position: absolute; inset-block-end: 8px; inset-inline-end: 8px; padding: 1px 6px; border-radius: 2px; background: rgb(0 0 0 / .8); color: #fff; font-size: 13px; line-height: 1.5; }
+.video-dur { position: absolute; inset-block-end: 8px; inset-inline-end: 8px; padding: 1px 6px; border-radius: 4px; background: rgb(0 0 0 / .8); color: #fff; font-size: 13px; line-height: 1.5; }
 
 /* sized so the player plus its bar and note fit any viewport */
 .video-modal { --chrome: 8.5rem; inline-size: min(94vw, (100dvh - var(--chrome)) * 16 / 9); max-inline-size: none; max-block-size: none; padding: 0; border: 1px solid var(--line); background: var(--ink-2); color: var(--paper); }

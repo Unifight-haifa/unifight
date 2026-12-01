@@ -9,17 +9,17 @@
 .club-tl .h3 { margin-block-end: 6px; }
 
 .club-about { display: grid; gap: 24px; align-items: start; }
-.club-about img { inline-size: 100%; max-inline-size: 360px; block-size: auto; border-radius: 2px; }
+.club-about img { inline-size: 100%; max-inline-size: 360px; block-size: auto; border-radius: var(--r); }
 .club-about dl, .club-facts { display: grid; gap: 12px; margin: 0; }
 .club-about dl > div, .club-facts > div { display: grid; gap: 2px; padding-block-end: 12px; border-block-end: 1px solid var(--line); }
-.club dt { color: var(--gold); font-size: 14px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.club dt { color: var(--gold); font-size: 14px; font-weight: 600; }
 .club dd { margin: 0; color: var(--paper-2); }
 .club dd a { color: var(--gold-2); }
 @media (min-width: 760px) { .club-about { grid-template-columns: 1fr 320px; } }
 
 .club-filters { display: grid; gap: 10px; margin-block-end: 28px; }
 .club-cards, .club-photos { list-style: none; padding: 0; display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
-.club-card { display: grid; align-content: start; gap: 8px; background: var(--ink-2); border: 1px solid var(--line); border-radius: 2px; padding-block-end: 18px; }
+.club-card { overflow: hidden; display: grid; align-content: start; gap: 8px; background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r); padding-block-end: 18px; }
 .club-card > :not(img, .club-card-type) { margin-inline: 18px; }
 .club-card img, .club-photos img { inline-size: 100%; block-size: auto; aspect-ratio: 4 / 3; object-fit: cover; }
 .club-card .h3 { font-size: 20px; margin-block: 0; }
@@ -27,11 +27,11 @@
 .club-card-meta { color: var(--mute); font-size: 14px; }
 .lv-olympics { border-color: var(--gold); }
 /* cards without a verified photo: year and a kanji accent instead of a stand-in picture */
-.club-card-type { position: relative; overflow: hidden; display: grid; align-items: end; aspect-ratio: 4 / 3; padding: 18px; background: radial-gradient(90% 80% at 100% 0%, rgba(212,168,75,.16), transparent 60%), var(--ink-3); border-block-end: 1px solid var(--line); }
+.club-card-type { position: relative; overflow: hidden; display: grid; align-items: end; aspect-ratio: 4 / 3; padding: 18px; background: var(--ink-3); border-block-end: 1px solid var(--line); }
 .club-card-type .kj { position: absolute; inset-block-start: 10px; inset-inline-end: 14px; font-size: 64px; line-height: 1; color: rgba(212,168,75,.28); }
 .club-card-year { justify-self: start; font: 600 clamp(40px, 6vw, 56px)/1 var(--num); color: var(--gold-2); }
 .lv-israel .club-card-year { color: var(--red-3); }
-.club-lv { display: inline-block; margin-inline-start: 6px; padding: 3px 8px; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); background: var(--gold); }
+.club-lv { border-radius: 4px; display: inline-block; margin-inline-start: 6px; padding: 3px 8px; font-size: 12px; font-weight: 600; color: var(--ink); background: var(--gold); }
 
 .club-events, .club-results, .club-slots { list-style: none; padding: 0; display: grid; gap: 12px; }
 .club-events li { padding: 14px 16px; background: var(--ink-2); border: 1px solid var(--line); }
@@ -73,7 +73,7 @@
 .bl-key { inline-size: 22px; block-size: 14px; border: 2px solid var(--gold); }
 .bl-key.is-club { border: 2px dashed var(--mute); }
 .bl-ladder { list-style: none; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); margin-block: 20px; }
-.bl-step { position: relative; display: grid; align-content: start; gap: 4px; padding: 30px 12px 14px; background: var(--ink-2); border: 2px solid var(--gold); border-radius: 2px; }
+.bl-step { position: relative; display: grid; align-content: start; gap: 4px; padding: 30px 12px 14px; background: var(--ink-2); border: 2px solid var(--gold); border-radius: var(--r); }
 .bl-step.is-club { border: 2px dashed rgba(169,159,141,.6); background: transparent; }
 .bl-n { position: absolute; inset-block-start: 6px; inset-inline-start: 10px; font: 600 15px/1 var(--num); color: var(--gold-2); }
 .bl-name { color: var(--paper); font-weight: 600; font-size: 17px; }
@@ -82,7 +82,7 @@
 .bl-note { color: var(--paper-2); font-size: 14px; }
 
 .bl-cards { display: grid; gap: 12px; }
-.bl-card { background: var(--ink-2); border: 1px solid var(--line); border-radius: 2px; }
+.bl-card { background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r); }
 .bl-card[open] { border-color: var(--gold); }
 .bl-card summary { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; min-block-size: 44px; padding: 14px 16px; cursor: pointer; }
 .bl-card summary .h4 { margin: 0; color: var(--paper); font-size: 20px; }

@@ -174,11 +174,29 @@ def wa(label, placement, extra="", msg=None):
             f'<a class="wa-num" href="tel:{TEL}" {ga("phone_click", placement=placement)}>{ltr(WA_NUM)}</a></div>')
 
 
-def head(nav_id, kanji, title, intro=None):
-    n = nav_label(nav_id)
-    k = t(club["name"] if any(n[l] == title[l] for l in LANGS) else n)
+# section label: the kanji, how it is read and what it means
+KICKERS = {
+    "技": {"he": "ואזה · טכניקה", "ru": "Вадза · техника", "en": "Waza · technique"},
+    "礼": {"he": "ריי · קידה וכבוד", "ru": "Рэй · поклон и уважение", "en": "Rei · bow and respect"},
+    "師": {"he": "שי · מורה", "ru": "Си · учитель", "en": "Shi · teacher"},
+    "一本": {"he": "איפון · ניצחון מלא", "ru": "Иппон · чистая победа", "en": "Ippon · the winning score"},
+    "歴史": {"he": "רקישי · היסטוריה", "ru": "Рэкиси · история", "en": "Rekishi · history"},
+    "試合": {"he": "שיאי · תחרות", "ru": "Сиай · соревнование", "en": "Shiai · competition"},
+    "合宿": {"he": "גאשוקו · מחנה אימונים", "ru": "Гассюку · сборы", "en": "Gasshuku · training camp"},
+    "稽古": {"he": "קייקו · אימון", "ru": "Кэйко · тренировка", "en": "Keiko · training"},
+    "始": {"he": "האג׳ימה · מתחילים", "ru": "Хадзимэ · начали", "en": "Hajime · begin"},
+    "道場": {"he": "דוג׳ו · אולם אימונים", "ru": "Додзё · зал", "en": "Dojo · training hall"},
+    "連絡": {"he": "רנראקו · קשר", "ru": "Рэнраку · связь", "en": "Renraku · contact"},
+}
+
+
+def kicker(kanji):
+    return f'<span class="kicker"><span class="kj" aria-hidden="true">{kanji}</span>{t(KICKERS[kanji])}</span>'
+
+
+def head(kanji, title, intro=None):
     p = f'<p class="lead">{t(intro)}</p>' if intro else ""
-    return (f'<div class="sh rv"><span class="kicker"><span class="kj" aria-hidden="true">{kanji}</span>{k}</span>'
+    return (f'<div class="sh rv">{kicker(kanji) if kanji else ""}'
             f'<h2 class="h2">{t(title)}</h2>{p}</div>')
 
 
@@ -274,7 +292,7 @@ def hero_sec():
    <a class="btn btn-wa btn-lg" href="{html.escape(hero["cta_primary"]["href"])}">{t(hero["cta_primary"])} {ARROW}</a>
    <a class="btn btn-ghost btn-lg" href="{html.escape(hero["cta_secondary"]["href"])}">{t(hero["cta_secondary"])}</a>
   </div>
-  <p class="hero-disc"><span class="kj" aria-hidden="true">柔</span>{t(club["disciplines"])}</p>
+  <p class="hero-disc">{t(club["disciplines"])}</p>
  </div>
  <span class="scroll" aria-hidden="true"></span>
 </section>'''
@@ -286,7 +304,7 @@ def film():
     return f'''
 <section class="sec film" id="film">
  <div class="wrap">
-  <div class="sh rv"><span class="kicker"><span class="kj" aria-hidden="true">技</span>{t(club["name"])}</span><h2 class="h2">{t(f["title"])}</h2><p class="lead">{t(f["intro"])}</p></div>
+  <div class="sh rv">{kicker("技")}<h2 class="h2">{t(f["title"])}</h2><p class="lead">{t(f["intro"])}</p></div>
   <div class="film-box rv">
    <video class="film-v" muted playsinline loop preload="none" poster="{src}.jpg" width="960" height="540" aria-hidden="true"><source src="{src}.webm" type="video/webm; codecs=av01.0.04M.08"><source src="{src}.mp4" type="video/mp4"></video>
    {yt(f["video"], "btn btn-wa btn-lg film-cta", f["cta"], "landing_film")}
@@ -303,18 +321,18 @@ ICON_K = {"bow": "礼", "belt": "帯", "fall": "受", "balance": "体", "handsha
 
 def parents():
     bens = "".join(
-        f'<article class="ben rv"><span class="ben-n" aria-hidden="true">0{i+1}</span><span class="ben-k kj" aria-hidden="true">{ICON_K[b["icon_hint"]]}</span>'
+        f'<article class="ben rv"><span class="ben-k kj" aria-hidden="true">{ICON_K[b["icon_hint"]]}</span>'
         f'<h3 class="h3">{t(b["title"])}</h3><p>{t(b["text"])}</p></article>'
-        for i, b in enumerate(kids["benefits"]))
+        for b in kids["benefits"])
     mos = "".join(f'<figure class="mo mo{i}">{img(n, "pic", sizes=HALF)}</figure>' for i, n in enumerate(["kids-coach.jpg", "rope-climb.jpg", "belt-class.jpg", "kids-belt-cheer.jpg"]))
     st = C["success_triangle"]
     return f'''
 <section class="sec tatami" id="parents">
  <div class="wrap">
-  {head("parents", "礼", kids["title"], kids["intro"])}
+  {head("礼", kids["title"], kids["intro"])}
   <div class="mosaic rv">{mos}</div>
   <div class="bens">{bens}</div>
-  <p class="st-intro rv"><span class="kj" aria-hidden="true">三</span>{t(st["intro"])}</p>
+  <p class="st-intro rv">{t(st["intro"])}</p>
   {TRIANGLE.replace("%BASE%", PFX)}
  </div>
 </section>'''
@@ -395,9 +413,9 @@ def coaches():
     return f'''
 <section class="sec" id="coaches">
  <div class="wrap">
-  {head("coaches", "師", co["title"], co["intro"])}
+  {head("師", co["title"], co["intro"])}
   <figure class="team rv">{img(tp["src"], "team-img", alt=tp["alt"])}</figure>
-  <p class="founded rv"><span class="kj" aria-hidden="true">創</span>{t(co["founded_note"])}</p>
+  <p class="founded rv">{t(co["founded_note"])}</p>
   <div class="c-grid">{cards}</div>
   <div class="rail-wrap" id="team-rail">
    <div class="rail-top"><h3 class="h3 grp" id="rail-t">{t(RAIL_UI["title"])}</h3>
@@ -423,7 +441,7 @@ def achievements():
 <section class="sec ach" id="achievements">
  <div class="ach-bg">{img("medals-team.jpg")}</div>
  <div class="wrap">
-  {head("achievements", "一本", a["title"], a["intro"])}
+  {head("一本", a["title"], a["intro"])}
   <div class="stats">{stats}</div>
   <div class="hl-grid">{hls}</div>
   {more_link(a, "achievements/")}
@@ -437,7 +455,7 @@ def history():
     return f'''
 <section class="sec tatami" id="history">
  <div class="wrap">
-  {head("history", "歴史", hi["title"], hi["intro"])}
+  {head("歴史", hi["title"], hi["intro"])}
   <p class="lineage">{t(hi["lineage_note"])}</p>
   <div class="hist">
    <div class="hist-pics">{img("camp-group.jpg", "pic")}{img("tour-north-hall.jpg", "pic")}</div>
@@ -459,7 +477,7 @@ def tournaments():
     return f'''
 <section class="sec" id="tournaments">
  <div class="wrap">
-  {head("tournaments", "試合", to["title"], to["intro"])}
+  {head("試合", to["title"], to["intro"])}
   <div class="t-grid">{cards}</div>
   {more_link(to, "tournaments/")}
  </div>
@@ -472,7 +490,7 @@ def news():
     return f'''
 <section class="sec" id="news">
  <div class="wrap">
-  {head("news", "", {l: n[l] for l in LANGS})}
+  {head("", {l: n[l] for l in LANGS})}
   <!--NEWS-->
  </div>
 </section>'''
@@ -489,7 +507,7 @@ def camps():
     return f'''
 <section class="sec tatami" id="camps">
  <div class="wrap">
-  {head("camps", "合宿", ca["title"], ca["intro"])}
+  {head("合宿", ca["title"], ca["intro"])}
   <div class="camp-grid">{cards}</div>
   <p class="more-ph">{t(ca["upcoming"])}</p>
   <div class="jsport">
@@ -608,7 +626,7 @@ def schedule():
 <section class="sec sched-sec" id="schedule">
  <div class="sched-bg">{slot("schedule_bg")}</div>
  <div class="wrap">
-  {head("schedule", "稽古", sc["title"])}
+  {head("稽古", sc["title"])}
   <div class="sc-head rv"><h3 class="h3 grp">{t(U["heading"])}</h3><p class="sc-slogan">{t(SC["slogan"])}</p></div>
   <div class="sc-filters">
    <div class="fl"><p class="fl-q" id="fl-grade">{t(U["grade_q"])}</p><div class="chips" role="group" aria-labelledby="fl-grade">{gchips}</div></div>
@@ -620,7 +638,7 @@ def schedule():
   <div class="tabs" role="group" {attr("aria-label", U["days"])}>{tabs}</div>
   <div class="week" id="week">{days}</div>
   <div class="sc-none">{t(U["none_all"])}{wa(C["kids"]["first_class"]["cta"], "schedule_none")}</div>
-  <p class="niv"><span class="kj" aria-hidden="true">選</span>{t(sc["nivheret_note"])}</p>
+  <p class="niv">{t(sc["nivheret_note"])}</p>
   <p class="sc-vals">{vals}</p>
   <p class="sc-others">{t(U["others"])}</p>
   {msg}
@@ -641,7 +659,7 @@ def first_class():
     return f'''
 <section class="sec" id="first-class">
  <div class="wrap">
-  <div class="sh rv"><span class="kicker"><span class="kj" aria-hidden="true">始</span>{t(club["name"])}</span><h2 class="h2">{t(fc["title"])}</h2><p class="lead">{t(fc["who"])}</p></div>
+  <div class="sh rv">{kicker("始")}<h2 class="h2">{t(fc["title"])}</h2><p class="lead">{t(fc["who"])}</p></div>
   <ol class="fsteps rv">{steps}</ol>
   <div class="fc rv">
    <div class="fc-main">
@@ -729,7 +747,7 @@ def branches():
     return f'''
 <section class="sec tatami" id="branches">
  <div class="wrap">
-  {head("branches", "道場", b["title"], b["intro"])}
+  {head("道場", b["title"], b["intro"])}
   {v}
   <!--VENUE_MAP-->
   <ul class="hoods rv">{nb}</ul>
@@ -753,7 +771,7 @@ def contact():
  <div class="ct-bg">{slot("contact_bg")}</div>
  <span class="ct-k kj" aria-hidden="true">礼</span>
  <div class="wrap">
-  <div class="sh rv"><span class="kicker"><span class="kj" aria-hidden="true">連絡</span>{t(nav_label("contact"))}</span><h2 class="h2 ct-h">{t(co["title"])}</h2><p class="lead">{t(co["text"])}</p></div>
+  <div class="sh rv">{kicker("連絡")}<h2 class="h2 ct-h">{t(co["title"])}</h2><p class="lead">{t(co["text"])}</p></div>
   <div class="ct-grid">
    <div class="ct-card rv">
     {wa(co["whatsapp_cta"]["label"], "contact", "wa-big")}
@@ -792,7 +810,10 @@ src = (HERE / "success-triangle.html").read_text()
 st_css = src[src.index("/* ---------- embeddable section ---------- */"):src.index("/* social-image renders")]
 st_sec = src[src.index('<section class="success-triangle"'):src.index("</section>", src.index('<section class="success-triangle"')) + len("</section>")]
 st_sec = st_sec.replace('<section class="success-triangle"',
-                        '<section class="success-triangle rv" data-theme="night" style="--st-paper:#13110f;--st-ink:#f3ead8;--st-text:#cfc5b2;--st-accent:#e44f57;--st-blossom:#e9a0a8;--st-card:#1c1915;--st-kanji:kj"', 1)
+                        '<section class="success-triangle rv" data-theme="night" style="--st-paper:#13110f;--st-ink:#f3ead8;--st-text:#cfc5b2;--st-accent:#e44f57;--st-blossom:#e9a0a8;--st-card:#1c1915;--st-kanji:kj;--st-head:var(--disp)"', 1)
+# inside the site the section needs no brand label above or below it
+st_sec = re.sub(r'\s*<p class="st-eyebrow">.*?</p>', "", st_sec, flags=re.S)
+st_sec = re.sub(r'\s*<footer class="st-foot">.*?</footer>', "", st_sec, flags=re.S)
 # the embedded base64 logo weighed ~90 KB in every page load; serve it as a cached file instead
 m = re.search(r'src="data:image/png;base64,([^"]+)"', st_sec)
 (PUB / "_img").mkdir(exist_ok=True)
@@ -826,7 +847,7 @@ print(len(body), "bytes body;", len(set(USED)), "images")
 if PREVIEW:
     out = ('<title>Unifight Dojo Night</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n'
            # the site self-hosts these through Astro; this local file can only borrow them
-           '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&amp;family=Rubik:wght@400;500;600;700&amp;family=Secular+One&amp;family=Frank+Ruhl+Libre:wght@500;700;900&amp;family=Playfair+Display:wght@600;700;800&amp;display=swap">\n'
+           '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&amp;family=Rubik:wght@400;500;600;700&amp;family=Secular+One&amp;display=swap">\n'
            + "<style>\n" + (R / "src/styles/tokens.css").read_text() + CSS + "\n" + st_css + "</style>\n" + render(False) + "\n<script>\n" + JS + "</script>\n")
     PREVIEW.mkdir(parents=True, exist_ok=True)
     (PREVIEW / "night.html").write_text(out)

@@ -2,10 +2,11 @@
 
 .news { padding-block: 1rem 4rem; }
 .news .h2 { font-size: clamp(30px, 6vw, 56px); }
+.news .news-h { text-transform: none; }
 .news time, .news-meta { color: var(--mute); font-size: 15px; }
 
 .news-list { list-style: none; padding: 0; display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
-.news-card a { display: grid; gap: 10px; text-decoration: none; background: var(--ink-2); border: 1px solid var(--line); border-radius: 2px; padding-block-end: 18px; transition: border-color .2s; }
+.news-card a { overflow: hidden; display: grid; gap: 10px; text-decoration: none; background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r); padding-block-end: 18px; transition: border-color .2s; }
 .news-card a:hover { border-color: var(--gold); }
 .news-card a > :not(img) { margin-inline: 18px; }
 .news-card img { inline-size: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 20%; }
@@ -13,7 +14,7 @@
 .news-card p { color: var(--paper-2); font-size: 16px; }
 
 .news-back { color: var(--gold); font-size: 15px; text-decoration: none; }
-.news-cover { inline-size: 100%; margin-block: 20px 28px; border-radius: 2px; }
+.news-cover { inline-size: 100%; margin-block: 20px 28px; border-radius: var(--r); }
 .news-video { margin-block-end: 28px; }
 .news-video a { display: block; }
 .news-video a:hover .video-play { background: var(--red); }
@@ -23,7 +24,7 @@
 .news-body a { color: var(--gold-2); }
 .news-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-block-start: 40px; padding-block-start: 20px; border-block-start: 1px solid var(--line); }
 .news-share { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.news-share-h { margin-inline-end: 6px; color: var(--mute); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+.news-share-h { margin-inline-end: 6px; color: var(--mute); font-size: 13px; }
 /* tracked capitals suit Latin/Cyrillic only; spaced Hebrew letters read as separate letters */
 :lang(he) .news-share-h { letter-spacing: 0; font-size: 15px; }
 .share-ico { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--ink-2); color: var(--gold-2); cursor: pointer; transition: border-color .2s, color .2s, background .2s; }
@@ -56,13 +57,13 @@
 .rh-pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(10 9 8 / .25), transparent 16%, transparent 60%, var(--ink) 100%); }
 .rh-pic img { display: block; inline-size: 100%; block-size: min(48svh, 400px); object-fit: cover; object-position: 50% 100%; }
 .rh-in { display: grid; justify-items: center; padding: 20px 20px 0; }
-.rh-eyebrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; color: var(--gold-2); font: 500 14px/1.5 var(--body); letter-spacing: .04em; }
+.rh-eyebrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; color: var(--gold-2); font: 500 14px/1.5 var(--body); }
 :lang(he) .rh-eyebrow { letter-spacing: 0; }
 /* phones: date over event name, no orphaned separator */
 @media (max-width: 699.98px) { .rh-eyebrow { flex-direction: column; align-items: center; } .rh-eyebrow > [aria-hidden] { display: none; } }
 .rh-rank { margin-block: 24px 16px; font: 600 clamp(56px, 15vw, 88px)/.8 var(--disp); background: linear-gradient(180deg, #fff6d6 8%, #f1d38a 40%, #b9862a 78%, #f3d58c); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .rh-h { display: grid; justify-items: center; gap: 8px; margin: 0; }
-.rh-head { font: 600 clamp(32px, 8.4vw, 60px)/1.05 var(--disp); color: var(--paper); text-transform: uppercase; text-wrap: balance; }
+.rh-head { font: 600 clamp(32px, 8.4vw, 60px)/1.05 var(--disp); color: var(--paper); text-wrap: balance; }
 :lang(he) .rh-head { font-weight: 400; text-transform: none; }
 .rh-sub { color: var(--paper-2); font: 400 clamp(17px, 4.4vw, 22px)/1.4 var(--body); }
 @media (min-width: 700px) {
@@ -109,7 +110,7 @@
 .news-body[data-story] blockquote::before { content: ""; display: block; inline-size: 56px; block-size: 3px; margin: 0 auto 22px; border-radius: 3px; background: var(--gold); }
 .news-body[data-story] blockquote p { margin: 0; }
 .news-body[data-story] > p:nth-last-child(2) { margin-block-start: 1.8em; text-align: center; color: var(--gold-2); font: 600 clamp(19px, 4.4vw, 22px)/1.5 var(--body); text-wrap: balance; }
-.news-body[data-story] > p:last-child { text-align: center; color: var(--mute); font-size: 13px; letter-spacing: .16em; }
+.news-body[data-story] > p:last-child { text-align: center; color: var(--mute); font-size: 13px; }
 .news-by { margin-block-start: 6px; text-align: center; color: var(--mute); font-size: 14px; }
 
 /* gallery stage: full-bleed strip, the centred photo full size and its neighbours peeking */
@@ -138,7 +139,7 @@
 .gs-dot::before { content: ""; inline-size: 7px; block-size: 7px; border-radius: 999px; background: rgb(243 234 216 / .28); transition: inline-size .3s, background .3s; }
 .gs-dot[aria-current="true"] { inline-size: 32px; }
 .gs-dot[aria-current="true"]::before { inline-size: 22px; background: var(--gold-2); }
-.gs-n { margin-block-start: 4px; text-align: center; color: var(--mute); font-size: 13px; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+.gs-n { margin-block-start: 4px; text-align: center; color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .gs-track { scroll-behavior: auto; } .gs-slide { transition: none; } }
 
 /* one reveal: sections rise once in view, the medal rows one after another */

@@ -24,7 +24,7 @@ body::after{display:none}
 .cta-line{text-transform:none}
 
 /* red only on actions: counters, years and indices go quiet or gold */
-.ben-n,.nl li::before{color:var(--mute)}
+.nl li::before{color:var(--mute)}
 .hl-y,.fs-n{color:var(--gold)}
 .role,.rc-tag,.bio-h{color:var(--mute)}
 

@@ -9,7 +9,7 @@
 @media (min-width: 700px) { .gal { column-count: 3; column-gap: 14px; } }
 @media (min-width: 1100px) { .gal { column-count: 4; } }
 .gal li { break-inside: avoid; margin-block-end: 10px; }
-.gal a { display: block; border: 1px solid var(--line); border-radius: 2px; transition: border-color .2s; }
+.gal a { overflow: hidden; display: block; border: 1px solid var(--line); border-radius: var(--r); transition: border-color .2s; }
 .gal a:hover { border-color: var(--gold); }
 .gal a:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 2px; }
 .gal img { display: block; inline-size: 100%; block-size: auto; }
