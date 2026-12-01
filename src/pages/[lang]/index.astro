@@ -4,7 +4,6 @@ import js from '../../generated/landing.js?raw';
 import { phone, site } from '../../lib/site';
 import venues from '../../../content/venues.json';
 import geo from '../../../content/venues-geo.json';
-import { Font } from 'astro:assets';
 import { i18n } from 'astro:config/client';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import Base from '../../layouts/Base.astro';
@@ -91,9 +90,6 @@ const club = {
     {LANGS.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={LOCALE[l]} />)}
     <meta name="twitter:card" content="summary_large_image" />
     <JsonLd data={club} />
-    {/* success triangle headings */}
-    <Font cssVariable="--font-playfair" />
-    <Font cssVariable="--font-frank" />
   </Fragment>
   <Fragment set:html={beforeNews} />
   <NewsCards lang={lang} posts={posts} h="h3" />

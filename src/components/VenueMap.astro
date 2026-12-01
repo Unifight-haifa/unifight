@@ -109,12 +109,13 @@ const PROVIDERS = ['google_maps', 'waze', 'transit'];
 <style>
   .venue-map {
     inline-size: 100%;
+    margin-block-start: 24px;
   }
   .venue-map-rest,
   .venue-map :global(.venue-map-canvas) {
     block-size: 24rem;
     max-block-size: 70vh;
-    border-radius: 0.5rem;
+    border-radius: var(--r);
   }
   .venue-map-rest {
     display: grid;
@@ -137,7 +138,7 @@ const PROVIDERS = ['google_maps', 'waze', 'transit'];
     padding-block: 0.6rem;
     padding-inline: 1.4rem;
     border: 1px solid var(--gold);
-    border-radius: 0;
+    border-radius: var(--r);
     color: var(--paper);
     background: var(--ink);
     cursor: pointer;

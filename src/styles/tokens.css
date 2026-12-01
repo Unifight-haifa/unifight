@@ -2,7 +2,7 @@
    :where() keeps this sheet at zero specificity: Astro may emit it after a page's own CSS */
 :root{color-scheme:dark;
   --ink:#0a0908;--ink-2:#13110f;--ink-3:#1c1915;--paper:#f3ead8;--paper-2:#d9cfbd;--mute:#a99f8d;
-  --gold:#d4a84b;--gold-2:#f1d38a;--red:#c2232e;--red-2:#8e1219;--red-3:#e44f57;--line:rgba(212,168,75,.2);
+  --gold:#d4a84b;--gold-2:#f1d38a;--red:#c2232e;--red-2:#8e1219;--red-3:#e44f57;--line:rgba(212,168,75,.2);--r:8px;
   --disp:var(--font-oswald,"Oswald"),var(--font-secular,"Secular One"),Impact,sans-serif;--body:var(--font-body,"Rubik"),system-ui,sans-serif;
   --num:var(--font-oswald,"Oswald"),var(--body);
   /* symmetric so the gutter clears a side system bar in both LTR and RTL */
