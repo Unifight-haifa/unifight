@@ -1,6 +1,7 @@
 ---
 import { i18n } from 'astro:config/client';
 import Base from '../../../layouts/Base.astro';
+import PageKanji from '../../../components/PageKanji.astro';
 import Belt from '../../../components/Belt.astro';
 import JsonLd from '../../../components/JsonLd.astro';
 import PageHead from '../../../components/PageHead.astro';
@@ -41,6 +42,7 @@ const hebrew = (x: string) => (/[֐-׿]/.test(x) ? 'he' : 'en');
     <JsonLd data={ld} />
   </Fragment>
   <div class="news club belts">
+    <PageKanji lang={lang} word="帯" />
     <h1 class="h2">{b.title[lang]}</h1>
     <p class="lead" set:html={bidi(lang, b.intro[lang])} />
 

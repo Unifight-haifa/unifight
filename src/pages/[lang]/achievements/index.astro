@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { i18n } from 'astro:config/client';
 import { site } from '../../../lib/site';
 import Base from '../../../layouts/Base.astro';
+import PageKanji from '../../../components/PageKanji.astro';
 import JsonLd from '../../../components/JsonLd.astro';
 import PageHead from '../../../components/PageHead.astro';
 import { t, type Lang } from '../../../i18n/ui';
@@ -63,6 +64,7 @@ const ld = {
     <JsonLd data={ld} />
   </Fragment>
   <div class="news club">
+    <PageKanji lang={lang} word="一本" defs={false} />
     <h1 class="h2">{a.title[lang]}</h1>
     <p class="lead" set:html={bidi(lang, a.intro[lang])} />
     {/* chips stay hidden without JS, so every card shows */}

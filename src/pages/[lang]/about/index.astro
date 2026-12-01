@@ -5,6 +5,7 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import { site } from '../../../lib/site';
 import venues from '../../../../content/venues.json';
 import Base from '../../../layouts/Base.astro';
+import PageKanji from '../../../components/PageKanji.astro';
 import PageHead from '../../../components/PageHead.astro';
 import JsonLd from '../../../components/JsonLd.astro';
 import { t, type Lang } from '../../../i18n/ui';
@@ -82,6 +83,7 @@ const ld = {
     <JsonLd data={ld} />
   </Fragment>
   <div class="news club">
+    <PageKanji lang={lang} word="柔道" />
     <h1 class="h2">{meta.title[lang]}</h1>
     <p class="lead" set:html={bidi(lang, site.footer.tagline[lang])} />
     <section class="club-about" aria-labelledby="amuta">

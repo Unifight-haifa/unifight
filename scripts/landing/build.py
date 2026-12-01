@@ -175,19 +175,7 @@ def wa(label, placement, extra="", msg=None):
 
 
 # section label: the kanji, how it is read and what it means
-KICKERS = {
-    "技": {"he": "ואזה · טכניקה", "ru": "Вадза · техника", "en": "Waza · technique"},
-    "礼": {"he": "ריי · קידה וכבוד", "ru": "Рэй · поклон и уважение", "en": "Rei · bow and respect"},
-    "師": {"he": "שי · מורה", "ru": "Си · учитель", "en": "Shi · teacher"},
-    "一本": {"he": "איפון · ניצחון מלא", "ru": "Иппон · чистая победа", "en": "Ippon · the winning score"},
-    "歴史": {"he": "רקישי · היסטוריה", "ru": "Рэкиси · история", "en": "Rekishi · history"},
-    "試合": {"he": "שיאי · תחרות", "ru": "Сиай · соревнование", "en": "Shiai · competition"},
-    "合宿": {"he": "גאשוקו · מחנה אימונים", "ru": "Гассюку · сборы", "en": "Gasshuku · training camp"},
-    "稽古": {"he": "קייקו · אימון", "ru": "Кэйко · тренировка", "en": "Keiko · training"},
-    "始": {"he": "האג׳ימה · מתחילים", "ru": "Хадзимэ · начали", "en": "Hajime · begin"},
-    "道場": {"he": "דוג׳ו · אולם אימונים", "ru": "Додзё · зал", "en": "Dojo · training hall"},
-    "連絡": {"he": "רנראקו · קשר", "ru": "Рэнраку · связь", "en": "Renraku · contact"},
-}
+KICKERS = load("kickers.json")
 
 
 def kicker(kanji):

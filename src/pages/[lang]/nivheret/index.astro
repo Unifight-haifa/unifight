@@ -6,6 +6,7 @@ import { phone, site } from '../../../lib/site';
 import venues from '../../../../content/venues.json';
 import coach from '../../../../content/coaches/natanel-zhurovel.json';
 import Base from '../../../layouts/Base.astro';
+import PageKanji from '../../../components/PageKanji.astro';
 import PageHead from '../../../components/PageHead.astro';
 import { t, type Lang } from '../../../i18n/ui';
 import { achievements, nivheret, nivheretSlots, photo, schedule } from '../../../lib/club';
@@ -38,6 +39,7 @@ const results = achievements.filter((c) => !('minor' in c) && 'person' in c && c
 <Base lang={lang} title={title} description={desc}>
   <Fragment slot="head"><PageHead lang={lang} path="nivheret/" title={title} desc={desc} /></Fragment>
   <div class="news club">
+    <PageKanji lang={lang} word="稽古" />
     <h1 class="h2">{n.title[lang]}</h1>
     <p class="lead" set:html={bidi(lang, site.schedule.nivheret_note[lang])} />
     <section aria-labelledby="when">

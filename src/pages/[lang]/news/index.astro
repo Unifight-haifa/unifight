@@ -2,6 +2,7 @@
 import { i18n } from 'astro:config/client';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import Base from '../../../layouts/Base.astro';
+import PageKanji from '../../../components/PageKanji.astro';
 import NewsCards from '../../../components/NewsCards.astro';
 import { LANGS, t, type Lang } from '../../../i18n/ui';
 import { getPosts } from '../../../lib/news';
@@ -24,6 +25,7 @@ const title = `${t(lang, 'newsTitle')} · ${t(lang, 'siteName')}`;
     <link rel="alternate" type="application/rss+xml" title={title} href={getRelativeLocaleUrl(lang, 'news/rss.xml')} />
   </Fragment>
   <div class="news">
+    <PageKanji lang={lang} word="近況" />
     <h1 class="h2">{t(lang, 'newsTitle')}</h1>
     <NewsCards lang={lang} posts={posts} />
   </div>

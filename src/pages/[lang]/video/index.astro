@@ -4,6 +4,7 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import videos from '../../../../content/videos.json';
 import { site } from '../../../lib/site';
 import Base from '../../../layouts/Base.astro';
+import PageKanji from '../../../components/PageKanji.astro';
 import JsonLd from '../../../components/JsonLd.astro';
 import VideoLink from '../../../components/VideoLink.astro';
 import VideoModal from '../../../components/VideoModal.astro';
@@ -78,6 +79,7 @@ const ld = {
     <JsonLd data={ld} />
   </Fragment>
   <div class="news">
+    <PageKanji lang={lang} word="動画" />
     <h1 class="h2">{meta.title[lang]}</h1>
     <div class="chips video-filter" role="group" aria-label={s.filter} data-video-filter hidden>
       <button type="button" class="chip" data-filter="" aria-pressed="true">{s.all}</button>

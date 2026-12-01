@@ -143,3 +143,13 @@ html[lang=he] :where(main, [data-404]) > :is(h1, h2) {
     animation-duration: 0.4s;
   }
 }
+
+/* tatami mat lines and the red glow at the top of every inner page, fading out before the reading area */
+body.inner {
+  background:
+    linear-gradient(transparent 140px, var(--ink) 680px),
+    radial-gradient(60rem 420px at 50% 0, rgba(194, 35, 46, 0.2), transparent 70%),
+    linear-gradient(var(--line) 1px, transparent 1px) 50% 0 / 180px 90px,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 50% 0 / 180px 90px,
+    var(--ink);
+}

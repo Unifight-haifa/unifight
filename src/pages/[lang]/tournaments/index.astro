@@ -1,6 +1,7 @@
 ---
 import { i18n } from 'astro:config/client';
 import Base from '../../../layouts/Base.astro';
+import PageKanji from '../../../components/PageKanji.astro';
 import JsonLd from '../../../components/JsonLd.astro';
 import PageHead from '../../../components/PageHead.astro';
 import { t, type Lang } from '../../../i18n/ui';
@@ -40,6 +41,7 @@ const date = (ev: Tournament) => fmtDate(new Date(ev.date), lang) + (ev.end ? ` 
     <JsonLd data={ld} />
   </Fragment>
   <div class="news club">
+    <PageKanji lang={lang} word="試合" />
     <h1 class="h2">{s.title}</h1>
     <section class="club-sec" data-sec="up" aria-labelledby="up">
       <h2 class="h3" id="up">{s.upcoming}</h2>
