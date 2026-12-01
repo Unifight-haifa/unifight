@@ -196,7 +196,8 @@ def kicker(kanji):
 
 def head(kanji, title, intro=None):
     p = f'<p class="lead">{t(intro)}</p>' if intro else ""
-    return (f'<div class="sh rv">{kicker(kanji) if kanji else ""}'
+    wm = f'<div class="wm wm{len(kanji)} kj" aria-hidden="true"><span>{kanji}</span></div>' if kanji else ""
+    return (f'{wm}<div class="sh rv">{kicker(kanji) if kanji else ""}'
             f'<h2 class="h2">{t(title)}</h2>{p}</div>')
 
 
@@ -282,7 +283,7 @@ def hero_sec():
     return f'''
 <section class="hero" id="top">
  <div class="hero-media">{slot("hero", eager=True)}</div>
- <svg class="enso" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="186"/></svg>
+ <svg class="enso" viewBox="0 0 400 400" aria-hidden="true"><filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="13"/></filter><g filter="url(#ink)"><circle cx="200" cy="200" r="178" stroke-width="13" pathLength="100" stroke-dasharray="82 18"/><circle cx="203" cy="198" r="172" stroke-width="7" pathLength="100" stroke-dasharray="91 9"/><circle cx="198" cy="203" r="184" stroke-width="3" pathLength="100" stroke-dasharray="87 13"/></g></svg>
  <div class="hero-kanji kj" aria-hidden="true"><span>柔道</span></div>
  <div class="wrap hero-c">
   <span class="kicker">{t(hero["eyebrow"])}</span>
@@ -294,8 +295,15 @@ def hero_sec():
   </div>
   <p class="hero-disc">{t(club["disciplines"])}</p>
  </div>
- <span class="scroll" aria-hidden="true"></span>
 </section>'''
+
+
+PROVERB = {"he": "ננאקורובי יאוקי · ליפול שבע פעמים, לקום שמונה", "ru": "Нанакороби яоки · упасть семь раз, подняться восемь", "en": "Nanakorobi yaoki · fall seven times, get up eight"}
+
+
+def proverb():
+    return (f'<div class="prov"><div class="wrap"><span class="prov-k kj" aria-hidden="true">七転八起</span>'
+            f'<div><p class="prov-t">{t(C["taglines"][1])}</p><p class="prov-m">{t(PROVERB)}</p></div></div></div>')
 
 
 def film():
@@ -479,6 +487,8 @@ def tournaments():
  <div class="wrap">
   {head("試合", to["title"], to["intro"])}
   <div class="t-grid">{cards}</div>
+  <article class="sumo rv"><div class="sumo-k kj" aria-hidden="true"><span>相撲</span></div>
+   <div class="sumo-b"><h3 class="h3 sumo-t">{t(to["sumo"]["title"])}</h3><p>{t(to["sumo"]["text"])}</p></div></article>
   {more_link(to, "tournaments/")}
  </div>
 </section>'''
@@ -811,6 +821,9 @@ st_css = src[src.index("/* ---------- embeddable section ---------- */"):src.ind
 st_sec = src[src.index('<section class="success-triangle"'):src.index("</section>", src.index('<section class="success-triangle"')) + len("</section>")]
 st_sec = st_sec.replace('<section class="success-triangle"',
                         '<section class="success-triangle rv" data-theme="night" style="--st-paper:#13110f;--st-ink:#f3ead8;--st-text:#cfc5b2;--st-accent:#e44f57;--st-blossom:#e9a0a8;--st-card:#1c1915;--st-kanji:kj;--st-head:var(--disp)"', 1)
+# petals lie still on the site: endless motion would need a pause control (WCAG 2.2.2)
+st_css, n = re.subn(r"\.st-fall\{animation:st-sway[^}]*\}\n?", "", st_css)
+assert n == 1
 # inside the site the section needs no brand label above or below it
 st_sec = re.sub(r'\s*<p class="st-eyebrow">.*?</p>', "", st_sec, flags=re.S)
 st_sec = re.sub(r'\s*<footer class="st-foot">.*?</footer>', "", st_sec, flags=re.S)
@@ -829,7 +842,7 @@ JS = (HERE / "night.js").read_text()
 def render(site):
     global SITE, PFX
     SITE, PFX = site, ("%BASE%" if site else "")  # the site build swaps in its base path
-    body = kanji(header() + '\n<main id="main">' + hero_sec() + film() + news() + parents() + coaches() + achievements() + history() + tournaments() + camps() + schedule() + first_class() + branches() + contact() + "\n</main>" + footer(), "mincho")
+    body = kanji(header() + '\n<main id="main">' + hero_sec() + proverb() + film() + news() + parents() + coaches() + achievements() + history() + tournaments() + camps() + schedule() + first_class() + branches() + contact() + "\n</main>" + footer(), "mincho")
     return body + kanji_defs(body)
 
 
