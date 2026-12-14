@@ -39,6 +39,18 @@
     "full_name",
     "results"
    ]
+  },
+  {
+   "id": "c-2026-004",
+   "ref": "owner confirmed 2026-12-14, names, Cadets Championship post",
+   "given": "2026-12-14",
+   "scopes": [
+    "site",
+    "social",
+    "first_name",
+    "full_name",
+    "results"
+   ]
   }
  ],
  "media": {
@@ -175,6 +187,9 @@
    ]
   },
   "src/content/news/2026-11-27-juniors-championship/photo-05.jpg": {
+   "minors": false
+  },
+  "src/content/news/2026-12-09-cadets-championship/cover.jpg": {
    "minors": false
   }
  }
