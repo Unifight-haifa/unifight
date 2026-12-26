@@ -11,6 +11,7 @@ const subset = { he: 'hebrew', ru: 'cyrillic', en: 'latin' }[lang];
 // preload only the first screen's faces: body text and headings in the page's own script
 const pre = [{ subset }];
 ---
-<Font cssVariable="--font-body" preload={pre} />
-<Font cssVariable="--font-oswald" preload={lang !== 'he' && pre} />
-<Font cssVariable="--font-secular" preload={lang === 'he' && pre} />
+<Font cssVariable="--font-body" preload={lang !== 'he' && pre} />
+<Font cssVariable="--font-disp" preload={lang !== 'he' && pre} />
+<Font cssVariable="--font-hand" />
+<Font cssVariable="--font-rubik" preload={lang === 'he' && pre} />

@@ -30,6 +30,9 @@ export const ui = {
     contact: 'צרו קשר',
     belts: 'חגורות',
     techniques: 'טכניקות',
+    menu: 'תפריט',
+    sections: 'חלקי האתר',
+    joinTitle: 'אתם איתנו?',
   },
   ru: {
     siteName: 'Юнифайт Хайфа',
@@ -55,6 +58,9 @@ export const ui = {
     contact: 'Контакты',
     belts: 'Пояса',
     techniques: 'Техника',
+    menu: 'Меню',
+    sections: 'Разделы',
+    joinTitle: 'Ты с нами?',
   },
   en: {
     siteName: 'Unifight Haifa',
@@ -80,6 +86,9 @@ export const ui = {
     contact: 'Contact',
     belts: 'Belts',
     techniques: 'Techniques',
+    menu: 'Menu',
+    sections: 'Sections',
+    joinTitle: 'Are you in?',
   },
 };
 

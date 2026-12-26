@@ -25,8 +25,8 @@ const base = import.meta.env.BASE_URL;
       {LANGS.map((l) => (
         <section lang={l} dir={dir(l)} data-404={l}>
           <h1>{t(l, 'notFoundTitle')}</h1>
-          <a href={base + l + '/'}>{t(l, 'notFoundHome')}</a>
-          <p><a href={base + l + '/accessibility/'}>{t(l, 'accessibilityStatement')}</a></p>
+          <a class="btn btn-wa" href={base + l + '/'}>{t(l, 'notFoundHome')}</a>
+          <p><a class="btn btn-ghost" href={base + l + '/accessibility/'}>{t(l, 'accessibilityStatement')}</a></p>
         </section>
       ))}
     </main>

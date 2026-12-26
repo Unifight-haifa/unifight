@@ -1,0 +1,182 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { t, type Lang } from '../i18n/ui';
+import { GA_ID } from '../lib/analytics';
+import { phone, site } from '../lib/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { contact, footer, images } = site;
+const nav = Object.fromEntries(site.nav.map((n) => [n.id, { label: n[lang], to: 'href' in n ? n.href! : `#${n.id}` }]));
+// every section and page of the site, in the order of the design
+const sitemap = ['parents', 'about', 'history', 'achievements', 'schedule', 'branches', 'coaches', 'nivheret', 'camps', 'news', 'tournaments', 'gallery', 'video', 'belts', 'techniques']
+  .map((id) => ({ label: nav[id].label, href: getRelativeLocaleUrl(lang) + nav[id].to }));
+const pages = [
+  { label: t(lang, 'contact'), href: getRelativeLocaleUrl(lang, 'contact/') },
+  { label: t(lang, 'privacyPolicy'), href: getRelativeLocaleUrl(lang, 'privacy/') },
+  { label: t(lang, 'accessibilityStatement'), href: getRelativeLocaleUrl(lang, 'accessibility/') },
+];
+const social = contact.social.filter((s) => !s.placeholder && s.url);
+const logo = images.logo.src;
+---
+<section class="join" aria-labelledby="join-t">
+  <div class="join-in">
+    <h2 id="join-t">{t(lang, 'joinTitle')}</h2>
+    <div class="join-act">
+      <a class="btn btn-dark btn-lg" href={phone.wa} target="_blank" rel="noopener" data-ga="whatsapp_click" data-ga-placement="closing">{contact.whatsapp_cta.label[lang]} <span aria-hidden="true">{lang === 'he' ? '←' : '→'}</span></a>
+      <a class="join-tel" href={`tel:${phone.tel}`} data-ga="phone_click" data-ga-placement="closing"><bdi dir="ltr">{phone.display}</bdi> · {contact.phones[0].name[lang]}</a>
+    </div>
+  </div>
+</section>
+<footer class="site-footer">
+  <div class="ft-in">
+    <div class="ft-top">
+      <p class="ft-brand">
+        {/* a background, not an img: pages count the images that follow <main> */}
+        <span class="plate" style={`background:#fff url(${import.meta.env.BASE_URL}_img/${logo.replace(/\.\w+$/, '')}-256.webp) center / 34px no-repeat`} aria-hidden="true"></span>
+        <span>{site.club.name[lang]}</span>
+      </p>
+      <div class="ft-soc">
+        {social.map((s) => <a href={s.url} target="_blank" rel="noopener" data-ga="social_click" data-ga-network={s.id}>{s.label}</a>)}
+      </div>
+    </div>
+    <nav class="ft-nav" aria-label={t(lang, 'sections')}>
+      {[...sitemap, ...pages].map((l) => <a href={l.href}>{l.label}</a>)}
+      {GA_ID && <button type="button" class="consent-open" data-consent-open>{t(lang, 'cookieSettings')}</button>}
+    </nav>
+    <div class="ft-meta">
+      <p>{footer.tagline[lang]}</p>
+      <p>{footer.legal[lang]} {footer.amuta_number[lang]}</p>
+      <p>{footer.copyright[lang]}</p>
+    </div>
+  </div>
+</footer>
+
+<style is:global>
+  .join,
+  .site-footer {
+    box-sizing: border-box;
+    padding-inline: var(--gut);
+    font-family: var(--body);
+  }
+  .join {
+    position: relative;
+    z-index: 1;
+    padding-block: 72px;
+    background: var(--gold);
+    color: var(--ink);
+  }
+  .join :focus-visible {
+    outline-color: var(--ink);
+  }
+  .join-in,
+  .ft-in {
+    max-inline-size: var(--content);
+    margin-inline: auto;
+  }
+  .join-in {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px 48px;
+  }
+  .join h2 {
+    margin: 0;
+    font: 900 clamp(34px, 6vw, 84px)/1 var(--disp);
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    overflow-wrap: break-word;
+  }
+  html[lang='he'] .join h2 {
+    letter-spacing: 0;
+  }
+  .join-act {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 24px;
+  }
+  .join-tel {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-block-size: 44px;
+    color: var(--ink);
+    font-size: 18px;
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .site-footer {
+    position: relative;
+    z-index: 1;
+    padding-block: 44px max(32px, env(safe-area-inset-bottom, 0px));
+    background: var(--ink);
+    color: var(--mute);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .site-footer p {
+    margin: 0;
+  }
+  .ft-in {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .ft-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 28px;
+  }
+  .site-footer .ft-brand {
+    color: var(--paper);
+    white-space: normal;
+  }
+  .ft-soc {
+    display: flex;
+    gap: 10px;
+  }
+  .ft-soc a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--r);
+    color: var(--paper);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .ft-soc a:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .ft-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 26px;
+    padding-block-start: 12px;
+    border-block-start: 1px solid var(--line);
+  }
+  .ft-nav a,
+  .ft-nav .consent-open {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .ft-nav a:hover,
+  .ft-nav .consent-open:hover {
+    color: var(--gold);
+  }
+  .ft-meta {
+    font-size: 13px;
+  }
+</style>
