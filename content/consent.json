@@ -51,6 +51,19 @@
     "full_name",
     "results"
    ]
+  },
+  {
+   "id": "c-2026-005",
+   "ref": "owner confirmed 2026-12-26, names + photos, Senior Championship post",
+   "given": "2026-12-26",
+   "scopes": [
+    "site",
+    "youtube",
+    "social",
+    "first_name",
+    "full_name",
+    "results"
+   ]
   }
  ],
  "media": {
@@ -191,6 +204,60 @@
   },
   "src/content/news/2026-12-09-cadets-championship/cover.jpg": {
    "minors": false
+  },
+  "src/content/news/2026-12-25-senior-championship/cover.jpg": {
+   "minors": true,
+   "consents": [
+    "c-2026-005"
+   ]
+  },
+  "src/content/news/2026-12-25-senior-championship/wide.jpg": {
+   "minors": true,
+   "consents": [
+    "c-2026-005"
+   ]
+  },
+  "src/content/news/2026-12-25-senior-championship/photo-01.jpg": {
+   "minors": true,
+   "consents": [
+    "c-2026-005"
+   ]
+  },
+  "src/content/news/2026-12-25-senior-championship/photo-02.jpg": {
+   "minors": true,
+   "consents": [
+    "c-2026-005"
+   ]
+  },
+  "src/content/news/2026-12-25-senior-championship/photo-03.jpg": {
+   "minors": true,
+   "consents": [
+    "c-2026-005"
+   ]
+  },
+  "src/content/news/2026-12-25-senior-championship/photo-04.jpg": {
+   "minors": true,
+   "consents": [
+    "c-2026-005"
+   ]
+  },
+  "src/content/news/2026-12-25-senior-championship/photo-05.jpg": {
+   "minors": true,
+   "consents": [
+    "c-2026-005"
+   ]
+  },
+  "src/content/news/2026-12-25-senior-championship/photo-06.jpg": {
+   "minors": true,
+   "consents": [
+    "c-2026-005"
+   ]
+  },
+  "src/content/news/2026-12-25-senior-championship/photo-07.jpg": {
+   "minors": true,
+   "consents": [
+    "c-2026-005"
+   ]
   }
  }
 }
