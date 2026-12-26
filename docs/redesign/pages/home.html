@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Команда · design reference</title>
+<!-- Design reference for the "Komanda" (F) redesign. Not production code: see ../HANDOFF.md -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&amp;family=Onest:wght@400;500;600;700;800&amp;family=Caveat:wght@700&amp;display=swap">
+<style>
+body{margin:0;background:#0a0a0c}
+a{color:inherit}a:hover{color:inherit}
+.ub{font-family:Unbounded,'Arial Black',system-ui,sans-serif;text-transform:uppercase;font-weight:900;letter-spacing:-.02em}
+.hw{font-family:Caveat,'Segoe Print','Comic Sans MS',cursive;font-weight:700}
+
+@keyframes up{from{transform:translateY(112%)}
+}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}
+}
+@keyframes drop{from{opacity:0;transform:translateY(-60px) rotate(var(--r0,-14deg)) scale(.86)}
+}
+@keyframes spin{to{transform:rotate(360deg)}
+}
+@keyframes bob{50%{transform:translateY(-10px)}
+}
+@keyframes mq{to{transform:translateX(-50%)}
+}
+@keyframes mqr{from{transform:translateX(-50%)}
+to{transform:translateX(0)}
+}
+@keyframes swap{from{opacity:0;transform:translateY(16px) scale(.98)}
+}
+@keyframes wig{25%{transform:rotate(-4deg)}
+75%{transform:rotate(4deg)}
+}
+@keyframes sr{from{opacity:.12;transform:translateY(64px)}
+}
+@keyframes bar{from{transform:scaleX(0)}
+}
+
+.ln{display:block;overflow:hidden;padding:.06em 0}
+.ln>span{display:inline-block;animation:up 1.1s cubic-bezier(.16,1,.3,1) both}
+.rise{animation:rise 1s cubic-bezier(.16,1,.3,1) both}
+.drop{animation:drop 1.2s cubic-bezier(.2,1.3,.35,1) both}
+.spin{animation:spin 18s linear infinite}
+.bob{animation:bob 5s ease-in-out infinite}
+.mq{display:flex;width:max-content;animation:mq 46s linear infinite}
+.mqr{display:flex;width:max-content;animation:mqr 60s linear infinite}
+.strip:hover .mqr{animation-play-state:paused}
+.fa{animation:swap .55s cubic-bezier(.16,1,.3,1) both}
+.fb{animation:swap .55s cubic-bezier(.16,1,.3,1) both}
+.px{transform:translate(calc(var(--mx,0) * var(--k,-20px)),calc(var(--my,0) * var(--k,-20px)));transition:transform .9s cubic-bezier(.16,1,.3,1)}
+
+.ph{transform:rotate(var(--r,0deg));transition:transform .6s cubic-bezier(.2,1.4,.4,1),box-shadow .6s}
+.ph:hover{transform:rotate(0deg) scale(1.04);box-shadow:0 30px 60px rgba(0,0,0,.55);z-index:5}
+.pol{transform:rotate(var(--r,0deg));transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+.pol:hover{transform:rotate(0deg) scale(1.05) translateY(-8px)}
+.nav a{position:relative;text-decoration:none;padding:12px 0}
+.nav a::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:3px;border-radius:2px;background:#ffe14a;transform:scaleX(0);transform-origin:0 50%;transition:transform .4s cubic-bezier(.16,1,.3,1)}
+.nav a:hover::after{transform:scaleX(1)}
+.btn{display:inline-flex;align-items:center;gap:12px;text-decoration:none;cursor:pointer;transition:transform .4s cubic-bezier(.2,1.5,.4,1),box-shadow .4s,background-color .3s,color .3s}
+.btn:hover{transform:translateY(-3px) rotate(-1.5deg)}
+.btn .ar{display:inline-flex;transition:transform .4s cubic-bezier(.2,1.5,.4,1)}
+.btn:hover .ar{transform:translateX(6px)}
+.yl:hover{box-shadow:0 14px 0 -6px #2f55ff}
+.bk:hover{box-shadow:0 14px 0 -6px #2f55ff}
+.ghost{transition:background-color .3s,color .3s,border-color .3s,transform .4s cubic-bezier(.2,1.5,.4,1)}
+.ghost:hover{background-color:#f6f4ee;color:#0a0a0c;border-color:#f6f4ee;transform:translateY(-2px)}
+.story{transition:transform .45s cubic-bezier(.2,1.6,.4,1)}
+.story:hover{transform:translateY(-6px) scale(1.06)}
+.story:hover .ring{animation:wig .5s ease-in-out}
+.rw{transition:background-color .35s,color .35s,padding-left .45s cubic-bezier(.16,1,.3,1),border-color .35s}
+.vb{transition:background-color .3s,color .3s,border-color .3s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.vb:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.6)}
+.slot{transition:border-color .3s,background-color .3s,transform .4s cubic-bezier(.2,1.5,.4,1)}
+.slot:hover{border-color:#ffe14a;transform:translateY(-2px)}
+.vid{transition:transform .5s cubic-bezier(.2,1.3,.4,1)}
+.vid:hover{transform:translateY(-6px) rotate(-1deg)}
+.vid .pb{transition:transform .45s cubic-bezier(.2,1.7,.4,1)}
+.vid:hover .pb{transform:scale(1.18)}
+.av{transition:transform .4s cubic-bezier(.2,1.6,.4,1)}
+.av:hover{transform:translateY(-8px) scale(1.15);z-index:3}
+.step{transition:transform .4s cubic-bezier(.2,1.5,.4,1)}
+.step:hover{transform:translateY(-6px) rotate(-1.5deg)}
+
+@media (prefers-reduced-motion:no-preference){
+html{scroll-behavior:smooth}
+}
+@supports (animation-timeline:view()){
+@media (prefers-reduced-motion:no-preference){
+.sr{animation:sr linear both;animation-timeline:view();animation-range:entry 0% entry 65%}
+.bar{animation:bar linear both;animation-timeline:scroll(root)}
+}
+}
+@media (prefers-reduced-motion:reduce){
+*,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div style="--pad:clamp(20px,4.5vw,64px); position:relative; overflow-x:clip; background:#0a0a0c; color:#f6f4ee; font-family:Onest,system-ui,sans-serif; font-size:17px; line-height:1.5">
+<div class="bar" aria-hidden="true" style="position:fixed; top:0; left:0; right:0; height:4px; z-index:60; transform-origin:0 50%; background:#ffe14a"></div>
+<header class="rise" style="position:sticky; top:16px; z-index:50; margin:16px var(--pad) -80px; height:64px; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; gap:20px; padding:0 8px 0 18px; border-radius:22px; background:rgba(14,14,18,.7); -webkit-backdrop-filter:blur(18px) saturate(1.4); backdrop-filter:blur(18px) saturate(1.4); border:1px solid rgba(255,255,255,.14)">
+<a href="#top" style="display:flex; align-items:center; gap:12px; text-decoration:none; min-height:44px">
+<span style="width:40px; height:40px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; overflow:hidden; flex:none"><img src="../../../public/brand/logo.png" alt="Логотип Юнифайт" style="width:34px; height:34px; object-fit:contain"></span>
+<span class="ub" style="font-size:15px; white-space:nowrap">Юнифайт</span>
+</a>
+<nav class="nav" style="display:flex; gap:28px; font-size:15px; font-weight:600; overflow:hidden; white-space:nowrap">
+<a href="#life">Жизнь клуба</a>
+<a href="#season">Сезон</a>
+<a href="#squad">Тренера</a>
+<a href="#schedule">Расписание</a>
+<a href="#news">Новости</a>
+<a href="#sitemap">Ещё</a>
+</nav>
+<div style="display:flex; align-items:center; gap:16px; flex:none">
+<span style="font-size:13px; font-weight:700; letter-spacing:.08em; color:#a9a9b4">HE · <b style="color:#f6f4ee">RU</b> · EN</span>
+<a class="btn yl" href="#join" style="background:#ffe14a; color:#0a0a0c; font-weight:800; font-size:15px; padding:0 20px; height:48px; border-radius:16px">Хочу в команду</a>
+</div>
+</header>
+<section id="top" style="position:relative; overflow:hidden; padding:112px var(--pad) 0">
+<div style="max-width:1312px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; gap:40px 48px">
+<div style="flex:1 1 460px; min-width:0; display:flex; flex-direction:column; gap:26px">
+<div class="rise" style="animation-delay:.1s; display:flex"><span style="align-self:flex-start; display:inline-block; transform:rotate(-2deg); background:#ffe14a; color:#0a0a0c; font-size:13px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; padding:8px 14px; border-radius:10px">№1 в Израиле · сезон 2026</span></div>
+<h1 class="ub" style="margin:0; font-size:clamp(38px,5.15vw,74px); line-height:.98">
+<span class="ln"><span style="animation-delay:.15s">Это не</span></span>
+<span class="ln"><span style="animation-delay:.25s">кружок.</span></span>
+<span class="ln"><span style="animation-delay:.4s">Это</span></span>
+<span class="ln" style="padding-bottom:.14em"><span style="animation-delay:.5s; background:#ffe14a; color:#0a0a0c; padding:.04em .16em .08em; border-radius:.12em; transform-origin:0 100%; rotate:-2deg">команда.</span></span>
+</h1>
+<p class="rise" style="animation-delay:.75s; margin:0; font-size:20px; line-height:1.5; color:#e4e2dc; max-width:27em; text-wrap:pretty">Броски на пляже на закате, сборы в горах Грузии, пьедесталы чемпионатов Израиля и Европы. Здесь растут вместе, и место для тебя есть.</p>
+<div class="rise" style="animation-delay:.9s; display:flex; flex-wrap:wrap; align-items:center; gap:14px">
+<a class="btn yl" href="#join" style="background:#ffe14a; color:#0a0a0c; font-weight:800; font-size:18px; padding:0 26px; height:64px; border-radius:20px">Хочу в команду <span class="ar"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h12M8 2l5 5-5 5"></path></svg></span></a>
+<a class="ghost" href="#watch" style="display:inline-flex; align-items:center; gap:12px; text-decoration:none; height:64px; padding:0 24px 0 10px; border-radius:20px; border:1px solid rgba(255,255,255,.3); font-size:17px; font-weight:700"><span style="width:44px; height:44px; border-radius:14px; background:#2f55ff; color:#fff; display:flex; align-items:center; justify-content:center"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.500l9 5.500-9 5.500z" fill="currentColor"></path></svg></span>Фильм о клубе · 1:12</a>
+</div>
+<p class="hw rise" style="animation-delay:1.05s; margin:0; font-size:26px; line-height:1.1; color:#ffe14a; transform:rotate(-2deg); align-self:flex-start">опыт не нужен — просто приходи ↑</p>
+</div>
+
+<div style="flex:1.2 1 520px; min-width:min(100%,300px); position:relative; aspect-ratio:1 / .9">
+<div class="px" style="--k:-16px; position:absolute; right:0; top:6%; width:86%">
+<div class="drop" style="--r0:12deg; animation-delay:.3s">
+<img class="ph" src="../../../src/assets/gallery/camps/camp-beach-throw-sunset.jpg" alt="Бросок дзюдо у кромки воды на закате" style="display:block; width:100%; aspect-ratio:3 / 2; object-fit:cover; border:7px solid #f6f4ee; border-radius:22px; box-sizing:border-box; --r:2.5deg; box-shadow:0 24px 50px rgba(0,0,0,.5)">
+</div>
+</div>
+<div class="px" style="--k:30px; position:absolute; left:0; bottom:3%; width:43%">
+<div class="drop" style="--r0:-16deg; animation-delay:.55s">
+<img class="ph" src="../../../src/assets/gallery/camps/snow-flag.jpg" alt="Команда с флагом Израиля в снегах Гудаури" style="display:block; width:100%; aspect-ratio:4 / 3; object-fit:cover; border:6px solid #f6f4ee; border-radius:18px; box-sizing:border-box; --r:-6deg; box-shadow:0 20px 40px rgba(0,0,0,.5)">
+</div>
+</div>
+<div class="px" style="--k:44px; position:absolute; right:5%; bottom:0; width:23%">
+<div class="drop" style="--r0:18deg; animation-delay:.75s">
+<img class="ph" src="../../../src/assets/gallery/club/coach-ilana-jump-flag.jpg" alt="Прыжок с флагом Израиля на татами" style="display:block; width:100%; aspect-ratio:2 / 3; object-fit:cover; border:6px solid #f6f4ee; border-radius:18px; box-sizing:border-box; --r:7deg; box-shadow:0 20px 40px rgba(0,0,0,.5)">
+</div>
+</div>
+<div class="px" aria-hidden="true" style="--k:60px; position:absolute; left:6%; top:0; width:150px; height:150px">
+<div class="bob" style="position:relative; width:150px; height:150px">
+<svg class="spin" viewBox="0 0 150 150" style="position:absolute; inset:0; width:100%; height:100%"><circle cx="75" cy="75" r="75" fill="#ffe14a"></circle><defs><path id="ufBadge" d="M75,75 m-56,0 a56,56 0 1,1 112,0 a56,56 0 1,1 -112,0"></path></defs><text fill="#0a0a0c" style="font-family:Unbounded,'Arial Black',sans-serif; font-weight:900; font-size:11.500px; letter-spacing:1.500px"><textPath href="#ufBadge" textLength="344">ЮНИФАЙТ ХАЙФА · ТЫ С НАМИ? ·</textPath></text></svg>
+<span class="ub" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:34px; color:#0a0a0c">№1</span>
+</div>
+</div>
+<span class="hw px" aria-hidden="true" style="--k:24px; position:absolute; right:2%; top:0; font-size:26px; color:#f6f4ee; rotate:4deg">закат, пляж, бросок</span>
+<span class="hw px" aria-hidden="true" style="--k:36px; position:absolute; left:3%; bottom:-3%; font-size:26px; color:#f6f4ee; rotate:-5deg">Гудаури, 2024</span>
+</div>
+</div>
+
+<div aria-hidden="true" style="margin:36px calc(var(--pad) * -1) 0; overflow:hidden; padding:0 0 10px">
+<div class="mq ub" style="font-size:clamp(60px,9vw,128px); line-height:1.05; color:transparent; -webkit-text-stroke:1.500px rgba(246,244,238,.22)">
+<div style="display:flex; align-items:center; gap:56px; padding-right:56px; white-space:nowrap"><span>Упасть.</span><span style="-webkit-text-stroke:0; color:#2f55ff">Подняться.</span><span>Вырасти.</span><span style="width:26px; height:26px; border-radius:50%; background:#ffe14a; flex:none"></span></div>
+<div style="display:flex; align-items:center; gap:56px; padding-right:56px; white-space:nowrap"><span>Упасть.</span><span style="-webkit-text-stroke:0; color:#2f55ff">Подняться.</span><span>Вырасти.</span><span style="width:26px; height:26px; border-radius:50%; background:#ffe14a; flex:none"></span></div>
+</div>
+</div>
+</section>
+<section style="padding:16px var(--pad) 48px">
+<div class="sr" style="max-width:1312px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; gap:24px 40px">
+<div style="display:flex; flex-direction:column; gap:4px; flex:0 1 220px"><span class="ub" style="font-size:18px; line-height:1.2">Истории клуба</span><span style="font-size:14px; color:#a9a9b4">фото и видео по темам</span></div>
+<div style="flex:1 1 520px; display:flex; flex-wrap:wrap; gap:18px 30px">
+<a class="story" href="#life" style="text-decoration:none; display:flex; flex-direction:column; align-items:center; gap:10px; flex:none">
+<span class="ring" style="display:block; width:104px; height:104px; border-radius:50%; padding:4px; box-sizing:border-box; border:3px solid #ffe14a"><img src="../../../src/assets/gallery/camps/camp-beach-grip-fight.jpg" alt="" style="display:block; width:100%; height:100%; border-radius:50%; object-fit:cover; object-position:40% 50%"></span>
+<span style="font-size:14px; font-weight:700">Пляж</span>
+</a>
+<a class="story" href="#life" style="text-decoration:none; display:flex; flex-direction:column; align-items:center; gap:10px; flex:none">
+<span class="ring" style="display:block; width:104px; height:104px; border-radius:50%; padding:4px; box-sizing:border-box; border:3px solid #ffe14a"><img src="../../../src/assets/gallery/camps/snow-flag.jpg" alt="" style="display:block; width:100%; height:100%; border-radius:50%; object-fit:cover; object-position:50% 50%"></span>
+<span style="font-size:14px; font-weight:700">Грузия</span>
+</a>
+<a class="story" href="#life" style="text-decoration:none; display:flex; flex-direction:column; align-items:center; gap:10px; flex:none">
+<span class="ring" style="display:block; width:104px; height:104px; border-radius:50%; padding:4px; box-sizing:border-box; border:3px solid #ffe14a"><img src="../../../src/assets/gallery/camps/camp-erfurt-square.jpg" alt="" style="display:block; width:100%; height:100%; border-radius:50%; object-fit:cover; object-position:50% 50%"></span>
+<span style="font-size:14px; font-weight:700">Германия</span>
+</a>
+<a class="story" href="#life" style="text-decoration:none; display:flex; flex-direction:column; align-items:center; gap:10px; flex:none">
+<span class="ring" style="display:block; width:104px; height:104px; border-radius:50%; padding:4px; box-sizing:border-box; border:3px solid #ffe14a"><img src="../../../src/assets/gallery/competitions/podium-riga-european-cup.jpg" alt="" style="display:block; width:100%; height:100%; border-radius:50%; object-fit:cover; object-position:45% 40%"></span>
+<span style="font-size:14px; font-weight:700">Пьедесталы</span>
+</a>
+<a class="story" href="#life" style="text-decoration:none; display:flex; flex-direction:column; align-items:center; gap:10px; flex:none">
+<span class="ring" style="display:block; width:104px; height:104px; border-radius:50%; padding:4px; box-sizing:border-box; border:3px solid #ffe14a"><img src="../../../src/assets/gallery/competitions/intl-competition-throw-2.jpg" alt="" style="display:block; width:100%; height:100%; border-radius:50%; object-fit:cover; object-position:40% 50%"></span>
+<span style="font-size:14px; font-weight:700">Турниры</span>
+</a>
+<a class="story" href="#life" style="text-decoration:none; display:flex; flex-direction:column; align-items:center; gap:10px; flex:none">
+<span class="ring" style="display:block; width:104px; height:104px; border-radius:50%; padding:4px; box-sizing:border-box; border:3px solid #ffe14a"><img src="../../../src/assets/gallery/club/club-group-banner.jpg" alt="" style="display:block; width:100%; height:100%; border-radius:50%; object-fit:cover; object-position:50% 50%"></span>
+<span style="font-size:14px; font-weight:700">Команда</span>
+</a>
+<a class="story" href="#life" style="text-decoration:none; display:flex; flex-direction:column; align-items:center; gap:10px; flex:none">
+<span class="ring" style="display:block; width:104px; height:104px; border-radius:50%; padding:4px; box-sizing:border-box; border:3px solid #ffe14a"><img src="../../../src/assets/gallery/club/coaches-fun-pose.jpg" alt="" style="display:block; width:100%; height:100%; border-radius:50%; object-fit:cover; object-position:50% 35%"></span>
+<span style="font-size:14px; font-weight:700">Тренера</span>
+</a>
+</div>
+</div>
+</section>
+<section id="life" style="background:#2f55ff; color:#fff; padding:80px 0 80px; overflow:hidden; scroll-margin-top:80px">
+<div class="sr" style="max-width:1312px; margin:0 auto; padding:0 var(--pad); display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:20px 48px">
+<div style="display:flex; flex-direction:column; gap:18px">
+<span style="align-self:flex-start; display:inline-block; transform:rotate(-2deg); background:#ffe14a; color:#0a0a0c; font-size:13px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; padding:8px 14px; border-radius:10px">Лагеря и сборы</span>
+<h2 class="ub" style="margin:0; font-size:clamp(30px,3.9vw,56px); line-height:1.02">Пока ты думаешь,<br>они уже там</h2>
+</div>
+<p style="margin:0; font-size:19px; line-height:1.5; max-width:25em">Тренировки, путешествия и друзья со всего мира: лагеря, которые дети вспоминают годами.</p>
+</div>
+<div class="strip" style="margin-top:32px; padding:20px 0 24px">
+<div class="mqr">
+<div style="display:flex; align-items:center; gap:36px; padding-right:36px">
+<figure class="pol" style="margin:0; flex:none; background:#f6f4ee; color:#0a0a0c; padding:10px 10px 12px; border-radius:6px; --r:-3deg; box-shadow:0 18px 36px rgba(5,10,60,.45)"><img src="../../../src/assets/gallery/camps/snow-flag.jpg" alt="Команда с флагом в снегах Гудаури" style="display:block; height:240px; aspect-ratio:4 / 3; object-fit:cover"><figcaption class="hw" style="font-size:25px; line-height:1.1; padding:10px 4px 0">Гудаури, февраль 2024</figcaption></figure>
+<figure class="pol" style="margin:0; flex:none; background:#f6f4ee; color:#0a0a0c; padding:10px 10px 12px; border-radius:6px; --r:2deg; box-shadow:0 18px 36px rgba(5,10,60,.45)"><img src="../../../src/assets/gallery/camps/camp-beach-grip-fight.jpg" alt="Двое дзюдоистов в борьбе за захват на пляже" style="display:block; height:240px; aspect-ratio:3 / 2; object-fit:cover"><figcaption class="hw" style="font-size:25px; line-height:1.1; padding:10px 4px 0">захват у кромки воды</figcaption></figure>
+<figure class="pol" style="margin:0; flex:none; background:#f6f4ee; color:#0a0a0c; padding:10px 10px 12px; border-radius:6px; --r:-2deg; box-shadow:0 18px 36px rgba(5,10,60,.45)"><img src="../../../src/assets/gallery/camps/camp-erfurt-square.jpg" alt="Команда на площади в Эрфурте" style="display:block; height:240px; aspect-ratio:4 / 3; object-fit:cover"><figcaption class="hw" style="font-size:25px; line-height:1.1; padding:10px 4px 0">Эрфурт, май 2023</figcaption></figure>
+<figure class="pol" style="margin:0; flex:none; background:#f6f4ee; color:#0a0a0c; padding:10px 10px 12px; border-radius:6px; --r:3deg; box-shadow:0 18px 36px rgba(5,10,60,.45)"><img src="../../../src/assets/gallery/camps/camp-beach-team-judogi.jpg" alt="Команда в кимоно на пляже" style="display:block; height:240px; aspect-ratio:3 / 2; object-fit:cover"><figcaption class="hw" style="font-size:25px; line-height:1.1; padding:10px 4px 0">вся команда на пляже</figcaption></figure>
+<figure class="pol" style="margin:0; flex:none; background:#f6f4ee; color:#0a0a0c; padding:10px 10px 12px; border-radius:6px; --r:-2deg; box-shadow:0 18px 36px rgba(5,10,60,.45)"><img src="../../../src/assets/gallery/camps/camp-ropepark.jpg" alt="Команда в верёвочном парке" style="display:block; height:240px; aspect-ratio:900 / 406; object-fit:cover"><figcaption class="hw" style="font-size:25px; line-height:1.1; padding:10px 4px 0">верёвочный парк, Германия</figcaption></figure>
+<figure class="pol" style="margin:0; flex:none; background:#f6f4ee; color:#0a0a0c; padding:10px 10px 12px; border-radius:6px; --r:2deg; box-shadow:0 18px 36px rgba(5,10,60,.45)"><img src="../../../src/assets/gallery/club/club-group-banner.jpg" alt="Общее фото клуба под клубным баннером" style="display:block; height:240px; aspect-ratio:3 / 2; object-fit:cover"><figcaption class="hw" style="font-size:25px; line-height:1.1; padding:10px 4px 0">фотосессия клуба, 2020</figcaption></figure>
+</div>
+<div aria-hidden="true" style="display:flex; align-items:center; gap:36px; padding-right:36px">
+<figure class="pol" style="margin:0; flex:none; background:#f6f4ee; color:#0a0a0c; padding:10px 10px 12px; border-radius:6px; --r:-3deg; box-shadow:0 18px 36px rgba(5,10,60,.45)"><img src="../../../src/assets/gallery/camps/snow-flag.jpg" alt="Команда с флагом в снегах Гудаури" style="display:block; height:240px; aspect-ratio:4 / 3; object-fit:cover"><figcaption class="hw" style="font-size:25px; line-height:1.1; padding:10px 4px 0">Гудаури, февраль 2024</figcaption></figure>
+<figure class="pol" style="margin:0; flex:none; background:#f6f4ee; color:#0a0a0c; padding:10px 10px 12px; border-radius:6px; --r:2deg; box-shadow:0 18px 36px rgba(5,10,60,.45)"><img src="../../../src/assets/gallery/camps/camp-beach-grip-fight.jpg" alt="Двое дзюдоистов в борьбе за захват на пляже" style="display:block; height:240px; aspect-ratio:3 / 2; object-fit:cover"><figcaption class="hw" style="font-size:25px; line-height:1.1; padding:10px 4px 0">захват у кромки воды</figcaption></figure>
+<figure class="pol" style="margin:0; flex:none; background:#f6f4ee; color:#0a0a0c; padding:10px 10px 12px; border-radius:6px; --r:-2deg; box-shadow:0 18px 36px rgba(5,10,60,.45)"><img src="../../../src/assets/gallery/camps/camp-erfurt-square.jpg" alt="Команда на площади в Эрфурте" style="display:block; height:240px; aspect-ratio:4 / 3; object-fit:cover"><figcaption class="hw" style="font-size:25px; line-height:1.1; padding:10px 4px 0">Эрфурт, май 2023</figcaption></figure>
+<figure class="pol" style="margin:0; flex:none; background:#f6f4ee; color:#0a0a0c; padding:10px 10px 12px; border-radius:6px; --r:3deg; box-shadow:0 18px 36px rgba(5,10,60,.45)"><img src="../../../src/assets/gallery/camps/camp-beach-team-judogi.jpg" alt="Команда в кимоно на пляже" style="display:block; height:240px; aspect-ratio:3 / 2; object-fit:cover"><figcaption class="hw" style="font-size:25px; line-height:1.1; padding:10px 4px 0">вся команда на пляже</figcaption></figure>
+<figure class="pol" style="margin:0; flex:none; background:#f6f4ee; color:#0a0a0c; padding:10px 10px 12px; border-radius:6px; --r:-2deg; box-shadow:0 18px 36px rgba(5,10,60,.45)"><img src="../../../src/assets/gallery/camps/camp-ropepark.jpg" alt="Команда в верёвочном парке" style="display:block; height:240px; aspect-ratio:900 / 406; object-fit:cover"><figcaption class="hw" style="font-size:25px; line-height:1.1; padding:10px 4px 0">верёвочный парк, Германия</figcaption></figure>
+<figure class="pol" style="margin:0; flex:none; background:#f6f4ee; color:#0a0a0c; padding:10px 10px 12px; border-radius:6px; --r:2deg; box-shadow:0 18px 36px rgba(5,10,60,.45)"><img src="../../../src/assets/gallery/club/club-group-banner.jpg" alt="Общее фото клуба под клубным баннером" style="display:block; height:240px; aspect-ratio:3 / 2; object-fit:cover"><figcaption class="hw" style="font-size:25px; line-height:1.1; padding:10px 4px 0">фотосессия клуба, 2020</figcaption></figure>
+</div>
+</div>
+</div>
+<div class="sr" style="max-width:1312px; margin:24px auto 0; padding:0 var(--pad); display:flex; flex-wrap:wrap; align-items:center; gap:12px">
+<span style="display:inline-flex; align-items:center; min-height:48px; padding:0 18px; border-radius:16px; background:rgba(10,10,12,.28); font-size:15px; font-weight:700">Сборы в Грузии · февраль 2024</span>
+<span style="display:inline-flex; align-items:center; min-height:48px; padding:0 18px; border-radius:16px; background:rgba(10,10,12,.28); font-size:15px; font-weight:700">Сборы на Суккот · 2023</span>
+<span style="display:inline-flex; align-items:center; min-height:48px; padding:0 18px; border-radius:16px; background:rgba(10,10,12,.28); font-size:15px; font-weight:700">Поездка в Германию · май 2023</span>
+<a class="btn bk" href="camps.html" style="background:#0a0a0c; color:#f6f4ee; font-weight:800; font-size:15px; padding:0 20px; height:48px; border-radius:16px">Все лагеря и сборы <span class="ar"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h12M8 2l5 5-5 5"></path></svg></span></a>
+</div>
+</section>
+<section id="season" style="padding:84px var(--pad); scroll-margin-top:80px">
+<div style="max-width:1312px; margin:0 auto; display:flex; flex-direction:column; gap:36px">
+<div class="sr" style="display:flex; flex-direction:column; gap:18px">
+<span style="align-self:flex-start; display:inline-block; transform:rotate(2deg); background:#2f55ff; color:#fff; font-size:13px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; padding:8px 14px; border-radius:10px">Сезон 2026</span>
+<h2 class="ub" style="margin:0; font-size:clamp(30px,3.9vw,56px); line-height:1.02">Три чемпионата Израиля.<br>Три раза в топе</h2>
+</div>
+<div class="sr" style="display:flex; flex-wrap:wrap; gap:32px 56px; align-items:flex-start">
+<div style="flex:1.25 1 520px; min-width:0; display:flex; flex-direction:column; gap:10px">
+
+<button class="rw" aria-pressed="true" style="display:flex; align-items:center; gap:20px; text-align:left; cursor:pointer; font:inherit; border-radius:24px; border:1px solid #ffe14a; background:#ffe14a; color:#0a0a0c; padding-top:14px; padding-bottom:14px; padding-right:22px; padding-left:34px">
+<span class="ub" style="flex:none; width:92px; font-size:44px; line-height:1">#1</span>
+<span style="display:flex; flex-direction:column; gap:4px; flex:1; min-width:0"><span style="font-size:21px; font-weight:800; line-height:1.25">Чемпионат Израиля среди взрослых</span><span style="font-size:15px; font-weight:600; opacity:.78">25 декабря · 7 медалей, 3 золота · впервые в истории клуба</span></span>
+<span aria-hidden="true" style="flex:none; display:flex"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h12M8 2l5 5-5 5"></path></svg></span>
+</button>
+
+<button class="rw" aria-pressed="" style="display:flex; align-items:center; gap:20px; text-align:left; cursor:pointer; font:inherit; border-radius:24px; border:1px solid rgba(255,255,255,.16); background:transparent; color:#f6f4ee; padding-top:14px; padding-bottom:14px; padding-right:22px; padding-left:22px">
+<span class="ub" style="flex:none; width:92px; font-size:44px; line-height:1">#1</span>
+<span style="display:flex; flex-direction:column; gap:4px; flex:1; min-width:0"><span style="font-size:21px; font-weight:800; line-height:1.25">Чемпионат Израиля среди кадетов</span><span style="font-size:15px; font-weight:600; opacity:.78">9 декабря · 8 медалей и 19 призовых мест</span></span>
+<span aria-hidden="true" style="flex:none; display:flex"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h12M8 2l5 5-5 5"></path></svg></span>
+</button>
+
+<button class="rw" aria-pressed="" style="display:flex; align-items:center; gap:20px; text-align:left; cursor:pointer; font:inherit; border-radius:24px; border:1px solid rgba(255,255,255,.16); background:transparent; color:#f6f4ee; padding-top:14px; padding-bottom:14px; padding-right:22px; padding-left:22px">
+<span class="ub" style="flex:none; width:92px; font-size:44px; line-height:1">#2</span>
+<span style="display:flex; flex-direction:column; gap:4px; flex:1; min-width:0"><span style="font-size:21px; font-weight:800; line-height:1.25">Чемпионат Израиля до 21 года</span><span style="font-size:15px; font-weight:600; opacity:.78">27 ноября · 5 медалей, две золотые</span></span>
+<span aria-hidden="true" style="flex:none; display:flex"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h12M8 2l5 5-5 5"></path></svg></span>
+</button>
+
+<button class="rw" aria-pressed="" style="display:flex; align-items:center; gap:20px; text-align:left; cursor:pointer; font:inherit; border-radius:24px; border:1px solid rgba(255,255,255,.16); background:transparent; color:#f6f4ee; padding-top:14px; padding-bottom:14px; padding-right:22px; padding-left:22px">
+<span class="ub" style="flex:none; width:92px; font-size:44px; line-height:1">#1</span>
+<span style="display:flex; flex-direction:column; gap:4px; flex:1; min-width:0"><span style="font-size:21px; font-weight:800; line-height:1.25">Критерион среди кадетов</span><span style="font-size:15px; font-weight:600; opacity:.78">5 ноября · 11 медалей</span></span>
+<span aria-hidden="true" style="flex:none; display:flex"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h12M8 2l5 5-5 5"></path></svg></span>
+</button>
+
+</div>
+<div style="flex:1 1 400px; min-width:min(100%,280px)">
+<div class="">
+<img src="../../../src/content/news/2026-12-25-senior-championship/cover.jpg" alt="Семь призёров клуба на пьедестале чемпионата Израиля среди взрослых" style="display:block; width:100%; height:auto; border:7px solid #f6f4ee; border-radius:22px; box-sizing:border-box; transform:rotate(1.5deg); box-shadow:0 24px 50px rgba(0,0,0,.5)">
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="squad" style="background:#f6f4ee; color:#0a0a0c; padding:84px var(--pad); scroll-margin-top:80px">
+<div style="max-width:1312px; margin:0 auto; display:flex; flex-direction:column; gap:44px">
+<div class="sr" style="display:flex; flex-wrap:wrap; align-items:center; gap:40px 64px">
+<div style="flex:0 1 340px; min-width:min(100%,240px); position:relative">
+<img class="ph" src="../../../src/assets/gallery/club/coaches-fun-pose.jpg" alt="Тренеры клуба дурачатся, выстроив пирамиду на татами" style="display:block; width:100%; aspect-ratio:1189 / 1200; object-fit:cover; border:7px solid #fff; border-radius:22px; box-sizing:border-box; --r:-3deg; box-shadow:0 22px 44px rgba(10,10,12,.28)">
+<span class="hw" aria-hidden="true" style="position:absolute; right:-8px; bottom:-34px; font-size:28px; color:#2f55ff; rotate:-4deg">да, это наши тренера</span>
+</div>
+<div style="flex:1 1 480px; min-width:0; display:flex; flex-direction:column; gap:20px">
+<span style="align-self:flex-start; display:inline-block; transform:rotate(-2deg); background:#0a0a0c; color:#ffe14a; font-size:13px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; padding:8px 14px; border-radius:10px">Наши тренера</span>
+<h2 class="ub" style="margin:0; font-size:clamp(30px,3.9vw,56px); line-height:1.02">Тебя тренируют олимпийцы</h2>
+<p style="margin:0; font-size:19px; line-height:1.55; max-width:30em; color:#23232b">Илана Кратыш выступала на Олимпиаде в&nbsp;Рио, Томи Аршански в&nbsp;Лондоне. Александр Кратыш основал клуб больше 30&nbsp;лет назад и&nbsp;до&nbsp;сих пор выходит на&nbsp;татами. Они сами стояли на&nbsp;пьедестале и&nbsp;знают, как привести туда других.</p>
+<div style="display:flex; flex-wrap:wrap; align-items:center; gap:16px 20px; margin-top:6px">
+<div style="display:flex; flex-wrap:wrap; row-gap:8px; padding-left:2px"><img class="av" src="../../../src/assets/club/tommy.jpg" alt="Томи Аршански" title="Томи Аршански" style="width:52px; height:52px; border-radius:50%; object-fit:cover; object-position:50% 12%; border:3px solid #f6f4ee; margin-left:0px; background:#ddd; position:relative"><img class="av" src="../../../public/coaches/denis.jpg" alt="Денис Спартак" title="Денис Спартак" style="width:52px; height:52px; border-radius:50%; object-fit:cover; object-position:50% 12%; border:3px solid #f6f4ee; margin-left:-12px; background:#ddd; position:relative"><img class="av" src="../../../public/coaches/maxim.jpg" alt="Максим Гушин" title="Максим Гушин" style="width:52px; height:52px; border-radius:50%; object-fit:cover; object-position:50% 12%; border:3px solid #f6f4ee; margin-left:-12px; background:#ddd; position:relative"><img class="av" src="../../../public/coaches/irina-2.jpg" alt="Ирина Лёгкая" title="Ирина Лёгкая" style="width:52px; height:52px; border-radius:50%; object-fit:cover; object-position:50% 12%; border:3px solid #f6f4ee; margin-left:-12px; background:#ddd; position:relative"><img class="av" src="../../../public/coaches/michael-goren.jpg" alt="Михаэль Горэн" title="Михаэль Горэн" style="width:52px; height:52px; border-radius:50%; object-fit:cover; object-position:50% 12%; border:3px solid #f6f4ee; margin-left:-12px; background:#ddd; position:relative"><img class="av" src="../../../public/coaches/pavel.jpg" alt="Павел Аршанский" title="Павел Аршанский" style="width:52px; height:52px; border-radius:50%; object-fit:cover; object-position:50% 12%; border:3px solid #f6f4ee; margin-left:-12px; background:#ddd; position:relative"><img class="av" src="../../../public/coaches/anton.jpg" alt="Антон Кругляк" title="Антон Кругляк" style="width:52px; height:52px; border-radius:50%; object-fit:cover; object-position:50% 12%; border:3px solid #f6f4ee; margin-left:-12px; background:#ddd; position:relative"><img class="av" src="../../../public/coaches/sergey.jpg" alt="Сергей Потомака" title="Сергей Потомака" style="width:52px; height:52px; border-radius:50%; object-fit:cover; object-position:50% 12%; border:3px solid #f6f4ee; margin-left:-12px; background:#ddd; position:relative"><img class="av" src="../../../public/coaches/vadim.jpg" alt="Вадим Гушин" title="Вадим Гушин" style="width:52px; height:52px; border-radius:50%; object-fit:cover; object-position:50% 12%; border:3px solid #f6f4ee; margin-left:-12px; background:#ddd; position:relative"><img class="av" src="../../../public/coaches/igor.jpg" alt="Игорь Битуляев" title="Игорь Битуляев" style="width:52px; height:52px; border-radius:50%; object-fit:cover; object-position:50% 12%; border:3px solid #f6f4ee; margin-left:-12px; background:#ddd; position:relative"><img class="av" src="../../../public/coaches/dima-kozlov.jpg" alt="Дима Козлов" title="Дима Козлов" style="width:52px; height:52px; border-radius:50%; object-fit:cover; object-position:50% 12%; border:3px solid #f6f4ee; margin-left:-12px; background:#ddd; position:relative"><img class="av" src="../../../public/coaches/victor-nikitin.jpg" alt="Виктор Никитин" title="Виктор Никитин" style="width:52px; height:52px; border-radius:50%; object-fit:cover; object-position:50% 12%; border:3px solid #f6f4ee; margin-left:-12px; background:#ddd; position:relative"><img class="av" src="../../../public/coaches/ori.jpg" alt="Ори Кешет-Галеви" title="Ори Кешет-Галеви" style="width:52px; height:52px; border-radius:50%; object-fit:cover; object-position:50% 12%; border:3px solid #f6f4ee; margin-left:-12px; background:#ddd; position:relative"><img class="av" src="../../../public/coaches/gal.jpg" alt="Галь Клода" title="Галь Клода" style="width:52px; height:52px; border-radius:50%; object-fit:cover; object-position:50% 12%; border:3px solid #f6f4ee; margin-left:-12px; background:#ddd; position:relative"><img class="av" src="../../../public/coaches/michael-2.jpg" alt="Майкл Воловик" title="Майкл Воловик" style="width:52px; height:52px; border-radius:50%; object-fit:cover; object-position:50% 12%; border:3px solid #f6f4ee; margin-left:-12px; background:#ddd; position:relative"><img class="av" src="../../../public/coaches/alex-kagan.jpg" alt="Алекс Каган" title="Алекс Каган" style="width:52px; height:52px; border-radius:50%; object-fit:cover; object-position:50% 12%; border:3px solid #f6f4ee; margin-left:-12px; background:#ddd; position:relative"><img class="av" src="../../../public/coaches/daria.jpg" alt="Дарья Дрожина" title="Дарья Дрожина" style="width:52px; height:52px; border-radius:50%; object-fit:cover; object-position:50% 12%; border:3px solid #f6f4ee; margin-left:-12px; background:#ddd; position:relative"></div>
+<span style="font-size:15px; font-weight:800">20 тренеров в&nbsp;команде</span>
+</div>
+</div>
+</div>
+<div class="sr" style="display:flex; flex-wrap:wrap; gap:22px">
+<a href="coaches.html" class="step" style="text-decoration:none; flex:1 1 220px; display:flex; flex-direction:column; gap:12px; background:#fff; border:2px solid #0a0a0c; border-radius:24px; padding:14px 14px 18px; box-shadow:6px 6px 0 #0a0a0c">
+<img src="../../../public/coaches/ilana.jpg" alt="Илана Кратыш" style="display:block; width:100%; aspect-ratio:4 / 5; object-fit:cover; object-position:50% 8%; border-radius:14px">
+<span style="align-self:flex-start; background:#2f55ff; color:#fff; font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; padding:5px 10px; border-radius:8px">Олимпиада, Рио-2016</span>
+<span class="ub" style="font-size:17px; line-height:1.15">Илана Кратыш</span>
+<span style="font-size:14px; line-height:1.4; color:#3a3a44; font-weight:500">Председатель амуты и главный тренер. Четыре серебра чемпионатов Европы по борьбе.</span>
+</a>
+<a href="coaches.html" class="step" style="text-decoration:none; flex:1 1 220px; display:flex; flex-direction:column; gap:12px; background:#fff; border:2px solid #0a0a0c; border-radius:24px; padding:14px 14px 18px; box-shadow:6px 6px 0 #0a0a0c">
+<img src="../../../public/coaches/alexander-3.jpg" alt="Александр Кратыш" style="display:block; width:100%; aspect-ratio:4 / 5; object-fit:cover; object-position:50% 8%; border-radius:14px">
+<span style="align-self:flex-start; background:#2f55ff; color:#fff; font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; padding:5px 10px; border-radius:8px">Основатель клуба</span>
+<span class="ub" style="font-size:17px; line-height:1.15">Александр Кратыш</span>
+<span style="font-size:14px; line-height:1.4; color:#3a3a44; font-weight:500">Старший тренер. Мастер спорта, бывший вице-чемпион СССР.</span>
+</a>
+<a href="coaches.html" class="step" style="text-decoration:none; flex:1 1 220px; display:flex; flex-direction:column; gap:12px; background:#fff; border:2px solid #0a0a0c; border-radius:24px; padding:14px 14px 18px; box-shadow:6px 6px 0 #0a0a0c">
+<img src="../../../public/coaches/natanel.jpg" alt="Натанель Журовель" style="display:block; width:100%; aspect-ratio:4 / 5; object-fit:cover; object-position:50% 8%; border-radius:14px">
+<span style="align-self:flex-start; background:#2f55ff; color:#fff; font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; padding:5px 10px; border-radius:8px">Воспитанник клуба</span>
+<span class="ub" style="font-size:17px; line-height:1.15">Натанель Журовель</span>
+<span style="font-size:14px; line-height:1.4; color:#3a3a44; font-weight:500">Трёхкратный чемпион Израиля до 23 лет, серебро Кубка Европы.</span>
+</a>
+<a href="coaches.html" class="step" style="text-decoration:none; flex:1 1 220px; display:flex; flex-direction:column; gap:12px; background:#fff; border:2px solid #0a0a0c; border-radius:24px; padding:14px 14px 18px; box-shadow:6px 6px 0 #0a0a0c">
+<img src="../../../src/assets/club/tommy.jpg" alt="Томи Аршански" style="display:block; width:100%; aspect-ratio:4 / 5; object-fit:cover; object-position:50% 8%; border-radius:14px">
+<span style="align-self:flex-start; background:#2f55ff; color:#fff; font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; padding:5px 10px; border-radius:8px">Олимпиада, Лондон-2012</span>
+<span class="ub" style="font-size:17px; line-height:1.15">Томи Аршански</span>
+<span style="font-size:14px; line-height:1.4; color:#3a3a44; font-weight:500">Призёр чемпионатов Европы и мира, тренер юниорской сборной Израиля.</span>
+</a>
+</div>
+<div class="sr" style="display:flex"><a class="btn bk" href="coaches.html" style="background:#0a0a0c; color:#f6f4ee; font-weight:800; font-size:16px; padding:0 24px; height:56px; border-radius:18px">Все тренера и их истории <span class="ar"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h12M8 2l5 5-5 5"></path></svg></span></a></div>
+</div>
+</section>
+<section id="news" style="padding:84px var(--pad) 0; scroll-margin-top:80px">
+<div style="max-width:1312px; margin:0 auto; display:flex; flex-direction:column; gap:36px">
+<div class="sr" style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:20px 48px">
+<div style="display:flex; flex-direction:column; gap:18px">
+<span style="align-self:flex-start; display:inline-block; transform:rotate(-2deg); background:#ffe14a; color:#0a0a0c; font-size:13px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; padding:8px 14px; border-radius:10px">Новости</span>
+<h2 class="ub" style="margin:0; font-size:clamp(30px,3.9vw,56px); line-height:1.02">Свежее с татами</h2>
+</div>
+<a class="ghost" href="news.html" style="display:inline-flex; align-items:center; gap:10px; text-decoration:none; height:56px; padding:0 22px; border-radius:18px; border:1px solid rgba(255,255,255,.22); font-size:15px; font-weight:700">Все новости <svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h12M8 2l5 5-5 5"></path></svg></a>
+</div>
+<div class="sr" style="display:flex; flex-wrap:wrap; gap:28px 32px; align-items:stretch">
+<a class="vid" href="article.html" style="flex:1 1 440px; min-width:min(100%,280px); text-decoration:none; display:flex; flex-direction:column; gap:20px; background:#ffe14a; color:#0a0a0c; border-radius:30px; padding:16px 16px 26px">
+<span style="position:relative; display:block">
+<img src="../../../src/content/news/2026-12-25-senior-championship/cover.jpg" alt="Семь призёров клуба на пьедестале чемпионата Израиля среди взрослых" style="display:block; width:100%; aspect-ratio:4 / 3; object-fit:cover; border-radius:18px">
+<span class="ub" style="position:absolute; left:14px; top:14px; background:#0a0a0c; color:#ffe14a; font-size:26px; line-height:1; padding:10px 14px; border-radius:14px; transform:rotate(-4deg)">#1</span>
+</span>
+<span style="display:flex; flex-direction:column; gap:10px; padding:0 10px">
+<span style="font-size:13px; font-weight:800; letter-spacing:.1em; text-transform:uppercase">25 декабря 2026</span>
+<span class="ub" style="font-size:clamp(20px,2.1vw,28px); line-height:1.12">Первое место на чемпионате Израиля среди взрослых</span>
+<span style="font-size:17px; line-height:1.5; font-weight:500; max-width:34em">Впервые в истории клуба: первое место в рейтинге клубов на взрослом чемпионате, семь медалей, из них три золотые.</span>
+<span style="display:inline-flex; align-items:center; gap:10px; font-size:16px; font-weight:800; margin-top:4px">Читать <svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h12M8 2l5 5-5 5"></path></svg></span>
+</span>
+</a>
+<div style="flex:1.15 1 400px; min-width:min(100%,280px); display:flex; flex-direction:column; gap:14px">
+<a class="vid" href="news.html" style="text-decoration:none; display:flex; flex-wrap:wrap; align-items:center; gap:16px 22px; background:#14141a; border:1px solid rgba(255,255,255,.1); border-radius:26px; padding:14px">
+<img src="../../../src/assets/gallery/club/coaches-lineup-studio.jpg" alt="Тренерский состав клуба на татами" style="display:block; flex:0 1 230px; min-width:160px; aspect-ratio:3 / 2; object-fit:cover; border-radius:16px">
+<span style="flex:1 1 220px; min-width:0; display:flex; flex-direction:column; gap:10px; padding:4px 8px 4px 0">
+<span style="align-self:flex-start; background:#2f55ff; color:#fff; font-size:12px; font-weight:800; letter-spacing:.08em; padding:5px 10px; border-radius:8px">9 декабря</span>
+<span style="font-size:19px; font-weight:800; line-height:1.3">Первое место на чемпионате Израиля среди кадетов</span>
+</span>
+</a>
+<a class="vid" href="news.html" style="text-decoration:none; display:flex; flex-wrap:wrap; align-items:center; gap:16px 22px; background:#14141a; border:1px solid rgba(255,255,255,.1); border-radius:26px; padding:14px">
+<img src="../../../src/content/news/2026-11-27-juniors-championship/cover.jpg" alt="Спортсменки с медалями на пьедестале" style="display:block; flex:0 1 230px; min-width:160px; aspect-ratio:1206 / 1000; object-fit:cover; border-radius:16px">
+<span style="flex:1 1 220px; min-width:0; display:flex; flex-direction:column; gap:10px; padding:4px 8px 4px 0">
+<span style="align-self:flex-start; background:#2f55ff; color:#fff; font-size:12px; font-weight:800; letter-spacing:.08em; padding:5px 10px; border-radius:8px">27 ноября</span>
+<span style="font-size:19px; font-weight:800; line-height:1.3">Второе место на чемпионате Израиля до 21 года</span>
+</span>
+</a>
+<a class="vid" href="news.html" style="text-decoration:none; display:flex; flex-wrap:wrap; align-items:center; gap:16px 22px; background:#14141a; border:1px solid rgba(255,255,255,.1); border-radius:26px; padding:14px">
+<img src="../../../src/content/news/2026-10-29-maribor-cadet-cup/cover.jpg" alt="Раз Клода с серебряной медалью на пьедестале в Мариборе" style="display:block; flex:0 1 230px; min-width:160px; aspect-ratio:3 / 2; object-fit:cover; border-radius:16px">
+<span style="flex:1 1 220px; min-width:0; display:flex; flex-direction:column; gap:10px; padding:4px 8px 4px 0">
+<span style="align-self:flex-start; background:#2f55ff; color:#fff; font-size:12px; font-weight:800; letter-spacing:.08em; padding:5px 10px; border-radius:8px">29 октября</span>
+<span style="font-size:19px; font-weight:800; line-height:1.3">Серебро Кубка Европы среди кадетов в Мариборе</span>
+</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<section id="schedule" style="padding:84px var(--pad); scroll-margin-top:80px">
+<div style="max-width:1312px; margin:0 auto; display:flex; flex-direction:column; gap:36px">
+<div class="sr" style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:20px 48px">
+<div style="display:flex; flex-direction:column; gap:18px">
+<span style="align-self:flex-start; display:inline-block; transform:rotate(-2deg); background:#ffe14a; color:#0a0a0c; font-size:13px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; padding:8px 14px; border-radius:10px">Расписание · сезон 2026/27</span>
+<h2 class="ub" style="margin:0; font-size:clamp(30px,3.9vw,56px); line-height:1.02">Зал рядом с домом<br>уже есть</h2>
+</div>
+<p style="margin:0; font-size:19px; line-height:1.5; color:#cfcdc7; max-width:24em">15&nbsp;залов в&nbsp;Хайфе, Нешере и&nbsp;Атлите. Выбери свой и&nbsp;смотри, когда приходить.</p>
+</div>
+<div class="sr" style="display:flex; flex-wrap:wrap; gap:32px 48px; align-items:flex-start">
+<div style="flex:1 1 400px; min-width:min(100%,260px); display:flex; flex-wrap:wrap; gap:8px">
+
+<button class="vb" aria-pressed="true" style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; min-height:48px; padding:0 8px 0 16px; border-radius:16px; border:1px solid #ffe14a; background:#ffe14a; color:#0a0a0c; font:700 15px Onest,system-ui,sans-serif">Реали Ахуза<span style="min-width:28px; height:28px; border-radius:10px; background:rgba(10,10,12,.14); display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:800">8</span></button>
+
+<button class="vb" aria-pressed="" style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; min-height:48px; padding:0 8px 0 16px; border-radius:16px; border:1px solid rgba(255,255,255,.2); background:transparent; color:#f6f4ee; font:700 15px Onest,system-ui,sans-serif">Спортивный центр Лео Бек<span style="min-width:28px; height:28px; border-radius:10px; background:rgba(255,255,255,.1); display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:800">8</span></button>
+
+<button class="vb" aria-pressed="" style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; min-height:48px; padding:0 8px 0 16px; border-radius:16px; border:1px solid rgba(255,255,255,.2); background:transparent; color:#f6f4ee; font:700 15px Onest,system-ui,sans-serif">Ирони Алеф<span style="min-width:28px; height:28px; border-radius:10px; background:rgba(255,255,255,.1); display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:800">8</span></button>
+
+<button class="vb" aria-pressed="" style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; min-height:48px; padding:0 8px 0 16px; border-radius:16px; border:1px solid rgba(255,255,255,.2); background:transparent; color:#f6f4ee; font:700 15px Onest,system-ui,sans-serif">Эйн-ха-Ям<span style="min-width:28px; height:28px; border-radius:10px; background:rgba(255,255,255,.1); display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:800">7</span></button>
+
+<button class="vb" aria-pressed="" style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; min-height:48px; padding:0 8px 0 16px; border-radius:16px; border:1px solid rgba(255,255,255,.2); background:transparent; color:#f6f4ee; font:700 15px Onest,system-ui,sans-serif">Мишолим (Атлит)<span style="min-width:28px; height:28px; border-radius:10px; background:rgba(255,255,255,.1); display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:800">6</span></button>
+
+<button class="vb" aria-pressed="" style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; min-height:48px; padding:0 8px 0 16px; border-radius:16px; border:1px solid rgba(255,255,255,.2); background:transparent; color:#f6f4ee; font:700 15px Onest,system-ui,sans-serif">Лео Бек (Адар)<span style="min-width:28px; height:28px; border-radius:10px; background:rgba(255,255,255,.1); display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:800">5</span></button>
+
+<button class="vb" aria-pressed="" style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; min-height:48px; padding:0 8px 0 16px; border-radius:16px; border:1px solid rgba(255,255,255,.2); background:transparent; color:#f6f4ee; font:700 15px Onest,system-ui,sans-serif">Баркай<span style="min-width:28px; height:28px; border-radius:10px; background:rgba(255,255,255,.1); display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:800">4</span></button>
+
+<button class="vb" aria-pressed="" style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; min-height:48px; padding:0 8px 0 16px; border-radius:16px; border:1px solid rgba(255,255,255,.2); background:transparent; color:#f6f4ee; font:700 15px Onest,system-ui,sans-serif">Бейт-Йехошуа (Нешер)<span style="min-width:28px; height:28px; border-radius:10px; background:rgba(255,255,255,.1); display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:800">4</span></button>
+
+<button class="vb" aria-pressed="" style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; min-height:48px; padding:0 8px 0 16px; border-radius:16px; border:1px solid rgba(255,255,255,.2); background:transparent; color:#f6f4ee; font:700 15px Onest,system-ui,sans-serif">Рамот<span style="min-width:28px; height:28px; border-radius:10px; background:rgba(255,255,255,.1); display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:800">3</span></button>
+
+<button class="vb" aria-pressed="" style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; min-height:48px; padding:0 8px 0 16px; border-radius:16px; border:1px solid rgba(255,255,255,.2); background:transparent; color:#f6f4ee; font:700 15px Onest,system-ui,sans-serif">Изреэлия<span style="min-width:28px; height:28px; border-radius:10px; background:rgba(255,255,255,.1); display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:800">3</span></button>
+
+<button class="vb" aria-pressed="" style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; min-height:48px; padding:0 8px 0 16px; border-radius:16px; border:1px solid rgba(255,255,255,.2); background:transparent; color:#f6f4ee; font:700 15px Onest,system-ui,sans-serif">Рабин (Нешер)<span style="min-width:28px; height:28px; border-radius:10px; background:rgba(255,255,255,.1); display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:800">3</span></button>
+
+<button class="vb" aria-pressed="" style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; min-height:48px; padding:0 8px 0 16px; border-radius:16px; border:1px solid rgba(255,255,255,.2); background:transparent; color:#f6f4ee; font:700 15px Onest,system-ui,sans-serif">Бен-Гурион<span style="min-width:28px; height:28px; border-radius:10px; background:rgba(255,255,255,.1); display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:800">2</span></button>
+
+<button class="vb" aria-pressed="" style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; min-height:48px; padding:0 8px 0 16px; border-radius:16px; border:1px solid rgba(255,255,255,.2); background:transparent; color:#f6f4ee; font:700 15px Onest,system-ui,sans-serif">Кармель и Нетив Элиэзер<span style="min-width:28px; height:28px; border-radius:10px; background:rgba(255,255,255,.1); display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:800">2</span></button>
+
+<button class="vb" aria-pressed="" style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; min-height:48px; padding:0 8px 0 16px; border-radius:16px; border:1px solid rgba(255,255,255,.2); background:transparent; color:#f6f4ee; font:700 15px Onest,system-ui,sans-serif">Черниховски<span style="min-width:28px; height:28px; border-radius:10px; background:rgba(255,255,255,.1); display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:800">2</span></button>
+
+<button class="vb" aria-pressed="" style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; min-height:48px; padding:0 8px 0 16px; border-radius:16px; border:1px solid rgba(255,255,255,.2); background:transparent; color:#f6f4ee; font:700 15px Onest,system-ui,sans-serif">Школа «Дрор»<span style="min-width:28px; height:28px; border-radius:10px; background:rgba(255,255,255,.1); display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:800">1</span></button>
+
+</div>
+<div style="flex:1.5 1 560px; min-width:0; border-radius:32px; background:#14141a; border:1px solid rgba(255,255,255,.1); padding:clamp(18px,2.2vw,28px); box-sizing:border-box; min-height:520px; display:flex">
+<div class="" style="display:flex; flex-direction:column; gap:12px; width:100%">
+<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px 24px; padding:6px 6px 10px">
+<div style="display:flex; flex-direction:column; gap:10px; min-width:0">
+<h3 class="ub" style="margin:0; font-size:28px; line-height:1.1">Реали Ахуза</h3>
+<span style="display:inline-flex; align-items:center; gap:8px; font-size:15px; color:#cfcdc7"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 14.500s4.500-4 4.500-7.700A4.500 4.500 0 0 0 3.500 6.800C3.500 10.500 8 14.500 8 14.500z"></path><circle cx="8" cy="6.700" r="1.600"></circle></svg>ул. Кирьят ха-Сефер, 25, Хайфа</span>
+</div>
+<span style="display:inline-flex; align-items:center; gap:12px; padding:6px 18px 6px 6px; border-radius:18px; background:#1f1f28">
+<img src="../../../public/coaches/ilana.jpg" alt="" style="width:48px; height:48px; border-radius:14px; object-fit:cover; object-position:50% 10%">
+<span style="display:flex; flex-direction:column; line-height:1.25"><span style="font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#a9a9b4">Тренер</span><span style="font-size:15px; font-weight:800">Илана Кратыш</span></span>
+</span>
+</div>
+
+<div style="border-radius:22px; background:#1b1b23; padding:16px 16px 16px 20px; display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center">
+<div style="flex:0 0 104px; display:flex; flex-direction:column; gap:4px"><span class="ub" style="font-size:30px; line-height:1; color:#ffe14a">Вс</span><span style="font-size:13px; font-weight:600; color:#a9a9b4">Воскресенье</span></div>
+<div style="flex:1 1 300px; min-width:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(148px,1fr)); gap:8px">
+
+<span class="slot" style="display:flex; flex-direction:column; gap:8px; padding:12px 14px; border-radius:14px; background:#262631; border:1px solid rgba(255,255,255,.07)">
+<span style="font-weight:800; font-size:19px; line-height:1.1; font-variant-numeric:tabular-nums">14:30–15:15</span>
+<span style="align-self:flex-start; font-size:12px; font-weight:700; padding:3px 9px; border-radius:8px; background:rgba(255,255,255,.1)">1–2 класс</span>
+
+</span>
+
+<span class="slot" style="display:flex; flex-direction:column; gap:8px; padding:12px 14px; border-radius:14px; background:#262631; border:1px solid rgba(255,255,255,.07)">
+<span style="font-weight:800; font-size:19px; line-height:1.1; font-variant-numeric:tabular-nums">15:15–16:00</span>
+<span style="align-self:flex-start; font-size:12px; font-weight:700; padding:3px 9px; border-radius:8px; background:rgba(255,255,255,.1)">3–4 класс</span>
+
+</span>
+
+<span class="slot" style="display:flex; flex-direction:column; gap:8px; padding:12px 14px; border-radius:14px; background:#262631; border:1px solid rgba(255,255,255,.07)">
+<span style="font-weight:800; font-size:19px; line-height:1.1; font-variant-numeric:tabular-nums">17:15–18:00</span>
+<span style="align-self:flex-start; font-size:12px; font-weight:700; padding:3px 9px; border-radius:8px; background:rgba(255,255,255,.1)">сад – 1 класс</span>
+
+</span>
+
+<span class="slot" style="display:flex; flex-direction:column; gap:8px; padding:12px 14px; border-radius:14px; background:#262631; border:1px solid rgba(255,255,255,.07)">
+<span style="font-weight:800; font-size:19px; line-height:1.1; font-variant-numeric:tabular-nums">18:00–19:00</span>
+<span style="align-self:flex-start; font-size:12px; font-weight:700; padding:3px 9px; border-radius:8px; background:rgba(255,255,255,.1)">2–4 класс</span>
+
+</span>
+
+<span class="slot" style="display:flex; flex-direction:column; gap:8px; padding:12px 14px; border-radius:14px; background:#262631; border:1px solid rgba(255,255,255,.07)">
+<span style="font-weight:800; font-size:19px; line-height:1.1; font-variant-numeric:tabular-nums">19:00–20:00</span>
+<span style="align-self:flex-start; font-size:12px; font-weight:700; padding:3px 9px; border-radius:8px; background:rgba(255,255,255,.1)">5 класс и старше</span>
+
+</span>
+
+</div>
+</div>
+
+<div style="border-radius:22px; background:#1b1b23; padding:16px 16px 16px 20px; display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center">
+<div style="flex:0 0 104px; display:flex; flex-direction:column; gap:4px"><span class="ub" style="font-size:30px; line-height:1; color:#ffe14a">Ср</span><span style="font-size:13px; font-weight:600; color:#a9a9b4">Среда</span></div>
+<div style="flex:1 1 300px; min-width:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(148px,1fr)); gap:8px">
+
+<span class="slot" style="display:flex; flex-direction:column; gap:8px; padding:12px 14px; border-radius:14px; background:#262631; border:1px solid rgba(255,255,255,.07)">
+<span style="font-weight:800; font-size:19px; line-height:1.1; font-variant-numeric:tabular-nums">17:15–18:00</span>
+<span style="align-self:flex-start; font-size:12px; font-weight:700; padding:3px 9px; border-radius:8px; background:rgba(255,255,255,.1)">сад – 1 класс</span>
+
+</span>
+
+<span class="slot" style="display:flex; flex-direction:column; gap:8px; padding:12px 14px; border-radius:14px; background:#262631; border:1px solid rgba(255,255,255,.07)">
+<span style="font-weight:800; font-size:19px; line-height:1.1; font-variant-numeric:tabular-nums">18:00–19:00</span>
+<span style="align-self:flex-start; font-size:12px; font-weight:700; padding:3px 9px; border-radius:8px; background:rgba(255,255,255,.1)">2–4 класс</span>
+
+</span>
+
+<span class="slot" style="display:flex; flex-direction:column; gap:8px; padding:12px 14px; border-radius:14px; background:#262631; border:1px solid rgba(255,255,255,.07)">
+<span style="font-weight:800; font-size:19px; line-height:1.1; font-variant-numeric:tabular-nums">19:00–20:00</span>
+<span style="align-self:flex-start; font-size:12px; font-weight:700; padding:3px 9px; border-radius:8px; background:rgba(255,255,255,.1)">5–6 класс</span>
+
+</span>
+
+</div>
+</div>
+
+<div style="margin-top:auto; padding-top:8px; display:flex; flex-wrap:wrap; gap:10px">
+<a class="btn yl" href="#join" style="flex:1 1 260px; justify-content:space-between; background:#ffe14a; color:#0a0a0c; font-weight:800; font-size:17px; padding:0 22px 0 24px; height:60px; border-radius:20px">Хочу в этот зал <span class="ar"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h12M8 2l5 5-5 5"></path></svg></span></a>
+<a class="ghost" href="venue.html" style="display:inline-flex; align-items:center; justify-content:center; gap:10px; text-decoration:none; height:60px; padding:0 22px; border-radius:20px; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.04); font-size:15px; font-weight:700"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 14.500s4.500-4 4.500-7.700A4.500 4.500 0 0 0 3.500 6.800C3.500 10.500 8 14.500 8 14.500z"></path><circle cx="8" cy="6.700" r="1.600"></circle></svg>Зал на карте</a>
+<a class="ghost" href="#sitemap" style="display:inline-flex; align-items:center; justify-content:center; gap:10px; text-decoration:none; height:60px; padding:0 22px; border-radius:20px; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.04); font-size:15px; font-weight:700"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2.500"></rect><path d="M2 6.500h12M5.500 1.500v3M10.500 1.500v3"></path></svg>В календарь</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="watch" style="padding:0 var(--pad) 84px; scroll-margin-top:80px">
+<div style="max-width:1312px; margin:0 auto; display:flex; flex-direction:column; gap:36px">
+<div class="sr" style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:20px 48px">
+<div style="display:flex; flex-direction:column; gap:18px">
+<span style="align-self:flex-start; display:inline-block; transform:rotate(2deg); background:#2f55ff; color:#fff; font-size:13px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; padding:8px 14px; border-radius:10px">Видео</span>
+<h2 class="ub" style="margin:0; font-size:clamp(30px,3.9vw,56px); line-height:1.02">Не верь на слово.<br>Смотри</h2>
+</div>
+<a class="ghost" href="#sitemap" style="display:inline-flex; align-items:center; gap:10px; text-decoration:none; height:56px; padding:0 22px; border-radius:18px; border:1px solid rgba(255,255,255,.22); font-size:15px; font-weight:700">Все 11 видео <svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h12M8 2l5 5-5 5"></path></svg></a>
+</div>
+<div class="sr" style="display:flex; flex-wrap:wrap; gap:28px 24px; align-items:flex-start">
+<a class="vid" href="#watch" style="flex:1.7 1 480px; min-width:min(100%,260px); text-decoration:none; display:flex; flex-direction:column; gap:14px">
+<span style="position:relative; display:block; border-radius:24px; overflow:hidden; aspect-ratio:16 / 9; background:#14141a">
+<img src="../../../public/videos/Wrnbu04Lq1o.jpg" alt="Кадр из фильма о клубе" style="display:block; width:100%; height:100%; object-fit:cover">
+<span class="pb" aria-hidden="true" style="position:absolute; left:50%; top:50%; margin:-30px 0 0 -30px; width:60px; height:60px; border-radius:20px; background:#ffe14a; color:#0a0a0c; display:flex; align-items:center; justify-content:center"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.500l9 5.500-9 5.500z" fill="currentColor"></path></svg></span>
+<span style="position:absolute; right:14px; bottom:14px; background:rgba(10,10,12,.78); color:#f6f4ee; font-size:13px; font-weight:800; padding:5px 10px; border-radius:10px">1:12</span>
+</span>
+<span style="font-size:19px; font-weight:800; line-height:1.3">«Юнифайт Хайфа»: начни свой путь</span>
+</a>
+<div style="flex:1 1 300px; min-width:min(100%,260px); display:flex; flex-direction:column; gap:28px">
+<a class="vid" href="#watch" style="flex:none; min-width:min(100%,260px); text-decoration:none; display:flex; flex-direction:column; gap:14px">
+<span style="position:relative; display:block; border-radius:24px; overflow:hidden; aspect-ratio:16 / 9; background:#14141a">
+<img src="../../../public/videos/U6_j5c7fmKk.jpg" alt="Кадр из видео о сборах" style="display:block; width:100%; height:100%; object-fit:cover">
+<span class="pb" aria-hidden="true" style="position:absolute; left:50%; top:50%; margin:-30px 0 0 -30px; width:60px; height:60px; border-radius:20px; background:#ffe14a; color:#0a0a0c; display:flex; align-items:center; justify-content:center"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.500l9 5.500-9 5.500z" fill="currentColor"></path></svg></span>
+<span style="position:absolute; right:14px; bottom:14px; background:rgba(10,10,12,.78); color:#f6f4ee; font-size:13px; font-weight:800; padding:5px 10px; border-radius:10px">1:35</span>
+</span>
+<span style="font-size:19px; font-weight:800; line-height:1.3">Сборы и выезды 2022–2024</span>
+</a>
+<a class="vid" href="#watch" style="flex:none; min-width:min(100%,260px); text-decoration:none; display:flex; flex-direction:column; gap:14px">
+<span style="position:relative; display:block; border-radius:24px; overflow:hidden; aspect-ratio:16 / 9; background:#14141a">
+<img src="../../../public/videos/BCyV2Lwp9Y4.jpg" alt="Кадр: дзюдо в замедленной съёмке" style="display:block; width:100%; height:100%; object-fit:cover">
+<span class="pb" aria-hidden="true" style="position:absolute; left:50%; top:50%; margin:-30px 0 0 -30px; width:60px; height:60px; border-radius:20px; background:#ffe14a; color:#0a0a0c; display:flex; align-items:center; justify-content:center"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.500l9 5.500-9 5.500z" fill="currentColor"></path></svg></span>
+<span style="position:absolute; right:14px; bottom:14px; background:rgba(10,10,12,.78); color:#f6f4ee; font-size:13px; font-weight:800; padding:5px 10px; border-radius:10px">0:28</span>
+</span>
+<span style="font-size:19px; font-weight:800; line-height:1.3">Дзюдо в замедленной съёмке: поклон, колесо, страховка</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<section id="join" style="background:#ffe14a; color:#0a0a0c; padding:84px var(--pad) 80px; overflow:hidden; scroll-margin-top:60px">
+<div class="sr" style="max-width:1312px; margin:0 auto; display:flex; flex-direction:column; gap:36px">
+<div style="display:flex"><span style="align-self:flex-start; display:inline-block; transform:rotate(-2deg); background:#0a0a0c; color:#ffe14a; font-size:13px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; padding:8px 14px; border-radius:10px">Первая тренировка</span></div>
+<h2 class="ub" style="margin:0; font-size:clamp(44px,9vw,128px); line-height:.94; white-space:nowrap">Ты с нами?</h2>
+<p style="margin:0; font-size:21px; line-height:1.5; font-weight:600; max-width:30em">Дети с&nbsp;детсадовского возраста, подростки и&nbsp;взрослые. Опыт не&nbsp;нужен, просто приходите.</p>
+<div style="display:flex; flex-wrap:wrap; gap:14px">
+<div class="step" style="flex:1 1 220px; background:#0a0a0c; color:#f6f4ee; border-radius:24px; padding:22px; display:flex; flex-direction:column; gap:10px"><span class="ub" style="font-size:30px; line-height:1; color:#ffe14a">01</span><span style="font-size:18px; font-weight:800; line-height:1.25">Напиши в WhatsApp</span><span style="font-size:15px; line-height:1.45; color:#cfcdc7">Расскажи возраст и район, подскажем группу.</span></div>
+<div class="step" style="flex:1 1 220px; background:#0a0a0c; color:#f6f4ee; border-radius:24px; padding:22px; display:flex; flex-direction:column; gap:10px"><span class="ub" style="font-size:30px; line-height:1; color:#ffe14a">02</span><span style="font-size:18px; font-weight:800; line-height:1.25">Выбери группу и зал</span><span style="font-size:15px; line-height:1.45; color:#cfcdc7">День, время и место есть в расписании.</span></div>
+<div class="step" style="flex:1 1 220px; background:#0a0a0c; color:#f6f4ee; border-radius:24px; padding:22px; display:flex; flex-direction:column; gap:10px"><span class="ub" style="font-size:30px; line-height:1; color:#ffe14a">03</span><span style="font-size:18px; font-weight:800; line-height:1.25">Приди за 10 минут</span><span style="font-size:15px; line-height:1.45; color:#cfcdc7">Успеешь переодеться и познакомиться с тренером.</span></div>
+<div class="step" style="flex:1 1 220px; background:#0a0a0c; color:#f6f4ee; border-radius:24px; padding:22px; display:flex; flex-direction:column; gap:10px"><span class="ub" style="font-size:30px; line-height:1; color:#ffe14a">04</span><span style="font-size:18px; font-weight:800; line-height:1.25">На татами!</span><span style="font-size:15px; line-height:1.45; color:#cfcdc7">Тренер всё покажет шаг за шагом.</span></div>
+</div>
+<div style="display:flex; flex-wrap:wrap; align-items:center; gap:14px 28px; margin-top:8px">
+<a class="btn bk" href="https://wa.me/972547632054" style="background:#0a0a0c; color:#f6f4ee; font-weight:800; font-size:20px; padding:0 30px; height:72px; border-radius:24px">Написать в WhatsApp <span class="ar"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h12M8 2l5 5-5 5"></path></svg></span></a>
+<a href="tel:+972547632054" style="text-decoration:none; font-size:20px; font-weight:800; min-height:44px; display:inline-flex; align-items:center">054-763-2054 · Илана</a>
+<a href="mailto:unifight.haifa@outlook.com" style="text-decoration:none; font-size:17px; font-weight:700; min-height:44px; display:inline-flex; align-items:center">unifight.haifa@outlook.com</a>
+</div>
+</div>
+</section>
+<footer id="sitemap" style="background:#0a0a0c; color:#a9a9b4; padding:48px var(--pad) 32px">
+<div style="max-width:1312px; margin:0 auto; display:flex; flex-direction:column; gap:24px; font-size:15px">
+<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px 28px">
+<div style="display:flex; align-items:center; gap:12px">
+<span style="width:40px; height:40px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; overflow:hidden"><img src="../../../public/brand/logo.png" alt="" style="width:34px; height:34px; object-fit:contain"></span>
+<span class="ub" style="font-size:15px; color:#f6f4ee">Юнифайт Хайфа</span>
+</div>
+<div style="display:flex; gap:10px"><a class="ghost" href="https://www.instagram.com/unifight_haifa/" style="display:inline-flex; align-items:center; text-decoration:none; height:44px; padding:0 18px; border-radius:14px; border:1px solid rgba(255,255,255,.2); font-weight:700; color:#f6f4ee">Instagram</a><a class="ghost" href="https://www.facebook.com/unifightjudoclub/" style="display:inline-flex; align-items:center; text-decoration:none; height:44px; padding:0 18px; border-radius:14px; border:1px solid rgba(255,255,255,.2); font-weight:700; color:#f6f4ee">Facebook</a></div>
+</div>
+<nav class="nav" aria-label="Все разделы сайта" style="display:flex; flex-wrap:wrap; gap:0 26px; border-top:1px solid rgba(255,255,255,.12); padding-top:14px">
+<a href="parents.html">Родителям</a>
+<a href="coaches.html">О клубе</a>
+<a href="history.html">История</a>
+<a href="achievements.html">Достижения</a>
+<a href="venue.html">Расписание</a>
+<a href="venue.html">Где тренируемся</a>
+<a href="coaches.html">Тренера</a>
+<a href="nivheret.html">Сборная клуба</a>
+<a href="camps.html">Лагеря и сборы</a>
+<a href="news.html">Новости</a>
+<a href="tournaments.html">Турниры</a>
+<a href="gallery.html">Фото</a>
+<a href="video.html">Видео</a>
+<a href="belts.html">Пояса</a>
+<a href="techniques.html">Техника</a>
+<a href="contact.html">Контакты</a>
+<a href="privacy.html">Конфиденциальность</a>
+<a href="accessibility.html">Доступность</a>
+</nav>
+<span style="font-size:13px">© 2026 Юнифайт Хайфа · Амута № 580472751</span>
+</div>
+</footer>
+
+</div>
+</body>
+</html>
