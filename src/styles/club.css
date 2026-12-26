@@ -28,7 +28,7 @@
 .lv-olympics { border-color: var(--gold); }
 /* cards without a verified photo: year and a kanji accent instead of a stand-in picture */
 .club-card-type { position: relative; overflow: hidden; display: grid; align-items: end; aspect-ratio: 4 / 3; padding: 18px; background: var(--ink-3); border-block-end: 1px solid var(--line); }
-.club-card-type .kj { position: absolute; inset-block-start: 10px; inset-inline-end: 14px; font-size: 64px; line-height: 1; color: rgba(212,168,75,.28); }
+.club-card-type .kj { position: absolute; inset-block-start: 10px; inset-inline-end: 14px; font-size: 64px; line-height: 1; color: rgba(255,225,74,.28); }
 .club-card-year { justify-self: start; font: 600 clamp(40px, 6vw, 56px)/1 var(--num); color: var(--gold-2); }
 .lv-israel .club-card-year { color: var(--red-3); }
 .club-lv { border-radius: 4px; display: inline-block; margin-inline-start: 6px; padding: 3px 8px; font-size: 12px; font-weight: 600; color: var(--ink); background: var(--gold); }
@@ -44,7 +44,7 @@
 
 .club-facts { margin-block: 20px 24px; }
 .club-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.club-actions .btn { min-block-size: 44px; font-size: 15px; }
+.club-actions .btn { font-size: 15px; }
 .club-results li { color: var(--paper-2); padding-block-end: 10px; border-block-end: 1px solid var(--line); }
 .club-results a { color: var(--gold-2); }
 .club-sources { margin-block-start: 40px; color: var(--mute); font-size: 14px; }

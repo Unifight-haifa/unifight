@@ -1,16 +1,6 @@
 (() => {
   const H = document.documentElement, LANGS = ['he', 'ru', 'en'];
 
-  const hd = document.getElementById('hd');
-  const solid = () => hd.classList.toggle('solid', scrollY > 40);
-  addEventListener('scroll', solid, { passive: true });
-  solid();
-  document.querySelectorAll('.menu a').forEach(a => a.addEventListener('click', () => { a.closest('details').open = false; }));
-  addEventListener('keydown', e => {
-    const m = document.querySelector('.menu[open]');
-    if (e.key === 'Escape' && m) { m.open = false; m.querySelector('summary').focus(); }
-  });
-
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }

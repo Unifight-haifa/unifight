@@ -18,19 +18,20 @@
 .video-thumb { position: relative; display: block; }
 .video-thumb img { inline-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .shorts .video-thumb img { aspect-ratio: 9 / 16; }
-.video-play { position: absolute; inset: 0; margin: auto; inline-size: 56px; block-size: 56px; border-radius: 50%; background: rgb(10 9 8 / .7); border: 2px solid var(--gold); transition: background .2s; }
+.video-play { position: absolute; inset: 0; margin: auto; inline-size: 56px; block-size: 56px; border-radius: 50%; background: rgb(10 10 12 / .7); border: 2px solid var(--gold); transition: background .2s; }
 /* media controls point the same way in RTL */
 .video-play::after { content: ""; position: absolute; inset: 0; margin: auto; inline-size: 18px; block-size: 20px; translate: 2px 0; background: var(--paper); clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.video-card a:hover .video-play { background: var(--red); }
+.video-card a:hover .video-play { background: var(--red); border-color: var(--paper); }
 .video-dur { position: absolute; inset-block-end: 8px; inset-inline-end: 8px; padding: 1px 6px; border-radius: 4px; background: rgb(0 0 0 / .8); color: #fff; font-size: 13px; line-height: 1.5; }
 
 /* sized so the player plus its bar and note fit any viewport */
-.video-modal { --chrome: 8.5rem; inline-size: min(94vw, (100dvh - var(--chrome)) * 16 / 9); max-inline-size: none; max-block-size: none; padding: 0; border: 1px solid var(--line); background: var(--ink-2); color: var(--paper); }
+.video-modal { --chrome: 8.5rem; inline-size: min(94vw, (100dvh - var(--chrome)) * 16 / 9); max-inline-size: none; max-block-size: none; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--ink-2); color: var(--paper); }
 .video-modal.is-short { inline-size: min(94vw, (100dvh - var(--chrome)) * 9 / 16); }
 .video-modal::backdrop { background: rgb(0 0 0 / .85); }
 .video-modal-bar { display: flex; align-items: center; gap: 8px; padding-block: 4px; padding-inline: 16px 4px; }
 .video-modal-title { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
-.video-close { flex: none; inline-size: 44px; block-size: 44px; border: 0; background: none; color: var(--paper); font: 400 30px/1 var(--body); cursor: pointer; }
+.video-close { flex: none; inline-size: 48px; block-size: 48px; border: 0; border-radius: var(--r); background: var(--ink-3); color: var(--paper); font: 400 30px/1 var(--body); cursor: pointer; }
+.video-close:hover { background: var(--gold); color: var(--ink); }
 .video-close:focus-visible { outline: 3px solid var(--gold-2); outline-offset: -3px; }
 .video-frame { aspect-ratio: 16 / 9; background: #000; }
 .is-short .video-frame { aspect-ratio: 9 / 16; }

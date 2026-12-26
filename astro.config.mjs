@@ -13,11 +13,13 @@ export default defineConfig({
     routing: { prefixDefaultLocale: true, redirectToDefaultLocale: false },
   },
   // fallbacks: [] drops Astro's metric-matched Arial: it has no unicode-range, so it would draw what a
-  // family lacks (Hebrew in Oswald, arrows in Rubik) before the next font in the tokens.css stacks
+  // family lacks (Hebrew in Onest, arrows in Rubik) before the next font in the tokens.css stacks
   fonts: [
-    ['Rubik', '--font-body', ['300 900'], ['hebrew', 'cyrillic', 'latin', 'latin-ext']],
-    ['Oswald', '--font-oswald', ['500 700'], ['cyrillic', 'latin', 'latin-ext']],
-    ['Secular One', '--font-secular', [400], ['hebrew', 'latin']],
+    ['Onest', '--font-body', ['400 800'], ['cyrillic', 'latin', 'latin-ext']],
+    ['Unbounded', '--font-disp', [900], ['cyrillic', 'latin', 'latin-ext']],
+    ['Caveat', '--font-hand', [700], ['cyrillic', 'latin', 'latin-ext']],
+    // Hebrew text and display: the three faces above have no Hebrew glyphs
+    ['Rubik', '--font-rubik', ['400 900'], ['hebrew', 'latin']],
   ].map(([name, cssVariable, weights, subsets]) => ({
     provider: fontProviders.fontsource(),
     name,

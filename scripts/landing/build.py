@@ -212,14 +212,11 @@ def newest(items, field="year"):
 
 # ---------- sections ----------
 club, hero, kids, fc = C["club"], C["hero"], C["kids"], C["kids"]["first_class"]
-LOGO = IMAGES["logo"]["src"]
-USED.append(LOGO)
+USED.append(IMAGES["logo"]["src"])
+webp(IMAGES["logo"]["src"], 256, 256)  # the copy Header.astro and Footer.astro load
 
 
 A11Y = {
-    "menu": {"he": "תפריט", "ru": "Меню", "en": "Menu"},
-    "sections": {"he": "חלקי העמוד", "ru": "Разделы", "en": "Sections"},
-    "language": {"he": "שפה", "ru": "Язык", "en": "Language"},
     "gallery": {"he": "גלריית תמונות", "ru": "Фотогалерея", "en": "Photo gallery"},
     "pause": {"he": "עצירת אנימציות", "ru": "Остановить анимацию", "en": "Pause animations"},
     "film_pause": {"he": "עצירת הסרטון", "ru": "Остановить видео", "en": "Pause video"},
@@ -232,34 +229,6 @@ def yt(vid, cls, label, placement):
     v = VIDEOS[vid]  # KeyError: list the upload in content/videos.json first
     return (f'<a class="{cls}" href="https://youtu.be/{vid}" data-video="{vid}" data-kind="{v["kind"]}" {attr("data-title", v["title"])} '
             f'{ga("video_play", video_id=vid, placement=placement)}><span class="v-tri" aria-hidden="true"></span>{t(label)}</a>')
-
-
-def header():
-    langs = "".join(
-        f'<button type="button" data-set-lang="{l}" aria-pressed="{str(l=="he").lower()}" title="{C["language_switch"][l]}">{lab}</button>'
-        for l, lab in (("he", "עב"), ("ru", "RU"), ("en", "EN")))
-    if SITE:
-        langs = "".join(f'<a data-l-link="{l}" href="%LANG_{l}%" hreflang="{l}" lang="{l}" {ga("language_switch", to=l)} title="{C["language_switch"][l]}">{lab}</a>'
-                        for l, lab in (("he", "עב"), ("ru", "RU"), ("en", "EN")))
-    cta = hero["cta_primary"]
-    join = "".join(
-        f'<span data-l="{l}">{one(l, cta[l].split(" ", 1)[0])}<span class="t-long"> {one(l, cta[l].split(" ", 1)[1])}</span></span>'
-        for l in LANGS)
-    # "news" is a separate page; relative href keeps the visitor's language
-    links = "".join(f'<a href="{n.get("href", "#" + n["id"])}">{t(n)}</a>' for n in C["nav"])
-    return f'''
-<header class="hd" id="hd">
- <div class="hd-in">
-  <a class="brand" href="#top"><span class="plate"><img src="{PFX}{LOGO}" srcset="{srcset(LOGO, 256, 256)}" sizes="48px" width="256" height="256" alt=""></span>
-   <span class="brand-t">{t(club["name"])}</span></a>
-  <div class="hd-r">
-   <div class="lang" role="group" {attr("aria-label", A11Y["language"])}>{langs}</div>
-   <a class="btn btn-wa btn-join" href="{cta["href"]}">{join}</a>
-   <details class="menu"><summary {attr("aria-label", A11Y["menu"])}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
-    <nav class="menu-p" {attr("aria-label", A11Y["sections"])}>{links}</nav></details>
-  </div>
- </div>
-</header>'''
 
 
 def hero_sec():
@@ -785,30 +754,12 @@ def contact():
 </section>'''
 
 
-LEGAL_LINKS = "".join(
-    f'<span data-l="{l}"><a href="%BASE%{l}/contact/">{c}</a> · <a href="%BASE%{l}/belts/">{b}</a> · <a href="%BASE%{l}/techniques/">{w}</a> · <a href="%BASE%{l}/accessibility/">{a}</a> · <a href="%BASE%{l}/privacy/">{p}</a></span>'
-    for l, c, b, w, a, p in (("he", "צרו קשר", "חגורות", "טכניקות", "הצהרת נגישות", "מדיניות פרטיות"), ("ru", "Контакты", "Пояса", "Техника", "Заявление о доступности", "Политика конфиденциальности"),
-                             ("en", "Contact", "Belts", "Techniques", "Accessibility statement", "Privacy policy")))
-
-
-def footer():
-    f = C["footer"]
-    return f'''
-<footer class="ft">
- <div class="wrap ft-in">
-  <div class="ft-brand"><span class="plate plate-lg"><img src="{PFX}{LOGO}" srcset="{srcset(LOGO, 256, 256)}" sizes="96px" width="256" height="256" alt="" loading="lazy"></span>
-   <div><p class="ft-name">{t(club["name"])}</p><p>{t(f["tagline"])}</p></div></div>
-  <div class="ft-meta"><p>{t(f["legal"])} {t(f["amuta_number"])}</p><p class="ft-legal">{LEGAL_LINKS}<!--COOKIES--></p><p class="copy">{t(f["copyright"])}</p></div>
- </div>
-</footer>'''
-
-
 # ---------- success triangle embed ----------
 src = (HERE / "success-triangle.html").read_text()
 st_css = src[src.index("/* ---------- embeddable section ---------- */"):src.index("/* social-image renders")]
 st_sec = src[src.index('<section class="success-triangle"'):src.index("</section>", src.index('<section class="success-triangle"')) + len("</section>")]
 st_sec = st_sec.replace('<section class="success-triangle"',
-                        '<section class="success-triangle rv" data-theme="night" style="--st-paper:#13110f;--st-ink:#f3ead8;--st-text:#cfc5b2;--st-accent:#e44f57;--st-blossom:#e9a0a8;--st-card:#1c1915;--st-kanji:kj;--st-head:var(--disp)"', 1)
+                        '<section class="success-triangle rv" data-theme="night" style="--st-paper:var(--ink-2);--st-ink:var(--paper);--st-text:var(--paper-2);--st-accent:var(--red-3);--st-blossom:#e9a0a8;--st-card:var(--ink-3);--st-kanji:kj;--st-head:var(--body)"', 1)
 # petals lie still on the site: endless motion would need a pause control (WCAG 2.2.2)
 st_css, n = re.subn(r"\.st-fall\{animation:st-sway[^}]*\}\n?", "", st_css)
 assert n == 1
@@ -830,7 +781,7 @@ JS = (HERE / "night.js").read_text()
 def render(site):
     global SITE, PFX
     SITE, PFX = site, ("%BASE%" if site else "")  # the site build swaps in its base path
-    body = kanji(header() + '\n<main id="main">' + hero_sec() + proverb() + film() + news() + parents() + coaches() + achievements() + history() + tournaments() + camps() + schedule() + first_class() + branches() + contact() + "\n</main>" + footer(), "mincho")
+    body = kanji('<main id="main">' + hero_sec() + proverb() + film() + news() + parents() + coaches() + achievements() + history() + tournaments() + camps() + schedule() + first_class() + branches() + contact() + "\n</main>", "mincho")
     return body + kanji_defs(body)
 
 
@@ -848,8 +799,8 @@ print(len(body), "bytes body;", len(set(USED)), "images")
 if PREVIEW:
     out = ('<title>Unifight Dojo Night</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n'
            # the site self-hosts these through Astro; this local file can only borrow them
-           '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&amp;family=Rubik:wght@400;500;600;700&amp;family=Secular+One&amp;display=swap">\n'
-           + "<style>\n" + (R / "src/styles/tokens.css").read_text() + CSS + "\n" + st_css + "</style>\n" + render(False) + "\n<script>\n" + JS + "</script>\n")
+           '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@900&amp;family=Onest:wght@400..800&amp;family=Caveat:wght@700&amp;family=Rubik:wght@400..900&amp;display=swap">\n'
+           + "<style>\n" + (R / "src/styles/tokens.css").read_text() + (R / "src/styles/global.css").read_text() + CSS + "\n" + st_css + "</style>\n" + render(False) + "\n<script>\n" + JS + "</script>\n")
     PREVIEW.mkdir(parents=True, exist_ok=True)
     (PREVIEW / "night.html").write_text(out)
     print("preview:", PREVIEW / "night.html", "(images: publish with root=public/)")
