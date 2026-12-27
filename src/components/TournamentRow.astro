@@ -1,0 +1,30 @@
+---
+import type { Lang } from '../i18n/ui';
+import { fmtDate } from '../lib/news';
+import { tournamentPath, type Tournament } from '../lib/club';
+import { bidi, lastDay } from '../lib/club-check.mjs';
+import { TS } from '../lib/tournaments-ui';
+
+interface Props {
+  lang: Lang;
+  ev: Tournament;
+  /** build-time guess for classifyScript; a row without it never hides */
+  when?: 'up' | 'past';
+  hidden?: boolean;
+}
+
+const { lang, ev, when, hidden } = Astro.props;
+const s = TS[lang];
+const date = fmtDate(new Date(ev.date), lang) + (ev.end ? ` – ${fmtDate(new Date(ev.end), lang)}` : '');
+---
+<li class="tr-row rv" data-when={when} data-end={when && lastDay(ev)} hidden={hidden}>
+  <p class="tr-date"><bdi dir="ltr" class="tr-year">{ev.date.slice(0, 4)}</bdi><time datetime={ev.date}>{date}</time></p>
+  <div class="tr-main">
+    <span class="tr-chip">{s[ev.discipline]}</span>
+    <a href={tournamentPath(lang, ev.slug)}><strong set:html={bidi(lang, ev.name[lang])} /></a>
+    <p set:html={bidi(lang, ev.venue[lang])} />
+    {ev.role && <p class="tr-role" set:html={bidi(lang, ev.role[lang])} />}
+  </div>
+  {ev.participants && <p class="tr-tile"><bdi dir="ltr">{ev.participants}</bdi> {s.participants.toLowerCase()}</p>}
+  <span class="tr-more" aria-hidden="true">{s.details} <span class="arrow">→</span></span>
+</li>

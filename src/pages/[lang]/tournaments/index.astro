@@ -4,10 +4,14 @@ import Base from '../../../layouts/Base.astro';
 import PageKanji from '../../../components/PageKanji.astro';
 import JsonLd from '../../../components/JsonLd.astro';
 import PageHead from '../../../components/PageHead.astro';
+import TournamentRow from '../../../components/TournamentRow.astro';
+import { Image } from 'astro:assets';
+import gallery from '../../../../content/gallery.json';
+import hall from '../../../assets/gallery/competitions/tour-north-hall.jpg';
+import { phone, site } from '../../../lib/site';
 import { t, type Lang } from '../../../i18n/ui';
-import { fmtDate } from '../../../lib/news';
 import { tournamentPath, tournaments, type Tournament } from '../../../lib/club';
-import { bidi, lastDay, splitEvents } from '../../../lib/club-check.mjs';
+import { bidi, splitEvents } from '../../../lib/club-check.mjs';
 import { TS, classifyScript } from '../../../lib/tournaments-ui';
 import '../../../styles/landing.css';
 import '../../../styles/news.css';
@@ -33,44 +37,53 @@ const ld = {
   name: s.title,
   itemListElement: [...tournaments].sort((a, b) => b.date.localeCompare(a.date)).map((ev, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(tournamentPath(lang, ev.slug)), name: ev.name[lang] })),
 };
-const date = (ev: Tournament) => fmtDate(new Date(ev.date), lang) + (ev.end ? ` – ${fmtDate(new Date(ev.end), lang)}` : '');
+const hallAlt = gallery.flatMap((x) => x.photos).find((p) => p.file === 'competitions/tour-north-hall.jpg')!.alt[lang];
 ---
 <Base lang={lang} title={title} description={s.desc}>
   <Fragment slot="head">
     <PageHead lang={lang} path="tournaments/" title={title} desc={s.desc} />
     <JsonLd data={ld} />
   </Fragment>
-  <div class="news club">
-    <PageKanji lang={lang} word="試合" />
-    <h1 class="h2">{s.title}</h1>
-    <section class="club-sec" data-sec="up" aria-labelledby="up">
-      <h2 class="h3" id="up">{s.upcoming}</h2>
-      <ul class="club-events">
-        {[...tournaments].sort((a, b) => a.date.localeCompare(b.date)).map((ev) => {
-          const up = upcoming.includes(ev);
-          return (
-            <li data-when="up" data-end={lastDay(ev)} hidden={!up}>
-              <a href={tournamentPath(lang, ev.slug)}><span class="tag">{s[ev.discipline]}</span><strong set:html={bidi(lang, ev.name[lang])} /></a>
-              <p><time datetime={ev.date}>{date(ev)}</time> · <span set:html={bidi(lang, ev.venue[lang])} /></p>
-            </li>
-          );
-        })}
+  <div class="news club sp tr">
+    <header class="sp-hero is-blue">
+      <div class="np">
+        <div class="np-hero">
+          <PageKanji lang={lang} word="試合" label={false} />
+          <p class="pg-kicker"><span class="kicker">{s.title}</span></p>
+          <h1 class="h2 ln"><span>{s.headline}</span></h1>
+          <p class="np-lead rise" set:html={bidi(lang, site.tournaments.intro[lang])} />
+          <p class="hw rise">{s.hand}</p>
+        </div>
+        <Image class="sp-photo rise" src={hall} alt={hallAlt} widths={[480, 800, 1200]} sizes="(min-width: 900px) 580px, 100vw" loading="eager" />
+      </div>
+    </header>
+    <section class="sp-band" data-sec="up" aria-labelledby="up">
+      <p class="sp-tag">{s.soonKicker}</p>
+      <h2 class="h2" id="up">{s.soonTitle}</h2>
+      <ul class="tr-list">
+        {[...tournaments].sort((a, b) => a.date.localeCompare(b.date)).map((ev) => (
+          <TournamentRow lang={lang} ev={ev} when="up" hidden={!upcoming.includes(ev)} />
+        ))}
       </ul>
-      <p class="club-empty" data-none hidden={upcoming.length > 0}>{s.none}</p>
+      <div class="tr-empty" data-none hidden={upcoming.length > 0}>
+        <div>
+          <h3 class="h3">{s.noneTitle}</h3>
+          <p>{s.none}</p>
+        </div>
+        <a class="btn btn-wa" href={phone.wa} target="_blank" rel="noopener" data-ga="whatsapp_click" data-ga-placement="tournaments">{s.ask}</a>
+      </div>
     </section>
-    <section class="club-sec" aria-labelledby="archive">
-      <h2 class="h3" id="archive">{s.archive}</h2>
+    <section class="sp-band" aria-labelledby="archive">
+      <p class="sp-tag">{s.archiveKicker}</p>
+      <div class="sp-head">
+        <h2 class="h2" id="archive">{s.pastTitle}</h2>
+        <p>{s.pick}</p>
+      </div>
       {archive.map(([year, list]) => (
         <section data-sec="past" aria-labelledby={`y${year}`} hidden={!list.some((ev) => !upcoming.includes(ev))}>
-          <h3 class="club-year" id={`y${year}`}><bdi dir="ltr">{year}</bdi></h3>
-          <ul class="club-events">
-            {list.map((ev) => (
-              <li data-when="past" data-end={lastDay(ev)} hidden={upcoming.includes(ev)}>
-                <a href={tournamentPath(lang, ev.slug)}><span class="tag">{s[ev.discipline]}</span><strong set:html={bidi(lang, ev.name[lang])} /></a>
-                <p><time datetime={ev.date}>{date(ev)}</time> · <span set:html={bidi(lang, ev.venue[lang])} /></p>
-                {ev.role && <p class="club-role" set:html={bidi(lang, ev.role[lang])} />}
-              </li>
-            ))}
+          <h3 class="vh" id={`y${year}`}><bdi dir="ltr">{year}</bdi></h3>
+          <ul class="tr-list">
+            {list.map((ev) => <TournamentRow lang={lang} ev={ev} when="past" hidden={upcoming.includes(ev)} />)}
           </ul>
         </section>
       ))}

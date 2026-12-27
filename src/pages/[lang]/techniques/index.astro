@@ -3,6 +3,7 @@ import { i18n } from 'astro:config/client';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import data from '../../../../content/techniques.json';
 import { site } from '../../../lib/site';
+import { belts } from '../../../lib/club';
 import Base from '../../../layouts/Base.astro';
 import PageKanji from '../../../components/PageKanji.astro';
 import JsonLd from '../../../components/JsonLd.astro';
@@ -24,6 +25,8 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Lang;
 const s = {
   he: {
+    headline: 'מאה טכניקות. בחרו את שלכם',
+    hand: 'ואפשר לצפות בכל אחת',
     lead: 'כל 100 הטכניקות ברשימה הרשמית של הקודוקאן (2017): 68 הטלות ו־32 טכניקות קרקע. לכל טכניקה הסבר קצר שלנו וסרטון של הקודוקאן ו־IJF Academy.',
     tree: 'מבנה הרשימה',
     families: { nage: 'טכניקות הטלה', katame: 'טכניקות קרקע' },
@@ -48,6 +51,8 @@ const s = {
     sources: 'מקורות',
   },
   ru: {
+    headline: 'Сто приёмов. Выбирай свой',
+    hand: 'и каждую можно посмотреть',
     lead: 'Все 100 техник из официального списка Кодокан (2017): 68 бросков и 32 приёма борьбы лёжа. К каждой короткое описание от нас и видео Кодокан и IJF Academy.',
     tree: 'Как устроен список',
     families: { nage: 'Броски', katame: 'Сковывающие приёмы' },
@@ -72,6 +77,8 @@ const s = {
     sources: 'Источники',
   },
   en: {
+    headline: 'A hundred techniques. Pick yours',
+    hand: 'and you can watch every one',
     lead: 'All 100 techniques on the official Kodokan list (2017): 68 throws and 32 grappling techniques. Each has a short description of ours and the Kodokan × IJF Academy video.',
     tree: 'How the list is organised',
     families: { nage: 'Throwing techniques', katame: 'Grappling techniques' },
@@ -108,6 +115,8 @@ type Item = (typeof data.items)[number];
 const groups = data.groups.map((g) => ({ ...g, items: data.items.filter((x) => x.group === g.id) }));
 const families = (['nage', 'katame'] as const).map((f) => ({ id: f, kanji: f === 'nage' ? '投技' : '固技', groups: groups.filter((g) => g.family === f) }));
 const max = Math.max(...groups.map((g) => g.items.length));
+// Chrome keeps these uppercase names on one line unless told where they may break
+const breakable = (x: string) => x.replaceAll('-', '-<wbr>');
 const yt = (id: string) => `https://youtu.be/${id}`;
 // everything a visitor might type, in every script, folded the same way the page script folds the query
 const index = (x: Item) => norm([x.id, x.romaji, x.kanji, x.he_read, polivanov(x.romaji), ...Object.values(x.name)].join(' '));
@@ -170,13 +179,45 @@ const TQ_JS = `(function () {
     <JsonLd data={ld} />
   </Fragment>
   <Fragment set:html={kanjiDefs(words)} />
-  <div class="news club tq">
-    <PageKanji lang={lang} word="技" defs={false} />
-    <h1 class="h2">{meta.title[lang]}</h1>
-    <p class="lead" set:html={bidi(lang, s.lead)} />
+  <div class="news club sp tq" style={`--brown:${belts.colours.brown}`}>
+    <header class="sp-hero">
+      <div class="np">
+        <div class="np-hero">
+          <PageKanji lang={lang} word="技" label={false} defs={false} />
+          <p class="pg-kicker"><span class="kicker">{t(lang, 'techniques')}</span></p>
+          <h1 class="h2 ln"><span>{s.headline}</span></h1>
+          <p class="np-lead rise" set:html={bidi(lang, s.lead)} />
+        </div>
+        <div class="tq-big rise">
+          <bdi dir="ltr" aria-hidden="true">{data.items.length}</bdi>
+          <p class="hw">{s.hand}</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="sp-band tq-main">
+    <search class="tq-find" data-tq-find hidden>
+      <label class="tq-q">
+        <span>{s.search}</span>
+        <input type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="tq-hint" />
+        <small id="tq-hint">{s.hint}</small>
+      </label>
+      <div class="tq-dim" role="group" aria-labelledby="tq-t">
+        <span class="tq-dim-h" id="tq-t">{s.tags}</span>
+        <div class="chips">{TAGS.map((x) => <button type="button" class="chip" data-f="t" data-v={x} aria-pressed="false">{s.tagNames[x as keyof typeof s.tagNames]} <b>{data.items.filter((i) => i.tags.includes(x)).length}</b></button>)}</div>
+      </div>
+      <div class="tq-dim tq-gokyo" role="group" aria-labelledby="tq-k">
+        <span class="tq-dim-h" id="tq-k">{s.gokyo}</span>
+        <div class="chips">{GOKYO.map((k) => <button type="button" class="chip" data-f="k" data-v={k} aria-pressed="false">{s.gokyoNames[k as keyof typeof s.gokyoNames]}</button>)}</div>
+      </div>
+      <div class="tq-status">
+        <output aria-live="polite" data-tq-count>{s.count(100)}</output>
+        <button type="button" class="btn btn-ghost" data-tq-clear>{s.clear}</button>
+      </div>
+    </search>
 
     <section class="tq-tree" aria-labelledby="tq-tree-h">
-      <h2 class="h4" id="tq-tree-h">{s.tree}</h2>
+      <h2 class="vh" id="tq-tree-h">{s.tree}</h2>
       <div class="tq-fams">
         {families.map((f) => (
           <div class:list={['tq-fam', `is-${f.id}`]}>
@@ -200,46 +241,28 @@ const TQ_JS = `(function () {
         ))}
       </div>
       <p class="tq-links">
-        <a href={yt(data.trailer)} data-video={data.trailer} data-kind="video" data-title={s.trailer}>{s.trailer}</a>
-        <a href={`https://www.youtube.com/playlist?list=${data.playlist}`} rel="noopener">{s.playlist}</a>
+        <a class="btn btn-ghost" href={yt(data.trailer)} data-video={data.trailer} data-kind="video" data-title={s.trailer}>{s.trailer}</a>
+        <a class="btn btn-ghost" href={`https://www.youtube.com/playlist?list=${data.playlist}`} rel="noopener">{s.playlist}</a>
       </p>
     </section>
 
-    <search class="tq-find" data-tq-find hidden>
-      <label class="tq-q">
-        <span>{s.search}</span>
-        <input type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="tq-hint" />
-        <small id="tq-hint">{s.hint}</small>
-      </label>
-      <div class="tq-dim" role="group" aria-labelledby="tq-k">
-        <span class="tq-dim-h" id="tq-k">{s.gokyo}</span>
-        <div class="chips">{GOKYO.map((k) => <button type="button" class="chip" data-f="k" data-v={k} aria-pressed="false">{s.gokyoNames[k as keyof typeof s.gokyoNames]}</button>)}</div>
-      </div>
-      <div class="tq-dim" role="group" aria-labelledby="tq-t">
-        <span class="tq-dim-h" id="tq-t">{s.tags}</span>
-        <div class="chips">{TAGS.map((x) => <button type="button" class="chip" data-f="t" data-v={x} aria-pressed="false">{s.tagNames[x as keyof typeof s.tagNames]}</button>)}</div>
-      </div>
-      <div class="tq-status">
-        <output aria-live="polite" data-tq-count>{s.count(100)}</output>
-        <button type="button" class="btn btn-ghost" data-tq-clear>{s.clear}</button>
-      </div>
-    </search>
-
     {groups.map((g) => (
-      <section class="tq-sec" id={`g-${g.id}`} data-g={g.id} data-fam={g.family} aria-labelledby={`h-${g.id}`}>
+      <section class:list={['tq-sec', `is-${g.family}`]} id={`g-${g.id}`} data-g={g.id} data-fam={g.family} aria-labelledby={`h-${g.id}`}>
         <div class="tq-sec-h">
-          <h2 class="h3" id={`h-${g.id}`}>
-            <span class="kj" aria-hidden="true" set:html={kanji(g.kanji)} />
-            <bdi dir="ltr">{g.romaji}</bdi> · {g.name[lang]}
-          </h2>
-          <a class="tq-ov" href={yt(g.video)} data-video={g.video} data-kind="video" data-title={`${g.romaji} · ${g.name[lang]}`}>{s.overview}</a>
+          <span class="kj" aria-hidden="true" set:html={kanji(g.kanji)} />
+          <div>
+            <p>{s.families[g.family as keyof typeof s.families]}</p>
+            <h2 class="h3" id={`h-${g.id}`}><bdi dir="ltr" set:html={breakable(g.romaji)} /></h2>
+            <p class="tq-gname">{g.name[lang]}</p>
+          </div>
+          <a class="btn btn-dark tq-ov" href={yt(g.video)} data-video={g.video} data-kind="video" data-title={`${g.romaji} · ${g.name[lang]}`}><span aria-hidden="true">▶</span> {s.overview}</a>
         </div>
         <ul class="tq-list">
           {g.items.map((x) => (
             <li class:list={['tq-card', `is-${g.family}`]} id={x.id} data-s={index(x)} data-k={x.gokyo ?? ''} data-t={x.tags.join(' ')}>
               <span class="tq-kj" aria-hidden="true" set:html={kanji(x.kanji)} />
               <div class="tq-body">
-                <h3 class="tq-name"><bdi dir="ltr">{x.romaji}</bdi></h3>
+                <h3 class="tq-name"><bdi dir="ltr" set:html={breakable(x.romaji)} /></h3>
                 <p class="tq-local">{x.name[lang]}{read(x) && <span> · {read(x)}</span>}</p>
                 <p class="tq-desc" set:html={bidi(lang, x.desc[lang])} />
                 <ul class="tq-chips">
@@ -248,7 +271,7 @@ const TQ_JS = `(function () {
                   {x.tags.map((tag) => <li class={`is-${tag}`}>{s.tagNames[tag as keyof typeof s.tagNames]}</li>)}
                 </ul>
                 <p class="tq-act">
-                  <a class="btn btn-ghost" href={yt(x.video)} data-video={x.video} data-kind="video" data-title={`${x.romaji} · ${x.name[lang]}`} data-ga="video_play" data-ga-video_id={x.video} data-ga-playlist="techniques">▶ {s.watch}<span class="sr"> {x.romaji}</span></a>
+                  <a class="btn btn-ghost" href={yt(x.video)} data-video={x.video} data-kind="video" data-title={`${x.romaji} · ${x.name[lang]}`} data-ga="video_play" data-ga-video_id={x.video} data-ga-playlist="techniques"><span aria-hidden="true">▶</span><span class="sr">{s.watch} {x.romaji}</span></a>
                   {x.escape && <a class="btn btn-ghost" href={yt(x.escape)} data-video={x.escape} data-kind="video" data-title={`${x.romaji} · ${s.escapes}`}>{s.escapes}<span class="sr"> {x.romaji}</span></a>}
                   <a class="tq-yt" href={`https://www.youtube.com/watch?v=${x.video}`} rel="noopener">{s.yt}<span class="sr"> {x.romaji}</span></a>
                 </p>
@@ -264,9 +287,10 @@ const TQ_JS = `(function () {
       <h2 class="h3" id="sources">{s.sources}</h2>
       <p set:html={bidi(lang, s.credit)} />
       <p set:html={bidi(lang, s.gokyoNote)} />
-      <p>{s.tagNote} <a href={getRelativeLocaleUrl(lang, 'belts/')}>{t(lang, 'belts')}</a></p>
-      <ol>{SOURCES.map((x) => <li><a href={x.url} rel="noopener"><bdi>{x.title}</bdi></a></li>)}</ol>
+      <p>{s.tagNote} <a class="sp-src" href={getRelativeLocaleUrl(lang, 'belts/')}>{t(lang, 'belts')}</a></p>
+      <ol>{SOURCES.map((x) => <li><a class="sp-src" href={x.url} rel="noopener"><bdi>{x.title}</bdi></a></li>)}</ol>
     </section>
+    </div>
   </div>
   <VideoModal lang={lang} />
   <script is:inline set:html={script + TQ_JS} />
