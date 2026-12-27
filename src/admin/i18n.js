@@ -408,6 +408,8 @@ export const FIELD = {
   err_choose: ['שגיאה: לא נבחרה אפשרות', 'Ошибка: вариант не выбран', 'Error: nothing picked'],
   err_age: ['שגיאה: גיל לא תקין', 'Ошибка: неверный возраст', 'Error: wrong age'],
   err_consent: ['שגיאה: אין הסכמה', 'Ошибка: нет согласия', 'Error: no consent'],
+  reset: ['כפתור איפוס הסינון', 'Кнопка сброса фильтров', 'Filter reset button'],
+  again: ['כפתור לשליחה חוזרת', 'Кнопка повторной отправки', 'Send-again button'],
   intro_wa: ['פתיח כשהטופס פותח WhatsApp', 'Вступление, когда форма открывает WhatsApp', 'Intro when the form opens WhatsApp'],
   tagline: ['סלוגן', 'Слоган', 'Tagline'],
   legal: ['שם העמותה', 'Название амуты', 'Non-profit name'],

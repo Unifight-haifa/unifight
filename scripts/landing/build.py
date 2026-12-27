@@ -504,7 +504,7 @@ def coaches():
  <div class="wrap">
   <div class="sq-top rv">
    <figure class="sq-ph shot">{img(tp["src"], "pic", alt=tp["alt"])}<p class="hw" aria-hidden="true">{t(hc["hand"])}</p></figure>
-   <div class="sh">{stick(co["title"], "ink")}<h2 class="h2">{t(hc["title"])}</h2><p class="lead">{t(co["intro"])}</p><p class="founded">{t(co["founded_note"])}</p>
+   <div class="sh">{stick(co["title"], "ink")}<h2 class="h2">{t(hc["title"])}</h2><p class="lead">{t(co["intro"])}</p>
     <div class="avas">{faces}</div><p class="avas-n">{t(filled(hc["count"], n=len(COACHES)))}</p></div>
   </div>
   <div class="c-grid">{cards}</div>
@@ -543,7 +543,7 @@ def camps():
                   f'<div class="camp-b"><span class="tag">{t(c["when"])}</span><h3 class="h2">{t(c["title"])}</h3><p>{t(c["text"])}</p></div></article>')
     js = "".join(f'<li class="js-i rv"><span class="js-w">{t(h["when"])}</span><h4 class="h4">{t(h["place"])}</h4><p>{t(h["text"])}</p></li>' for h in newest(ca["history"], "when"))
     soon = t(ca["upcoming"])
-    return fold("camps", HOME["camps"]["all"], f'''
+    return fold("camps-all", HOME["camps"]["all"], f'''
  <div class="sec">
   <div class="wrap camp-list">
    {cards}{f'<p class="more-ph">{soon}</p>' if soon else ""}
@@ -566,7 +566,7 @@ def life():
     pol = "".join(f'<li><figure>{img("gallery/" + p["photo"], sizes="360px")}<figcaption class="hw">{t(p["hand"])}</figcaption></figure></li>' for p in hc["polaroids"])
     chips = "".join(f'<li>{t({l: c["title"][l] + " · " + c["when"][l] for l in LANGS})}</li>' for c in newest(ca["recent"], "when"))
     return f'''
-<section class="sec blue life" id="life">
+<section class="sec blue life" id="camps">
  <div class="wrap sh-row">
   <div class="sh rv">{stick(ca["title"])}<h2 class="h2">{t(hc["title"])}</h2></div>
   <p class="lead">{t(ca["intro"])}</p>
@@ -711,7 +711,7 @@ def schedule():
     {panels}
     <div class="tabs" role="group" {attr("aria-label", U["days"])}>{tabs}</div>
     <div class="week" id="week">{days}</div>
-    <div class="sc-none">{t(U["none_all"])}{wa(C["kids"]["first_class"]["cta"], "schedule_none")}</div>
+    <div class="sc-none">{t(U["none_all"])}<button type="button" class="btn btn-ghost" data-reset>{t(U["reset"])}</button>{wa(C["kids"]["first_class"]["cta"], "schedule_none")}</div>
    </div>
   </div>
   <p class="niv">{t(sc["nivheret_note"])}</p>
@@ -763,6 +763,7 @@ def lead_form():
     <p class="lf-ok-msg">{t(U["done"])}</p><p class="lf-wa-msg">{t(U["done_wa"])}</p>
     <div class="wa-row"><a class="btn btn-wa" href="{WA}" target="_blank" rel="noopener" data-after-wa {ga("whatsapp_click", placement="lead_done")}>{WA_SVG}{t(C["contact"]["whatsapp_cta"]["label"])}</a>
     <a class="soc" href="" target="_blank" rel="noopener" data-after-group hidden {ga("whatsapp_click", placement="lead_group")}>{t(BR_UI["group"])}</a></div>
+    <button type="button" class="btn btn-ghost lf-again">{t(U["again"])}</button>
    </div>
   </div>'''
 
@@ -838,7 +839,7 @@ JS = (HERE / "night.js").read_text() + "\n" + LEAD_JS
 def render(site):
     global SITE, PFX
     SITE, PFX = site, ("%BASE%" if site else "")  # the site build swaps in its base path
-    body = kanji('<main id="main" class="kom">' + hero_sec() + season() + coaches() + schedule() + join() + parents() + proverb() + stories() + news() + film() + life() + "\n</main>", "mincho")
+    body = kanji('<main id="main" class="kom">' + hero_sec() + season() + coaches() + schedule() + parents() + join() + proverb() + stories() + news() + film() + life() + "\n</main>", "mincho")
     return body + kanji_defs(body)
 
 
