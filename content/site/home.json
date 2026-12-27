@@ -1,0 +1,260 @@
+{
+ "badge": {
+  "he": "#1",
+  "ru": "№1",
+  "en": "#1"
+ },
+ "join_title": {
+  "he": "אתם איתנו?",
+  "ru": "Ты с нами?",
+  "en": "Are you in?"
+ },
+ "hero": {
+  "hand": {
+   "he": "לא צריך ניסיון, פשוט באים",
+   "ru": "опыт не нужен — просто приходи ↑",
+   "en": "no experience needed, just come ↑"
+  },
+  "main_hand": {
+   "he": "שקיעה, חוף, הטלה",
+   "ru": "закат, пляж, бросок",
+   "en": "sunset, beach, throw"
+  },
+  "photos": [
+   {
+    "photo": "camps/snow-flag.jpg",
+    "hand": {
+     "he": "גודאורי, 2024",
+     "ru": "Гудаури, 2024",
+     "en": "Gudauri, 2024"
+    }
+   },
+   {
+    "photo": "club/coach-ilana-jump-flag.jpg"
+   }
+  ]
+ },
+ "stories": {
+  "title": {
+   "he": "הסטוריז של המועדון",
+   "ru": "Истории клуба",
+   "en": "Club stories"
+  },
+  "sub": {
+   "he": "תמונות וסרטונים לפי נושא",
+   "ru": "фото и видео по темам",
+   "en": "photos and videos by topic"
+  },
+  "items": [
+   {
+    "label": {
+     "he": "חוף",
+     "ru": "Пляж",
+     "en": "Beach"
+    },
+    "album": "camps",
+    "photo": "camps/camp-beach-grip-fight.jpg",
+    "pos": "40% 50%"
+   },
+   {
+    "label": {
+     "he": "גאורגיה",
+     "ru": "Грузия",
+     "en": "Georgia"
+    },
+    "album": "camps",
+    "photo": "camps/snow-flag.jpg",
+    "pos": "50% 50%"
+   },
+   {
+    "label": {
+     "he": "גרמניה",
+     "ru": "Германия",
+     "en": "Germany"
+    },
+    "album": "camps",
+    "photo": "camps/camp-erfurt-square.jpg",
+    "pos": "50% 50%"
+   },
+   {
+    "label": {
+     "he": "פודיומים",
+     "ru": "Пьедесталы",
+     "en": "Podiums"
+    },
+    "album": "competitions",
+    "photo": "competitions/podium-riga-european-cup.jpg",
+    "pos": "45% 40%"
+   },
+   {
+    "label": {
+     "he": "תחרויות",
+     "ru": "Турниры",
+     "en": "Tournaments"
+    },
+    "album": "competitions",
+    "photo": "competitions/intl-competition-throw-2.jpg",
+    "pos": "40% 50%"
+   },
+   {
+    "label": {
+     "he": "הקבוצה",
+     "ru": "Команда",
+     "en": "The team"
+    },
+    "album": "club",
+    "photo": "club/club-group-banner.jpg",
+    "pos": "50% 50%"
+   },
+   {
+    "label": {
+     "he": "המאמנים",
+     "ru": "Тренера",
+     "en": "Coaches"
+    },
+    "album": "club",
+    "photo": "club/coaches-fun-pose.jpg",
+    "pos": "50% 35%"
+   }
+  ]
+ },
+ "camps": {
+  "title": {
+   "he": "בזמן שאתם חושבים, הם כבר שם",
+   "ru": "Пока ты думаешь, они уже там",
+   "en": "While you're thinking, they're already there"
+  },
+  "polaroids": [
+   {
+    "photo": "camps/snow-flag.jpg",
+    "hand": {
+     "he": "גודאורי, פברואר 2024",
+     "ru": "Гудаури, февраль 2024",
+     "en": "Gudauri, February 2024"
+    }
+   },
+   {
+    "photo": "camps/camp-beach-grip-fight.jpg",
+    "hand": {
+     "he": "קרב אחיזה על קו המים",
+     "ru": "захват у кромки воды",
+     "en": "grips at the water's edge"
+    }
+   },
+   {
+    "photo": "camps/camp-erfurt-square.jpg",
+    "hand": {
+     "he": "ארפורט, מאי 2023",
+     "ru": "Эрфурт, май 2023",
+     "en": "Erfurt, May 2023"
+    }
+   },
+   {
+    "photo": "camps/camp-beach-team-judogi.jpg",
+    "hand": {
+     "he": "כל הקבוצה על החוף",
+     "ru": "вся команда на пляже",
+     "en": "the whole team on the beach"
+    }
+   },
+   {
+    "photo": "camps/camp-ropepark.jpg",
+    "hand": {
+     "he": "פארק חבלים, גרמניה",
+     "ru": "верёвочный парк, Германия",
+     "en": "rope park, Germany"
+    }
+   },
+   {
+    "photo": "club/club-group-banner.jpg",
+    "hand": {
+     "he": "צילומי המועדון, 2020",
+     "ru": "фотосессия клуба, 2020",
+     "en": "club photo shoot, 2020"
+    }
+   }
+  ],
+  "all": {
+   "he": "כל המחנות",
+   "ru": "Все лагеря и сборы",
+   "en": "All camps"
+  }
+ },
+ "season": {
+  "sticker": {
+   "he": "עונת 2026",
+   "ru": "Сезон 2026",
+   "en": "Season 2026"
+  },
+  "title": {
+   "he": "שלוש אליפויות ישראל. שלוש פעמים בצמרת",
+   "ru": "Три чемпионата Израиля. Три раза в топе",
+   "en": "Three Israeli championships. Three times at the top"
+  }
+ },
+ "coaches": {
+  "title": {
+   "he": "אולימפיים מאמנים אתכם",
+   "ru": "Тебя тренируют олимпийцы",
+   "en": "Olympians coach you"
+  },
+  "hand": {
+   "he": "כן, אלה המאמנים שלנו",
+   "ru": "да, это наши тренера",
+   "en": "yes, these are our coaches"
+  },
+  "count": {
+   "he": "מאמנים בצוות: {n}",
+   "ru": "Тренеров в команде: {n}",
+   "en": "Coaches on the team: {n}"
+  },
+  "all": {
+   "he": "כל המאמנים והסיפורים שלהם",
+   "ru": "Все тренера и их истории",
+   "en": "All coaches and their stories"
+  }
+ },
+ "news_title": {
+  "he": "טרי מהמזרן",
+  "ru": "Свежее с татами",
+  "en": "Fresh from the mat"
+ },
+ "schedule": {
+  "title": {
+   "he": "יש אולם ליד הבית",
+   "ru": "Зал рядом с домом уже есть",
+   "en": "There's already a hall near your home"
+  },
+  "lead": {
+   "he": "{n} אולמות בחיפה, בנשר ובעתלית. בחרו אולם ובדקו מתי מגיעים.",
+   "ru": "{n} залов в Хайфе, Нешере и Атлите. Выбери свой и смотри, когда приходить.",
+   "en": "{n} venues in Haifa, Nesher and Atlit. Pick yours and see when to come."
+  },
+  "want": {
+   "he": "אני רוצה לאולם הזה",
+   "ru": "Хочу в этот зал",
+   "en": "I want this hall"
+  },
+  "map": {
+   "he": "האולם על המפה",
+   "ru": "Зал на карте",
+   "en": "Hall on the map"
+  }
+ },
+ "video": {
+  "title": {
+   "he": "אל תאמינו למילים. תראו",
+   "ru": "Не верь на слово. Смотри",
+   "en": "Don't take our word. Watch"
+  },
+  "all": {
+   "he": "כל הסרטונים: {n}",
+   "ru": "Все видео: {n}",
+   "en": "All videos: {n}"
+  },
+  "ids": [
+   "U6_j5c7fmKk",
+   "BCyV2Lwp9Y4"
+  ]
+ }
+}
