@@ -106,7 +106,7 @@ html[lang=he] .sp-hero .hw { display: none; }
 .tr-empty p { margin: 0; color: var(--paper-2); }
 .sp-top { position: relative; isolation: isolate; padding-block-start: 116px; }
 .sp-top .news-back { display: flex; inline-size: fit-content; padding: 0 18px; margin-block-end: 28px; border: 1px solid var(--line); border-radius: var(--r); color: var(--paper); font-weight: 700; }
-.sp-top .h2 { font-size: clamp(30px, 4.6vw, 66px); }
+.sp-top .h2 { font-size: clamp(min(30px, 7.4vw), 4.6vw, 66px); }
 .sp-top .wm { inset-block-start: 116px; inset-inline-end: var(--gut); }
 .sp-body { padding-block-start: 16px; }
 .sp-body .h2, .sp-body .h3 { margin-block: 40px 16px; }
@@ -133,7 +133,7 @@ html[lang=he] .sp-hero .hw { display: none; }
 .nv-slots li { display: grid; align-content: start; justify-items: start; gap: 12px; padding: 24px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--ink-2); color: var(--paper-2); }
 .nv-slots p { margin: 0; }
 .nv-day { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; color: var(--paper); font-size: 24px; font-weight: 800; }
-.nv-day strong { color: var(--gold); font: 900 30px/1.1 var(--disp); text-transform: uppercase; }
+.nv-day strong { min-inline-size: 0; overflow-wrap: anywhere; color: var(--gold); font: 900 min(30px, 7vw)/1.1 var(--disp); text-transform: uppercase; }
 .nv-grade { color: var(--mute); font-size: 15px; }
 .nv-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 26px; }
 .nv-strip > div { flex: var(--ar) 1 calc(var(--ar) * 180px); min-inline-size: 0; rotate: -1.5deg; }
@@ -161,12 +161,14 @@ html[lang=he] .sp-hero .hw { display: none; }
 .bl-n { grid-area: n; color: #5a5a66; font: 900 16px/1 var(--disp); }
 .bl-step .belt { grid-area: belt; }
 .bl-step .belt g { stroke: rgb(10 10 12 / .5); }
-.bl-name { grid-area: name; font-weight: 800; overflow-wrap: break-word; }
+.bl-name { grid-area: name; font-weight: 800; overflow-wrap: break-word; hyphens: auto; }
 .bl-grade { grid-area: grade; font: 900 14px/1.3 var(--disp); text-transform: uppercase; }
 .bl-note { grid-area: note; font-size: 14px; font-weight: 600; }
 .bl-badge { flex: none; justify-self: end; padding: 3px 9px; border: 1px solid var(--ink); border-radius: 8px; background: var(--ink); color: var(--gold); font: 800 11px/1.5 var(--body); letter-spacing: .08em; text-transform: uppercase; }
 .bl-badge.is-club { border-style: dashed; background: #fff; color: var(--ink); }
 .bl-step .bl-badge { grid-area: badge; }
+/* at 320px the belt column would squeeze the name into three lines */
+@media (max-width: 479px) { .bl-step { grid-template-columns: 24px 48px minmax(0, 1fr) auto; column-gap: 8px; } }
 @media (min-width: 700px) {
   .bl-step { grid-template-columns: 36px 128px minmax(0, 1fr) 90px 110px; grid-template-areas: "n belt name grade badge" "note note note note note"; gap: 4px 18px; }
 }
@@ -214,8 +216,9 @@ body.inner > main:has(> .hall-page) { max-inline-size: none; padding: 0; }
 .hall-page { padding-block: 124px 96px; }
 .hall-page p { margin: 0; }
 .v-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 40px 56px; padding-block-end: 64px; }
-.v-hero .hero-c { flex-basis: 520px; gap: 22px; }
-.v-h1 { margin: 0; font: 900 clamp(34px, 4.6vw, 66px)/1.05 var(--disp); text-transform: uppercase; letter-spacing: -.02em; overflow-wrap: break-word; hyphens: auto; }
+.v-hero .hero-c { flex-basis: 520px; min-inline-size: 0; gap: 22px; }
+.v-h1 { margin: 0; font: 900 clamp(34px, 4.6vw, 66px)/1.05 var(--disp); text-transform: uppercase; letter-spacing: -.02em; overflow-wrap: anywhere; hyphens: manual; }
+@media (max-width: 599px) { .v-h1 { hyphens: auto; } }
 .v-h2 { margin: 0 0 14px; font: 900 clamp(22px, 2.6vw, 34px)/1.1 var(--disp); text-transform: uppercase; letter-spacing: -.02em; overflow-wrap: break-word; }
 html[lang=he] :is(.v-h1, .v-h2) { letter-spacing: 0; }
 .hall-page .v-hw { color: var(--gold); font-size: 27px; line-height: 1.1; rotate: -2deg; }
@@ -252,7 +255,7 @@ html[lang=he] :is(.v-h1, .v-h2) { letter-spacing: 0; }
 }
 @media (max-width: 420px) {
   .hall-page { padding-block-start: 108px; }
-  .v-h1 { font-size: 28px; }
+  .v-h1 { font-size: min(28px, 7vw); }
 }
 
 @media (max-width: 599.98px) { .sp .h2 { hyphens: auto; } .tr-row { padding: 20px; } }

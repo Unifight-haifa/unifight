@@ -72,7 +72,7 @@ html[lang=he] .kr-apply .lf > .h3 { letter-spacing: 0; }
 .kr-legal .sec { padding-block-start: clamp(116px, 12vw, 150px); }
 .kr-head { display: grid; justify-items: start; gap: 20px; margin-block-end: 40px; }
 .kr-head > * { margin: 0; }
-.kom .kr-head h1.h2 { font-size: clamp(25px, 4.4vw, 62px); line-height: 1.04; max-inline-size: 100%; hyphens: manual; }
+.kom .kr-head h1.h2 { font-size: clamp(min(25px, 5.6vw), 4.4vw, 62px); line-height: 1.04; max-inline-size: 100%; hyphens: manual; }
 @media (max-width: 599px) { .kom .kr-head h1.h2 { hyphens: auto; } }
 .kr-head .lead { font-weight: 500; }
 .kr-doc { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px 72px; }

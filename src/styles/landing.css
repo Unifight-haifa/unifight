@@ -17,7 +17,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:200;op
 .h2{font-family:var(--disp);font-weight:900;text-transform:uppercase;letter-spacing:-.02em}
 .h3,.h4{font-family:var(--body);font-weight:800;text-transform:uppercase;overflow-wrap:break-word}
 html[lang=he] :is(.h2,.h3,.h4){letter-spacing:0}
-.h2{font-size:clamp(28px,3.9vw,56px);line-height:1.02;margin-block:.28em .3em;text-wrap:balance;overflow-wrap:break-word;hyphens:auto}
+.h2{font-size:clamp(min(28px,7vw),3.9vw,56px);line-height:1.02;margin-block:.28em .3em;text-wrap:balance;overflow-wrap:break-word;hyphens:auto}
 .h3{font-size:clamp(21px,2.2vw,26px);line-height:1.15}
 /* the part after a "Name — " split starts in lower case */
 .h3::first-letter{text-transform:uppercase}
@@ -81,7 +81,7 @@ bdi[dir=ltr]{white-space:nowrap}
 .phones{list-style:none;padding:0;margin-block-start:26px;display:grid;border-block-start:1px solid var(--line)}
 .phones li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-block-end:1px solid var(--line)}
 .phones a{font:500 19px/1.3 var(--num);color:var(--gold-2);text-decoration:none}
-.mail{margin-block-start:16px}
+.mail{margin-block-start:16px;font-size:min(1em,4.6vw)}
 .mail a{color:var(--paper-2);overflow-wrap:anywhere}
 .socs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-block-start:20px}
 .soc{display:inline-flex;align-items:center;gap:.5em;min-block-size:44px;padding:0 16px;border:1px solid rgba(246,244,238,.28);text-decoration:none;font-weight:600;font-size:15px}
@@ -230,6 +230,8 @@ html[lang=he] .stick{letter-spacing:0}
 .kom .sh-row>.sh{flex:1 1 420px;margin:0}
 .kom .sh-row>.lead{max-inline-size:25em}
 .kom .h2{letter-spacing:-.02em;hyphens:manual}
+/* phones: a word too long for the line gets a hyphen, not a raw break */
+@media (max-width:599px){.kom .h2{hyphens:auto}}
 html[lang=he] .kom :is(.h1,.h2,.h3,.h4){letter-spacing:0}
 html[lang=he] .kom :is(.h1,.h2){line-height:1.12}
 .kom .h4{color:var(--gold-2)}
@@ -441,9 +443,9 @@ html[lang=he] .role{letter-spacing:0}
 .vp-act{display:flex;flex-wrap:wrap;gap:10px}
 .vp-act .btn-wa{flex:1 1 220px}
 .tabs{display:none}
-.js .tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;position:sticky;inset-block-start:88px;z-index:5;background:var(--ink-2);padding-block:6px}
+.js .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;position:sticky;inset-block-start:88px;z-index:5;background:var(--ink-2);padding-block:6px}
 .js .by-venue .tabs{display:none}
-.tab{position:relative;min-block-size:48px;border:1px solid var(--line);border-radius:14px;background:var(--ink-3);color:var(--paper);font:700 15px/1 var(--body);cursor:pointer}
+.tab{position:relative;min-block-size:48px;padding-inline:0;border:1px solid var(--line);border-radius:14px;background:var(--ink-3);color:var(--paper);font:700 15px/1 var(--body);cursor:pointer}
 .tab[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
 .tab.is-today::after{content:"";position:absolute;inset-block-start:5px;inset-inline-end:5px;inline-size:7px;block-size:7px;border-radius:50%;background:var(--red-3)}
 .tab.none{opacity:.55}
@@ -601,7 +603,7 @@ html[lang=he] .role{letter-spacing:0}
 .hoods li{padding:10px 16px;border:1px solid rgba(246,244,238,.22);border-radius:14px;font-size:15px}
 
 /* contact */
-.ct-grid{display:grid;gap:40px;align-items:start}
+.ct-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;align-items:start}
 .ct-card{padding:clamp(22px,4vw,40px);border:1px solid var(--line);border-radius:32px;background:var(--ink-2)}
 .ct-pic{--r:2deg}
 .kom .lf{margin-block-start:40px;border:0;border-radius:32px;background:var(--ink-2)}
@@ -615,10 +617,6 @@ html[lang=he] .role{letter-spacing:0}
   .ring{inline-size:84px;block-size:84px}
   :is(#parents,.camp-mo) .jrow{flex-wrap:wrap;gap:8px}
   :is(#parents,.camp-mo) .jrow>.shot{flex:var(--ar) 1 40%}
-}
-@media (min-width:720px){
-  .mq-t{justify-content:flex-start;inline-size:max-content}
-  .mq-g{flex-wrap:nowrap;gap:56px;padding-inline:var(--gut) 0}
 }
 @media (max-width:420px){
   .shot img{border-width:4px;border-radius:14px}
@@ -649,7 +647,9 @@ html[lang=he] .role{letter-spacing:0}
   .spin{animation:spin 18s linear infinite;transform-origin:50% 50%}
   .bob{animation:bob 5s ease-in-out infinite}
   .mq-t,.pols-t{direction:ltr}
-  .mq-g{padding-inline:0 56px}
+  /* one long line only while it moves: standing still it would be cut off */
+  .mq-t{justify-content:flex-start;inline-size:max-content}
+  .mq-g{flex-wrap:nowrap;gap:56px;padding-inline:0 56px}
   .mq-g+.mq-g{display:flex}
   [dir=rtl] .mq-g,[dir=rtl] .pols ul{flex-direction:row-reverse}
   [dir=rtl] .pols li{direction:rtl}
@@ -712,7 +712,7 @@ html[lang=he] .role{letter-spacing:0}
 .st-head{text-align:center;position:relative;z-index:1}
 .st-eyebrow{display:inline-flex;align-items:center;gap:.6em;margin:0 0 .6em;font:600 clamp(11px,1.3cqi,14px)/1 var(--st-body);letter-spacing:.24em;text-transform:uppercase;color:var(--st-accent)}
 .st-eyebrow::before,.st-eyebrow::after{content:"";width:2.2em;height:1px;background:currentColor;opacity:.6}
-.st-title{margin:0;font:800 var(--st-fs-title)/1.08 var(--st-head);color:var(--st-ink);letter-spacing:-.01em;text-wrap:balance}
+.st-title{margin:0;font:800 var(--st-fs-title)/1.08 var(--st-head);color:var(--st-ink);letter-spacing:-.01em;text-wrap:balance;overflow-wrap:anywhere;hyphens:auto}
 .success-triangle:lang(he) .st-title{font-weight:900;letter-spacing:0}
 .st-brush{display:block;width:min(300px,46%);height:auto;margin:.5em auto .5em;color:var(--st-accent)}
 .st-chain{margin:0;font:600 var(--st-fs-chain)/1.3 var(--st-head);color:var(--st-ink)}
@@ -743,6 +743,8 @@ html[lang=he] .role{letter-spacing:0}
 .st-vlabel{position:absolute;white-space:nowrap;font:700 clamp(15px,2.3cqi,24px)/1 var(--st-head);color:var(--st-ink)}
 .st-v--coach .st-vlabel{top:50%;inset-inline-start:calc(100% + .55em);transform:translateY(-50%)}
 .st-v--athlete .st-vlabel,.st-v--parent .st-vlabel{top:calc(100% + .45em);inset-inline:-100%;text-align:center}
+/* 320px: the athlete node sits at the edge, so its label leans inward */
+@media (max-width:359px){.success-triangle .st-v--athlete .st-vlabel{inset-inline:-60% -140%}}
 .st-center{position:absolute;inset-inline:0;margin-inline:auto;top:55.9%;width:40%;transform:translateY(-50%);text-align:center;display:grid;justify-items:center;gap:.35em}
 .st-center img{width:62%;height:auto;display:block;filter:drop-shadow(0 6px 14px rgb(0 0 0/.18))}
 .st-center strong{font:800 clamp(15px,2.6cqi,26px)/1.12 var(--st-head);color:var(--st-ink);text-wrap:balance}

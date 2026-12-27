@@ -64,6 +64,13 @@ html[lang=he] :where(main, [data-404]) > :is(h1, h2) {
   list-style: none;
 }
 
+/* an address may be inside a nowrap <bdi>, and at 320px it has to break */
+a[href^='mailto:'],
+a[href^='mailto:'] bdi {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /* running-text links: a yellow marker instead of an underline */
 :where(main) > :is(p, ul, ol) a,
 .news-body a,

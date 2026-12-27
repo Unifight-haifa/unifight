@@ -4,7 +4,7 @@
 
 /* hero: the count drawn in outline */
 .tq-big { display: grid; justify-items: center; gap: 4px; }
-.tq-big bdi { color: transparent; -webkit-text-stroke: 2px var(--gold); font: 900 clamp(96px, 17vw, 240px)/1 var(--disp); }
+.tq-big bdi { color: transparent; -webkit-text-stroke: 2px var(--gold); font: 900 clamp(96px, 15vw, 240px)/1 var(--disp); }
 
 /* search and filters; shown only once the script runs */
 .tq-find { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin-block-end: 24px; }
@@ -28,8 +28,8 @@
 .tq-fam ul { display: contents; list-style: none; }
 .tq-fam li { display: flex; min-inline-size: 0; }
 .tq-fam a { display: inline-flex; align-items: center; gap: 10px; min-inline-size: 0; min-block-size: 52px; padding-block: 4px; padding-inline: 16px 10px; border: 1px solid rgb(255 255 255 / .18); border-radius: var(--r); color: var(--paper); text-decoration: none; }
-.tq-fam a > span:not(.kj) { display: grid; min-inline-size: 0; line-height: 1.25; overflow-wrap: anywhere; }
-.tq-fam a bdi { font-weight: 800; justify-self: start; }
+.tq-fam a > span:not(.kj) { display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; line-height: 1.25; overflow-wrap: anywhere; }
+.tq-fam a bdi { font-weight: 800; justify-self: start; max-inline-size: 100%; }
 .tq-fam small { color: var(--mute); font-size: 13px; }
 .tq-fam .kj { color: var(--gold); font-size: 18px; }
 .tq-fam .tq-fam-h { border-color: var(--gold); }
