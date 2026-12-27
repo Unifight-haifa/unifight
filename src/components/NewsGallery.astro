@@ -22,7 +22,7 @@ const slides = await Promise.all(photos.map(async (p) => ({ ...p, large: await g
 <section class="gs bleed" aria-roledescription="carousel" aria-label={UI.label[lang]}>
   <ul class="gs-track" tabindex="0" aria-label={UI.label[lang]}>
     {slides.map((p) => (
-      <li class="gs-slide">
+      <li class="gs-slide" style={`aspect-ratio: ${p.src.width} / ${p.src.height}`}>
         <a href={p.large.src} data-gal-item data-caption={p.alt}>
           <Image src={p.src} alt={p.alt} widths={[480, 800, 1200]} sizes="(min-width: 700px) 460px, 76vw" />
         </a>

@@ -83,24 +83,39 @@ const share = [
     <JsonLd data={article} />
   </Fragment>
   <article class="news post">
-    <a class="news-back" href={getRelativeLocaleUrl(lang, 'news/')}>{t(lang, 'newsAll')}</a>
+    <a class="news-back rise" href={getRelativeLocaleUrl(lang, 'news/')}><span class="arrow" aria-hidden="true">←</span> {t(lang, 'newsAll')}</a>
     {d.hero ? (
-      <NewsHero slug={post.slug} date={{ iso, text: fmtDate(d.date, lang) }} cover={d.cover} coverAlt={d.cover_alt ?? ''} hero={d.hero} />
+      <NewsHero slug={post.slug} date={{ iso, text: fmtDate(d.date, lang) }} cover={d.cover} coverAlt={d.cover_alt ?? ''} hero={d.hero}>
+        <p class="rh-lead rise">{d.summary}</p>
+        <p class="news-by rise">{t(lang, 'newsBy')} <bdi>{authorName(d.author, lang)}</bdi></p>
+      </NewsHero>
     ) : (
       <>
-        <h1 class="h2 news-h" style={`view-transition-name: news-${post.slug}`}>{d.title}</h1>
-        <p class="news-meta">
-          <time datetime={iso}>{fmtDate(d.date, lang)}</time>
-          · {t(lang, 'newsBy')} <bdi>{authorName(d.author, lang)}</bdi>
-        </p>
-        <Image class="news-cover" src={d.cover} alt={d.cover_alt ?? ''} widths={[600, 1200]} sizes="(min-width: 800px) 760px, 100vw" />
+        <div class="post-head">
+          <p class="rh-eyebrow rise"><time datetime={iso}>{fmtDate(d.date, lang)}</time></p>
+          <h1 class="h2 news-h" style={`view-transition-name: news-${post.slug}`}>{d.title}</h1>
+          <p class="news-by rise">{t(lang, 'newsBy')} <bdi>{authorName(d.author, lang)}</bdi></p>
+        </div>
+        <div class="rh-frame">
+          <Image class="news-cover" src={d.cover} alt={d.cover_alt ?? ''} widths={[600, 1200, 1600]} sizes="(min-width: 1400px) 1312px, 100vw" loading="eager" />
+        </div>
       </>
     )}
-    {d.medals && <NewsStats lang={lang} medals={d.medals} />}
     {video && <div class="news-video"><VideoLink v={video} title={video.title[lang]} /></div>}
-    {d.results.length > 0 && <NewsResults groups={d.results} />}
-    <div data-story={d.hero ? '' : undefined} data-reveal={d.hero ? '' : undefined} class="news-body"><Content /></div>
-    {d.hero && <p class="news-by">{t(lang, 'newsBy')} <bdi>{authorName(d.author, lang)}</bdi></p>}
+    {(d.medals || d.results.length > 0) && (
+      <div class="post-medals">
+        <div class="rv">
+          {d.medals ? (
+            <NewsStats lang={lang} medals={d.medals} tiles={d.results.length === 0}>
+              {d.results.length > 0 && <NewsResults groups={d.results} h="h3" />}
+            </NewsStats>
+          ) : (
+            <NewsResults groups={d.results} h="h2" />
+          )}
+        </div>
+      </div>
+    )}
+    <div class="news-body"><Content /></div>
     {d.gallery.length > 0 && <NewsGallery lang={lang} photos={d.gallery} />}
     <footer class="news-end">
       <nav class="news-share" aria-labelledby="news-share-h">

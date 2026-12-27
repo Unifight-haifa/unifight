@@ -1,13 +1,14 @@
 ---
 interface Props {
   groups: { medal: 'gold' | 'silver' | 'bronze'; heading: string; athletes: { name: string; weight: string; years: string }[] }[];
+  h: 'h2' | 'h3';
 }
-const { groups } = Astro.props;
+const { groups, h: H } = Astro.props;
 ---
-<div class="pd" data-reveal>
+<div class="pd">
   {groups.map((g) => (
     <section class={`pd-row md-${g.medal}`} aria-labelledby={`pd-${g.medal}`}>
-      <h2 class="pd-h" id={`pd-${g.medal}`}><b class="pd-disc" aria-hidden="true">{g.athletes.length}</b><span>{g.heading}</span></h2>
+      <H class="pd-h" id={`pd-${g.medal}`}><b class="pd-disc" aria-hidden="true">{g.athletes.length}</b><span>{g.heading}</span></H>
       <ul class="pd-tiles">
         {g.athletes.map((a) => (
           <li class="pd-tile">
