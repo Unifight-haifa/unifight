@@ -37,14 +37,12 @@ html[lang=he] :is(.np-hero .kicker, .rh-eyebrow > *) { letter-spacing: 0; }
 .np-hero .wm { inset-block-start: 0; inset-inline-end: 0; }
 .np h1.h2 { margin: 0; font-size: clamp(min(30px, 7.4vw), 4.6vw, 66px); line-height: 1.05; }
 .np-lead { margin: 0; max-inline-size: 32em; color: var(--paper-2); font-size: 20px; }
-.np-hero .hw { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--gold); font-size: 27px; line-height: 1.1; text-decoration: none; rotate: -2deg; }
-html[lang=he] .np-hero .hw { display: none; }
 
 /* cards in masonry columns, every cover at its own ratio; the newest is the wide yellow one */
 .np .news-list { display: block; columns: 3 320px; column-gap: 24px; margin: 0; }
 .np .news-card { position: relative; break-inside: avoid; padding-block-end: 24px; }
 .np .news-card a { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 14px 14px 22px; border-radius: 28px; }
-.np .news-card a > :not(img) { margin-inline: 8px; margin-block: 0; }
+.np .news-card a > :not(img) { margin-inline: 0; margin-block: 0; }
 .np .news-card img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: auto; border-radius: 16px; }
 .np .news-card time { background: var(--red); color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; border-radius: 8px; }
 .np .news-card .h3 { font-size: 21px; line-height: 1.28; margin-block: 0; }
@@ -98,7 +96,7 @@ html[lang=he] :is(.rh-head, .post .news-h) { letter-spacing: 0; line-height: 1.1
 .rh-rank { position: absolute; inset-block-start: -34px; inset-inline-end: 12px; display: grid; place-items: center; margin: 0; inline-size: clamp(84px, 11vw, 140px); aspect-ratio: 1; border-radius: 50%; background: var(--gold); color: var(--ink); font: 900 clamp(26px, 3.4vw, 42px)/1 var(--disp); rotate: 8deg; pointer-events: none; }
 
 .post > .news-video, .post > .news-end { max-inline-size: 760px; }
-.post > .news-body { max-inline-size: 66ch; }
+.post > .news-body { max-inline-size: 640px; }
 .post > .news-video { margin-block-start: 48px; }
 
 /* medals: a bone band with the count in the heading, then tilted cards per medal */

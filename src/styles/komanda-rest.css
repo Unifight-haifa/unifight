@@ -55,7 +55,7 @@ html[lang=he] .kr-apply .lf > .h3 { letter-spacing: 0; }
 .kr-venues b { flex: none; display: grid; place-items: center; inline-size: 36px; block-size: 36px; border-radius: 12px; background: var(--gold); color: var(--ink); font-size: 14px; }
 .kr-venues div { min-inline-size: 0; display: grid; gap: 4px; justify-items: start; font-size: 14.5px; color: var(--paper-2); }
 .kr-venues h3 { margin: 0; font-size: 17px; line-height: 1.25; }
-.kr-venues h3 a { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--paper); text-decoration: none; }
+.kr-venues h3 a { display: inline-flex; align-items: center; min-block-size: 44px; min-inline-size: 44px; color: var(--paper); text-decoration: none; }
 .kr-venues h3 a:hover { color: var(--gold); }
 .kr-venues p { margin: 0; }
 .kr-route { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 6px; }

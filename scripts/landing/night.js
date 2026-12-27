@@ -158,3 +158,12 @@
     hero.style.setProperty('--my', (e.clientY - r.top) / r.height - 0.5);
   });
 })();
+
+(() => {
+  // coach bios are popovers: Back closes the open one, like the photo and video viewers
+  document.querySelectorAll('.bio-pop').forEach(p => p.addEventListener('toggle', e => {
+    if (e.newState === 'open') history.pushState({ overlay: p.id }, '');
+    else if (history.state?.overlay === p.id) history.back();
+  }));
+  addEventListener('popstate', () => document.querySelector('.bio-pop:popover-open')?.hidePopover());
+})();

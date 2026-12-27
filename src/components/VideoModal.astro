@@ -42,13 +42,17 @@ const s = {
       dlg.querySelector('#video-modal-title').textContent = f.title;
       dlg.classList.toggle('is-short', a.dataset.kind === 'short');
       dlg.showModal();
+      history.pushState({ overlay: 'video' }, '');
       dlg.querySelector('[data-video-close]').focus();
     });
     dlg.addEventListener('click', function (e) {
       if (e.target === dlg || e.target.closest('[data-video-close]')) dlg.close();
     });
+    // Back closes the overlay; closing it any other way drops the entry it pushed
+    addEventListener('popstate', function () { if (dlg.open) dlg.close(); });
     // Esc closes natively; dropping the iframe stops playback
     dlg.addEventListener('close', function () {
+      if (history.state && history.state.overlay === 'video') history.back();
       frame.textContent = '';
       if (opener) opener.focus();
     });

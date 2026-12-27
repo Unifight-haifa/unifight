@@ -47,7 +47,7 @@ test('with no endpoint the form submits to WhatsApp; with one it posts there', (
   const f = form(read('en/index.html'));
   assert.ok(f.includes(`data-endpoint="${ep}"`));
   assert.ok(f.includes('data-wa="https://wa.me/972547632054"'));
-  assert.ok(f.includes(ep ? '<span data-l="en">Send</span>' : '<span data-l="en">Send via WhatsApp</span>'));
+  assert.ok(f.includes(ep ? '<span data-l="en">Send</span>' : '<span data-l="en">Message us on WhatsApp</span>'));
 });
 
 test('the phone check accepts Israeli numbers only', () => {

@@ -114,7 +114,8 @@
     },
     "album": "club",
     "photo": "club/coaches-fun-pose.jpg",
-    "pos": "50% 35%"
+    "pos": "50% 35%",
+    "href": "about/"
    }
   ]
  },
@@ -185,11 +186,6 @@
    "he": "עונת 2026",
    "ru": "Сезон 2026",
    "en": "Season 2026"
-  },
-  "title": {
-   "he": "שלוש אליפויות ישראל. שלוש פעמים בצמרת",
-   "ru": "Три чемпионата Израиля. Три раза в топе",
-   "en": "Three Israeli championships. Three times at the top"
   }
  },
  "coaches": {
@@ -229,11 +225,6 @@
    "he": "{n} אולמות בחיפה, בנשר ובעתלית. בחרו אולם ובדקו מתי מגיעים.",
    "ru": "{n} залов в Хайфе, Нешере и Атлите. Выбери свой и смотри, когда приходить.",
    "en": "{n} venues in Haifa, Nesher and Atlit. Pick yours and see when to come."
-  },
-  "want": {
-   "he": "אני רוצה לאולם הזה",
-   "ru": "Хочу в этот зал",
-   "en": "I want this hall"
   },
   "map": {
    "he": "האולם על המפה",

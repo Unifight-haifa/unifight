@@ -11,6 +11,7 @@
 .gal { list-style: none; margin: 0; padding: 0; column-count: 2; column-gap: 10px; }
 @media (min-width: 800px) { .gal { column-count: 3; column-gap: 14px; } }
 .gal li { break-inside: avoid; margin-block-end: 10px; }
+.gal li:target { outline: 4px solid var(--gold); outline-offset: 2px; border-radius: var(--r); }
 @media (min-width: 800px) { .gal li { margin-block-end: 14px; } }
 .gal a { display: block; overflow: hidden; border-radius: var(--r); }
 .gal a:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 2px; }

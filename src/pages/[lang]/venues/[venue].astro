@@ -79,7 +79,7 @@ const s = {
     sched: 'לוח האימונים', coach: 'מאמן',
     where: 'איך מגיעים', bus: 'בתחבורה ציבורית', cal: 'הוספה ליומן',
     all: 'כל האולמות', counts: 'המספר מראה כמה אימונים יש בשבוע.', group: 'קבוצה',
-    hallGroup: 'קבוצת הוואטסאפ של האולם', form: 'השארת פרטים',
+    hallGroup: 'קבוצת הוואטסאפ של האולם', form: 'מילוי הטופס',
   },
   ru: {
     title: `Секция дзюдо — ${name}, ${city}`,
@@ -88,7 +88,7 @@ const s = {
     sched: 'Расписание', coach: 'Тренер',
     where: 'Как добраться', bus: 'Общественным транспортом', cal: 'Добавить в календарь',
     all: 'Все залы', counts: 'Цифра показывает, сколько тренировок в неделю.', group: 'Группа',
-    hallGroup: 'Группа зала в WhatsApp', form: 'Оставить заявку',
+    hallGroup: 'Группа зала в WhatsApp', form: 'Заполнить форму',
   },
   en: {
     title: `Judo classes at ${name}, ${city}`,
@@ -97,7 +97,7 @@ const s = {
     sched: 'Schedule', coach: 'Coach',
     where: 'Getting there', bus: 'By public transport', cal: 'Add to calendar',
     all: 'All halls', counts: 'The number shows how many classes a week.', group: 'Group',
-    hallGroup: 'Venue WhatsApp group', form: 'Leave your details',
+    hallGroup: 'Venue WhatsApp group', form: 'Fill in the form',
   },
 }[lang];
 
@@ -145,7 +145,7 @@ const ld = {
         })}
         <div class="v-act">
           <a class="btn btn-wa btn-lg" href={trialHref(lang, name)} rel="noopener" data-ga="whatsapp_click" data-ga-placement="venue">{site.hero.cta_primary[lang]}</a>
-          <a class="btn btn-ghost btn-lg" href={`${home}#lead`}>{s.form}</a>
+          <a class="btn btn-ghost btn-lg" href={`${home}?hall=${id}#lead`}>{s.form}</a>
           {group && <a class="btn btn-ghost btn-lg" href={group} target="_blank" rel="noopener" data-ga="whatsapp_click" data-ga-placement="venue_group" data-ga-venue={id}>{s.hallGroup}</a>}
           <a class="btn btn-ghost btn-lg" href={`${home}schedule/${id}.ics`}>{s.cal}</a>
         </div>
