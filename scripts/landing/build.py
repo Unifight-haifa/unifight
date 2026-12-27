@@ -4,7 +4,7 @@
 Default: writes src/generated/*, src/styles/landing.css for the Astro site.
 --preview DIR: also writes a single-file preview (images resolve against public/).
 """
-import base64, html, io, json, re, sys, urllib.parse
+import html, json, re, sys, urllib.parse
 from pathlib import Path
 from PIL import Image
 
@@ -143,9 +143,9 @@ def srcset(p, w, h, root=PUB):
 
 
 def webp(p, w, h, root=PUB):
-    """WebP copies at 320, 640 and full width under public/_img/ (gitignored, made on each gen)."""
+    """WebP copies at 320, 640, 1080 and full width under public/_img/ (gitignored, made on each gen)."""
     out = []
-    for vw in [x for x in (320, 640) if x < w] + [w]:
+    for vw in [x for x in (320, 640, 1080) if x < w] + [w]:
         rel = f"_img/{Path(p).with_suffix('')}-{vw}.webp"
         dst = PUB / rel
         if not dst.exists() or dst.stat().st_mtime < (root / p).stat().st_mtime:
@@ -161,9 +161,9 @@ def ratio(name):
     return f"--ar:{w / h:.3f}"
 
 
-def slot(name, cls="", eager=False):
+def slot(name, cls="", eager=False, sizes=None):
     s = IMAGES[name]
-    return img(s["src"], cls, eager, s.get("alt"))
+    return img(s["src"], cls, eager, s.get("alt"), sizes)
 
 
 def nav_label(i):
@@ -179,9 +179,13 @@ def ga(event, **params):
     return f'data-ga="{event}"' + "".join(f' data-ga-{k}="{v}"' for k, v in params.items())
 
 
-def wa(label, placement, extra="", msg=None):
+def wa_href(msg):
     """msg: {he, ru, en} text prefilled in the chat, in the page language."""
-    href = attr("href", {l: f"{WA}?text={urllib.parse.quote(msg[l])}" for l in LANGS}) if msg else f'href="{WA}"'
+    return attr("href", {l: f"{WA}?text={urllib.parse.quote(msg[l])}" for l in LANGS})
+
+
+def wa(label, placement, extra="", msg=None):
+    href = wa_href(msg) if msg else f'href="{WA}"'
     return (f'<div class="wa-row {extra}"><a class="btn btn-wa" {href} target="_blank" rel="noopener" {ga("whatsapp_click", placement=placement)}>{WA_SVG}{t(label)}</a>'
             f'<a class="wa-num" href="tel:{TEL}" {ga("phone_click", placement=placement)}>{ltr(WA_NUM)}</a></div>')
 
@@ -205,6 +209,11 @@ def filled(o, **kw):
 def more_link(sec, href):
     """Link from a landing block to its full page; relative href keeps the visitor's language."""
     return f'<p class="more-link"><a class="btn btn-ghost" href="{href}">{t(sec["more"])} {ARROW}</a></p>'
+
+
+def fold(fid, label, body, cls=""):
+    """A native disclosure: the block stays on the page without adding its height until asked for."""
+    return f'<details class="fold {cls}" id="{fid}"><summary><span class="btn btn-ghost">{t(label)}</span></summary>{body}</details>'
 
 
 def split_dash(o):
@@ -271,6 +280,10 @@ def hero_sec():
         for i, (p, k) in enumerate(zip(hh["photos"], (30, 44)), 2))
     ring = {l: f'{club["name"][l]} · {HOME["join_title"][l]} · ' for l in LANGS}
     ringt = "".join(f'<text data-l="{l}" direction="ltr"><textPath href="#ring" textLength="350">{esc(ring[l])}</textPath></text>' for l in LANGS)
+    cta = hero["cta_primary"]
+    # "#whatsapp" is the club chat with the free-trial message, so the number stays in contact.json only
+    primary = (f'{wa_href(fc["cta"]["message"])} target="_blank" rel="noopener" {ga("whatsapp_click", placement="hero")}'
+               if cta["href"] == "#whatsapp" else f'href="{html.escape(cta["href"])}"')
     words = {l: C["taglines"][1][l].rstrip(".").split(". ") for l in LANGS}
     # drawn by CSS: this strip is ornament, the tagline is real text in the proverb band below
     word = lambda i: "".join(f'<span data-l="{l}" data-w="{html.escape(words[l][i])}."></span>' for l in LANGS)
@@ -283,7 +296,7 @@ def hero_sec():
    <h1 class="h1">{h1}</h1>
    <p class="hero-p">{t(hero["subline"])}</p>
    <div class="cta-row">
-    <a class="btn btn-wa btn-lg" href="{html.escape(hero["cta_primary"]["href"])}">{t(hero["cta_primary"])} {ARROW}</a>
+    <a class="btn btn-wa btn-lg" {primary}>{t(cta)} {ARROW}</a>
     <a class="btn btn-ghost btn-lg hero-film" {ga_video(film_id, "hero")}><span class="play" aria-hidden="true"><span class="v-tri"></span></span><span>{t(C["film"]["title"])} · {ltr(mmss(film_id))}</span></a>
     <a class="btn btn-ghost btn-lg" href="{html.escape(hero["cta_secondary"]["href"])}">{t(hero["cta_secondary"])}</a>
    </div>
@@ -291,7 +304,7 @@ def hero_sec():
    <p class="hero-disc">{t(club["disciplines"])}</p>
   </div>
   <div class="collage">
-   <figure class="shot c1 px" style="--k:-16px">{slot("hero", eager=True)}{hand(hh["main_hand"], "")}</figure>
+   <figure class="shot c1 px" style="--k:-16px">{slot("hero", eager=True, sizes="(max-width: 700px) 86vw, 720px")}{hand(hh["main_hand"], "")}</figure>
    {pics}
    <div class="badge px" style="--k:60px" aria-hidden="true"><div class="bob"><svg class="spin" viewBox="0 0 150 150"><circle cx="75" cy="75" r="75"/><defs><path id="ring" d="M75,75 m-56,0 a56,56 0 1,1 112,0 a56,56 0 1,1 -112,0"/></defs>{ringt}</svg><b>{t(HOME["badge"])}</b></div></div>
   </div>
@@ -372,24 +385,26 @@ def film():
 
 
 BEN_TONES = ("yel", "wht", "blu", "wht", "yel", "ink")
+PARENTS_MORE = {"he": "מה ג׳ודו נותן לילד", "ru": "Что дзюдо даёт ребёнку", "en": "What judo gives a child"}
 
 
 def parents():
     bens = "".join(
-        f'<article class="ben {BEN_TONES[i % len(BEN_TONES)]} rv"><span class="ben-n" aria-hidden="true">{i + 1:02d}</span>'
-        f'<h3 class="h3">{t(b["title"])}</h3><p>{t(b["text"])}</p></article>'
+        f'<article class="ben {BEN_TONES[i % len(BEN_TONES)]} rv"><h3 class="h3">{t(b["title"])}</h3><p>{t(b["text"])}</p></article>'
         for i, b in enumerate(kids["benefits"]))
     mos = "".join(f'<figure class="shot" style="{ratio(n)}">{img(n, "pic", sizes=HALF)}</figure>' for n in ["kids-coach.jpg", "rope-climb.jpg", "belt-class.jpg", "kids-belt-cheer.jpg"])
     st = C["success_triangle"]
     nav = nav_label("parents")
+    more = f'''
+  <div class="jrow rv">{mos}</div>
+  <div class="bens">{bens}</div>
+  <p class="st-intro rv">{t(st["intro"])}</p>
+  {TRIANGLE}'''
     return f'''
 <section class="sec bone" id="parents">
  <div class="wrap">
   {head({l: nav[l] for l in LANGS}, kids["title"], kids["intro"])}
-  <div class="jrow rv">{mos}</div>
-  <div class="bens">{bens}</div>
-  <p class="st-intro rv">{t(st["intro"])}</p>
-  {TRIANGLE.replace("%BASE%", PFX)}
+  {fold("parents-more", PARENTS_MORE, more)}
  </div>
 </section>'''
 
@@ -491,70 +506,14 @@ def coaches():
   </div>
   <div class="c-grid">{cards}</div>
   <div class="rail-wrap" id="team-rail">
-   <div class="rail-top"><h3 class="h3 grp" id="rail-t">{t(RAIL_UI["title"])}</h3>
+   <details class="fold"><summary id="rail-t"><span class="btn btn-ghost">{t(RAIL_UI["title"])}</span></summary>
+   <div class="rail-top">
     <div class="rail-nav"><button type="button" class="rail-btn" data-dir="-1" {attr("aria-label", RAIL_UI["prev"])}>‹</button><button type="button" class="rail-btn" data-dir="1" {attr("aria-label", RAIL_UI["next"])}>›</button></div></div>
    <div class="chips" role="group" aria-labelledby="rail-t">{chips}</div>
    <ul class="rail" tabindex="0" aria-labelledby="rail-t">{rail}</ul>
+   </details>
   </div>
   <p class="sec-go"><a class="btn btn-dark" href="about/">{t(hc["all"])} {ARROW}</a></p>
- </div>
-</section>'''
-
-
-def achievements():
-    a = C["achievements"]
-    stats = "".join(f'<div class="stat rv"><span class="num">{num(s["value"])}</span><p>{t(s["label"])}</p></div>' for s in a["stats"])
-    hls = ""
-    for h in newest(a["highlights"])[:3]:
-        sp = split_dash(h["title"])
-        title = (f'<span class="hl-who">{t(sp[0])}</span><h3 class="h3 hl-t">{t(sp[1])}</h3>' if sp
-                 else f'<h3 class="h3 hl-t">{t(h["title"])}</h3>')
-        hls += f'<article class="hl hl-{h["kind"]} rv"><span class="hl-y">{ltr(h["year"])}</span>{title}<p>{t(h["detail"])}</p></article>'
-    nav = nav_label("achievements")
-    return f'''
-<section class="sec ach" id="achievements">
- <div class="wrap">
-  {head({l: nav[l] for l in LANGS}, a["title"], a["intro"])}
-  <div class="stats">{stats}</div>
-  <div class="hl-grid">{hls}</div>
-  {more_link(a, "achievements/")}
- </div>
-</section>'''
-
-
-def history():
-    hi = C["history"]
-    items = "".join(f'<li class="tl-i rv"><span class="tl-y">{ltr(i["year"])}</span><h3 class="h3 tl-t">{t(i["title"])}</h3><p>{t(i["text"])}</p></li>' for i in hi["items"][:3])
-    pics = "".join(f'<figure class="shot" style="{ratio(n)}">{img(n, "pic", sizes=HALF)}</figure>' for n in ("camp-group.jpg", "tour-north-hall.jpg"))
-    return f'''
-<section class="sec bone" id="history">
- <div class="wrap">
-  {head(None, hi["title"], hi["intro"])}
-  <p class="lineage">{t(hi["lineage_note"])}</p>
-  <div class="hist">
-   <div class="hist-pics">{pics}</div>
-   <ol class="tl">{items}</ol>
-  </div>
-  {more_link(hi, "history/")}
- </div>
-</section>'''
-
-
-def tournaments():
-    to = C["tournaments"]
-    bg = {"north-2025": "tour-north-hall.jpg", "north-2022": "tour-kids-bout.jpg", "fight-sim-2026": "tour-kids-referee.jpg"}
-    cards = ""
-    for o in newest(to["organized"]):
-        part = f'<span class="tour-num">{num(o["participants"])}</span>' if o["participants"] else ""
-        cards += (f'<article class="tour rv">{img(bg[o["id"]], "tour-img")}<div class="tour-tags"><span class="tag">{ltr(o["year"])}</span>{part}</div>'
-                  f'<h3 class="h3 tour-t">{t(o["name"])}</h3><p class="tour-pl">{t(o["place"])}</p><p>{t(o["text"])}</p></article>')
-    return f'''
-<section class="sec blue" id="tournaments">
- <div class="wrap">
-  {head(None, to["title"], to["intro"])}
-  <div class="t-grid">{cards}</div>
-  <article class="sumo rv"><h3 class="h3 sumo-t">{t(to["sumo"]["title"])}</h3><p>{t(to["sumo"]["text"])}</p></article>
-  {more_link(to, "tournaments/")}
  </div>
 </section>'''
 
@@ -581,11 +540,10 @@ def camps():
                   f'<div class="camp-b"><span class="tag">{t(c["when"])}</span><h3 class="h2">{t(c["title"])}</h3><p>{t(c["text"])}</p></div></article>')
     js = "".join(f'<li class="js-i rv"><span class="js-w">{t(h["when"])}</span><h4 class="h4">{t(h["place"])}</h4><p>{t(h["text"])}</p></li>' for h in newest(ca["history"], "when"))
     soon = t(ca["upcoming"])
-    return f'''
-<section class="camps" id="camps">
+    return fold("camps", HOME["camps"]["all"], f'''
  <div class="sec">
   <div class="wrap camp-list">
-   {head(None, ca["title"])}{cards}{f'<p class="more-ph">{soon}</p>' if soon else ""}
+   {cards}{f'<p class="more-ph">{soon}</p>' if soon else ""}
   </div>
  </div>
  <div class="jsport">
@@ -596,8 +554,7 @@ def camps():
     <ol class="js-grid">{js}</ol>
    </div>
   </div>
- </div>
-</section>'''
+ </div>''', "camps")
 
 
 def life():
@@ -612,18 +569,12 @@ def life():
   <p class="lead">{t(ca["intro"])}</p>
  </div>
  <div class="pols" role="group" tabindex="0" {attr("aria-label", ca["title"])}><div class="pols-t"><ul>{pol}</ul><ul aria-hidden="true">{pol}</ul></div></div>
- <div class="wrap life-row"><ul class="life-chips">{chips}</ul><a class="btn btn-dark" href="#camps">{t(hc["all"])} {ARROW}</a>{still_btn()}</div>
-</section>'''
+ <div class="wrap life-row"><ul class="life-chips">{chips}</ul>{still_btn()}</div>
+</section>{camps()}'''
 
 
 SCHED_UI = C["ui"]["schedule"]
 DAY_SHORT = {"he": ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳"], "ru": ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт"], "en": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri"]}
-VENUE_COLOR = {"ein-hayam": "#5aa9e6", "ironi-alef": "#e0414a", "leo-baeck-hadar": "#4fbf7f", "dror-school": "#a47be0",
-               "ben-gurion-haifa": "#e6a23c", "reali-ahuza": "#3cc8c8", "ramot-haifa": "#d65db1", "barkai": "#8bc34a",
-               "leo-baeck-center": "#f06f3c", "carmel-netiv-eliezer": "#c9b458", "yizreelia": "#6d8cff", "tchernichovsky-haifa": "#5fd3a0",
-               "beit-yehoshua-nesher": "#ff8fa3", "rabin-nesher": "#b388ff", "misholim-atlit": "#ffd166"}
-
-
 def city(v):
     return {l: v["address"][l].rsplit(", ", 1)[-1] for l in LANGS}
 
@@ -659,10 +610,11 @@ def grade_label(g):
 def venue_panel(k, coach_ids):
     """The card that heads the week when one hall is picked."""
     v = VENUES[k]
+    msg = {l: SCHED_UI["wa_msg"][l] + v[l] for l in LANGS}
     who = "".join(f'<span class="vp-coach">{ava(c)}<span><small>{t(SCHED_UI["coach_q"])}</small>{t(c["name"])}</span></span>'
                   for c in COACHES if c["id"] in coach_ids)
     return (f'<div class="vp" data-vp="{k}" hidden><div class="vp-h"><div><h3 class="h3">{t({l: v[l] for l in LANGS})}</h3><p class="v-addr">{t(v["address"])}</p></div>{who}</div>'
-            f'<div class="vp-act"><a class="btn btn-wa" href="#lead" data-hall="{k}">{t(HOME["schedule"]["want"])}</a>'
+            f'<div class="vp-act"><a class="btn btn-wa" {wa_href(msg)} target="_blank" rel="noopener" {ga("whatsapp_click", placement="schedule_hall", venue=k)}>{t(HOME["schedule"]["want"])}</a>'
             f'<a class="btn btn-ghost" href="venues/{k}/">{t(HOME["schedule"]["map"])}</a>{cal(k, "btn btn-ghost")}</div></div>')
 
 
@@ -711,7 +663,7 @@ def schedule():
         ses = [(cid, i, x) for cid, sd in SCHEDS.items() for i, x in enumerate(sd["sessions"]) if x["day"] == d]
         for cid, i, s in sorted(ses, key=lambda r: (r[2]["start"], order.index(r[0]))):
             groups.setdefault(s["venue"], []).append(row(cid, i, s))
-        vgs = "".join(f'<section class="vg"><h4 class="vg-h">{t({l: VENUES[k][l] for l in LANGS})}<span class="vg-city">{t(city(VENUES[k]))}</span><a class="vg-go" href="#lead" data-hall="{k}">{t(BR_UI["form"])}</a><a class="vg-go" href="#v-{k}">{t(BR_UI["route"])}</a></h4>'
+        vgs = "".join(f'<section class="vg"><h4 class="vg-h">{t({l: VENUES[k][l] for l in LANGS})}<span class="vg-city">{t(city(VENUES[k]))}</span><a class="vg-go" href="#lead" data-hall="{k}">{t(BR_UI["form"])}</a><a class="vg-go" href="venues/{k}/">{t(BR_UI["route"])}</a></h4>'
                       f'<ul class="ses-list">{"".join(rows)}</ul></section>' for k, rows in groups.items())
         name = {l: SC["days"][l][d] for l in LANGS}
         short = {l: DAY_SHORT[l][d] for l in LANGS}
@@ -758,6 +710,7 @@ def schedule():
    </div>
   </div>
   <p class="niv">{t(sc["nivheret_note"])}</p>
+  <ul class="hoods">{"".join(f'<li>{t(n["name"])}</li>' for n in C["branches"]["neighbourhoods"])}</ul>
   <p class="sc-vals">{vals}</p>
   <p class="sc-others">{t(U["others"])}</p>
   {msg}
@@ -765,39 +718,7 @@ def schedule():
 </section>'''
 
 
-def first_class():
-    def step(i, s):
-        h = t(s["title"])
-        h = f'<a href="{s["href"]}">{h}</a>' if s.get("href") else h
-        return f'<li class="fs"><span class="fs-n" aria-hidden="true">{i:02d}</span><h3 class="h4">{h}</h3><p>{t(s["text"])}</p></li>'
-    steps = "".join(step(i, s) for i, s in enumerate(fc["steps"], 1))
-    bring = "".join(f'<li>{t(x)}</li>' for x in fc["bring"])
-    expect = "".join(f'<li>{t(x)}</li>' for x in fc["expect"])
-    # price and judogi stay placeholders (t() drops them) until the owner confirms
-    notes = "".join(f'<p class="fc-note">{n}</p>' for n in map(t, [fc["price"], fc["judogi"], *fc["open_questions"]]) if n)
-    pics = "".join(f'<figure class="shot" style="{ratio(n)}">{img(n, "pic", sizes=HALF)}</figure>' for n in ("result-jfp-mascot.jpg", "result-kids-certificates.jpg"))
-    return f'''
-<section class="sec yellow join-sec" id="first-class">
- <div class="wrap">
-  <div class="sh rv">{stick(fc["title"], "ink")}<h2 class="h2 giant">{t(HOME["join_title"])}</h2><p class="lead">{t(fc["who"])}</p></div>
-  <ol class="fsteps rv">{steps}</ol>
-  <div class="fc rv">
-   <div class="fc-main">
-    <div class="fc-cols">
-     <div><h3 class="h4">{t(fc["bring_title"])}</h3><ul class="dl">{bring}</ul></div>
-     <div><h3 class="h4">{t(fc["expect_title"])}</h3><ol class="nl">{expect}</ol></div>
-    </div>
-    {notes}
-    {wa(fc["cta"], "first_class", msg=fc["cta"]["message"])}
-   </div>
-   <div class="jrow">{pics}</div>
-  </div>
- </div>
-</section>'''
-
-
-BR_UI = {"days": {"he": "ימי אימון", "ru": "Дни тренировок", "en": "Training days"},
-         "bus": {"he": "איך מגיעים באוטובוס", "ru": "Как доехать на автобусе", "en": "Bus directions"},
+BR_UI = {"bus": {"he": "איך מגיעים באוטובוס", "ru": "Как доехать на автобусе", "en": "Bus directions"},
          "route": {"he": "איך מגיעים ←", "ru": "Как добраться →", "en": "Directions →"},
          "form": {"he": "השארת פרטים", "ru": "Оставить заявку", "en": "Sign up"},
          "cal": {"he": "הוספה ליומן", "ru": "В календарь", "en": "Add to calendar"},
@@ -815,11 +736,13 @@ def lead_form():
         for c, vs in by_city())
     ok = "".join(f'<span data-l="{l}">{one(l, U["consent"][l])} <a href="%BASE%{l}/privacy/">{U["privacy"][l]}</a></span>' for l in LANGS)
     send, icon = (U["send"], "") if ep else (U["send_wa"], WA_SVG)
+    # without an endpoint nobody calls back: the heading must say the form opens WhatsApp
+    title, intro = (U["title"], U["intro"]) if ep else (U["title_wa"], U["intro_wa"])
     radio = lambda v: f'<label class="lf-r"><input type="radio" name="who" value="{v}" required>{t(U[v])}</label>'
     # without an endpoint the form hands everything to WhatsApp, so it works with no backend
     return f'''
   <div class="lf rv" id="lead">
-   <h3 class="h3">{t(U["title"])}</h3><p class="lead">{t(U["intro"])}</p>
+   <h3 class="h3">{t(title)}</h3><p class="lead">{t(intro)}</p>
    <form class="lf-f" id="lead-f" data-endpoint="{html.escape(ep)}" data-wa="{WA}" {attr("data-tpl", U["tpl"])} {attr("data-after", U["after"])} {attr("data-bad-phone", U["bad_phone"])}>
     <label>{t(U["name"])}<input name="name" required maxlength="80" autocomplete="name"></label>
     <label>{t(U["phone"])}<input name="phone" type="tel" required maxlength="20" autocomplete="tel" dir="ltr"></label>
@@ -839,45 +762,27 @@ def lead_form():
   </div>'''
 
 
-def hall_group(k, v):
-    # the owner adds whatsapp_group to a venue once its group exists
-    g = v.get("whatsapp_group")
-    return f'<a href="{html.escape(g)}" target="_blank" rel="noopener" {ga("whatsapp_click", placement="venue_group", venue=k)}>{t(BR_UI["group"])}</a>' if g else ""
-
-
 def cal(k, cls=""):
     # src/pages/[lang]/schedule/[venue].ics.ts: the venue's weekly classes
     c = f'class="{cls}" ' if cls else ""
     return f'<a {c}{attr("href", {l: f"{PFX}{l}/schedule/{k}.ics" for l in LANGS})}>{t(BR_UI["cal"])}</a>'
 
 
-def branches():
-    b = C["branches"]
-    v = ""
-    for c, vs in by_city():
-        v += f'<h3 class="v-city">{t(c)}</h3><div class="venues v4">'
-        for k, vn in vs:
-            ds = sorted({s["day"] for sc in SCHEDS.values() for s in sc["sessions"] if s["venue"] == k})
-            days = "".join(f'<span data-l="{l}">{" · ".join(DAY_SHORT[l][d] for d in ds)}</span>' for l in LANGS)
-            v += (f'<article class="venue rv" id="v-{k}" style="--vc:{VENUE_COLOR[k]}">'
-                  f'<h4 class="h3"><a href="venues/{k}/">{t({l: vn[l] for l in LANGS})}</a></h4><p class="v-addr">{t(vn["address"])}</p><p class="v-note">{t(BR_UI["days"])}: {days}</p>'
-                  f'<div class="v-links"><a href="#lead" data-hall="{k}">{t(BR_UI["form"])}</a>{cal(k) if ds else ""}{hall_group(k, vn)}</div></article>')
-        v += '</div>'
-    nb = "".join(f'<li>{t(n["name"])}</li>' for n in b["neighbourhoods"])
-    return f'''
-<section class="sec" id="branches">
- <div class="wrap">
-  {head(None, b["title"], b["intro"])}
-  {v}
-  <!--VENUE_MAP-->
-  <ul class="hoods rv">{nb}</ul>
- </div>
-</section>'''
-
-
-def contact():
+def join():
+    """The closing band: one WhatsApp button, the form and contacts, then what the first class is like."""
     co = C["contact"]
-    # the WhatsApp row already shows the club number
+
+    def step(i, s):
+        h = t(s["title"])
+        h = f'<a href="{s["href"]}">{h}</a>' if s.get("href") else h
+        return f'<li class="fs"><span class="fs-n" aria-hidden="true">{i:02d}</span><h3 class="h4">{h}</h3><p>{t(s["text"])}</p></li>'
+    steps = "".join(step(i, s) for i, s in enumerate(fc["steps"], 1))
+    bring = "".join(f'<li>{t(x)}</li>' for x in fc["bring"])
+    expect = "".join(f'<li>{t(x)}</li>' for x in fc["expect"])
+    # price and judogi stay placeholders (t() drops them) until the owner confirms
+    notes = "".join(f'<p class="fc-note">{n}</p>' for n in map(t, [fc["price"], fc["judogi"], *fc["open_questions"]]) if n)
+    pics = "".join(f'<figure class="shot" style="{ratio(n)}">{img(n, "pic", sizes=HALF)}</figure>' for n in ("result-jfp-mascot.jpg", "result-kids-certificates.jpg"))
+    # the WhatsApp button already shows the club number
     phones = "".join(f'<li><span>{t(p["name"])}</span><a href="tel:{p["tel"]}" {ga("phone_click", placement="contact")}>{ltr(p["phone"])}</a></li>' for p in co["phones"] if p["phone"] != WA_NUM)
     soc = ""
     for s in co["social"]:
@@ -887,42 +792,37 @@ def contact():
             lab = esc(s["label"]) + (f' <bdi dir="ltr">{esc(s["handle"])}</bdi>' if s.get("handle") else "")
             soc += f'<a class="soc" href="{html.escape(s["url"])}" target="_blank" rel="noopener" {ga("social_click", network=s["id"])}>{lab} {ARROW}</a>'
     return f'''
-<section class="sec contact" id="contact">
+<section class="sec yellow join-sec" id="first-class">
  <div class="wrap">
-  {head(None, co["title"], co["text"])}
-  <div class="ct-grid">
-   <div class="ct-card rv">
-    {wa(co["whatsapp_cta"]["label"], "contact", "wa-big")}
+  <div class="sh rv">{stick(fc["title"], "ink")}<h2 class="h2 giant">{t(HOME["join_title"])}</h2><p class="lead">{t(fc["who"])}</p></div>
+  {wa(fc["cta"], "first_class", "wa-big", msg=fc["cta"]["message"])}
+  <div class="join-g" id="contact">
+   {lead_form()}
+   <div class="ct-card">
+    <p>{t(co["text"])}</p>
     {f'<ul class="phones">{phones}</ul>' if phones else ""}
     <p class="mail"><a href="mailto:{html.escape(co["email"]["value"])}">{ltr(co["email"]["value"])}</a></p>
     <div class="socs">{soc}</div>
+    <figure class="ct-pic shot">{slot("contact_pic", "pic", sizes=CARD)}</figure>
+    {more_link(co, "contact/")}
    </div>
-   <figure class="ct-pic shot rv">{slot("contact_pic", "pic")}</figure>
   </div>
-  {lead_form()}
-  {more_link(co, "contact/")}
+  <ol class="fsteps rv">{steps}</ol>
+  <div class="fc rv">
+   <div class="fc-main">
+    <div class="fc-cols">
+     <div><h3 class="h4">{t(fc["bring_title"])}</h3><ul class="dl">{bring}</ul></div>
+     <div><h3 class="h4">{t(fc["expect_title"])}</h3><ol class="nl">{expect}</ol></div>
+    </div>
+    {notes}
+   </div>
+   <div class="jrow">{pics}</div>
+  </div>
  </div>
 </section>'''
 
 
-# ---------- success triangle embed ----------
-src = (HERE / "success-triangle.html").read_text()
-st_css = src[src.index("/* ---------- embeddable section ---------- */"):src.index("/* social-image renders")]
-st_sec = src[src.index('<section class="success-triangle"'):src.index("</section>", src.index('<section class="success-triangle"')) + len("</section>")]
-st_sec = st_sec.replace('<section class="success-triangle"',
-                        '<section class="success-triangle rv" data-theme="night" style="--st-paper:var(--ink-2);--st-ink:var(--paper);--st-text:var(--paper-2);--st-accent:var(--red-3);--st-blossom:#e9a0a8;--st-card:var(--ink-3);--st-kanji:kj;--st-head:var(--body)"', 1)
-# petals lie still on the site: endless motion would need a pause control (WCAG 2.2.2)
-st_css, n = re.subn(r"\.st-fall\{animation:st-sway[^}]*\}\n?", "", st_css)
-assert n == 1
-# inside the site the section needs no brand label above or below it
-st_sec = re.sub(r'\s*<p class="st-eyebrow">.*?</p>', "", st_sec, flags=re.S)
-st_sec = re.sub(r'\s*<footer class="st-foot">.*?</footer>', "", st_sec, flags=re.S)
-# the embedded base64 logo weighed ~90 KB in every page load; serve it as a cached file instead
-m = re.search(r'src="data:image/png;base64,([^"]+)"', st_sec)
-(PUB / "_img").mkdir(exist_ok=True)
-Image.open(io.BytesIO(base64.b64decode(m[1]))).save(PUB / "_img/triangle-logo.webp", "WEBP", quality=85)
-st_sec = st_sec.replace(m[0], 'src="%BASE%_img/triangle-logo.webp"')
-TRIANGLE = kanji(st_sec, "brush")
+TRIANGLE = (HERE / "success-triangle.html").read_text()
 
 CSS = (HERE / "night.css").read_text()
 LEAD_JS = (HERE / "lead.js").read_text()
@@ -933,7 +833,7 @@ JS = (HERE / "night.js").read_text() + "\n" + LEAD_JS
 def render(site):
     global SITE, PFX
     SITE, PFX = site, ("%BASE%" if site else "")  # the site build swaps in its base path
-    body = kanji('<main id="main" class="kom">' + hero_sec() + stories() + life() + season() + coaches() + news() + schedule() + film() + first_class() + proverb() + parents() + camps() + achievements() + history() + tournaments() + branches() + contact() + "\n</main>", "mincho")
+    body = kanji('<main id="main" class="kom">' + hero_sec() + stories() + life() + season() + coaches() + news() + schedule() + film() + proverb() + parents() + join() + "\n</main>", "mincho")
     return body + kanji_defs(body)
 
 
@@ -958,14 +858,14 @@ assert n == 1 and "data-set-lang" not in site_js
 # /contact/ draws the same form and runs the same script
 (R / "src/generated/lead.html").write_text(lead_form())
 (R / "src/generated/lead.js").write_text(LEAD_JS)
-(R / "src/styles/landing.css").write_text(CSS + "\n" + st_css)
+(R / "src/styles/landing.css").write_text(CSS)
 print(len(body), "bytes body;", len(set(USED)), "images")
 
 if PREVIEW:
     out = ('<title>Unifight Dojo Night</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n'
            # the site self-hosts these through Astro; this local file can only borrow them
            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@900&amp;family=Onest:wght@400..800&amp;family=Caveat:wght@700&amp;family=Rubik:wght@400..900&amp;display=swap">\n'
-           + "<style>\n" + (R / "src/styles/tokens.css").read_text() + (R / "src/styles/global.css").read_text() + CSS + "\n" + st_css + "</style>\n" + render(False) + "\n<script>\n" + JS + "</script>\n")
+           + "<style>\n" + (R / "src/styles/tokens.css").read_text() + (R / "src/styles/global.css").read_text() + CSS + "</style>\n" + render(False) + "\n<script>\n" + JS + "</script>\n")
     PREVIEW.mkdir(parents=True, exist_ok=True)
     (PREVIEW / "night.html").write_text(out)
     print("preview:", PREVIEW / "night.html", "(images: publish with root=public/)")

@@ -14,7 +14,7 @@
     "title": { "he": "סולם החגורות", "ru": "Лестница поясов", "en": "The belt ladder" },
     "text": {
       "he": "שש החגורות של האיגוד הן לבנה, צהובה, כתומה, ירוקה, כחולה וחומה. ביניהן מועדונים רבים נותנים חגורות ביניים דו־צבעיות, כדי שילדים יקבלו חגורה חדשה לעיתים קרובות יותר. האיגוד לא מגדיר אותן: מבחינתו מי שעונד חגורת ביניים עדיין נמצא בדרגת הקיו של החגורה המלאה שלפניה. השרשרת כאן היא הנפוצה, עם שלבי הסגול לקטנים; יש מועדונים שמדלגים על הסגול ונותנים לבנה־צהובה. המאמן אומר באיזה שלב אתם.",
-      "ru": "У федерации шесть поясов: белый, жёлтый, оранжевый, зелёный, синий и коричневый. Между ними многие клубы дают промежуточные двухцветные пояса, чтобы ребёнок получал новый пояс чаще. Федерация их не устанавливает: для неё обладатель промежуточного пояса всё ещё имеет кю предыдущего полного пояса. Здесь показана самая распространённая цепочка, с фиолетовыми ступенями для малышей; в некоторых клубах фиолетовых нет, а после белого идёт бело-жёлтый. На какой вы ступени, скажут тренера.",
+      "ru": "У федерации шесть поясов: белый, жёлтый, оранжевый, зелёный, синий и коричневый. Между ними многие клубы дают промежуточные двухцветные пояса, чтобы ребёнок получал новый пояс чаще. Федерация их не устанавливает: для неё обладатель промежуточного пояса всё ещё имеет кю предыдущего полного пояса. Здесь показана самая распространённая цепочка, с фиолетовыми ступенями для малышей; в некоторых клубах фиолетовых нет, а после белого идёт бело-жёлтый. На какой ты ступени, скажут тренера.",
       "en": "The association has six belts: white, yellow, orange, green, blue and brown. Between them many clubs award two-colour in-between belts so that children earn a new belt more often. The association does not define them: to it, someone wearing an in-between belt still holds the kyu of the last full belt. The chain below is the common one, with purple steps for young children; some clubs skip purple and use white-yellow instead. Your coach will tell you which step you are on."
     },
     "legend_official": { "he": "דרגה רשמית של האיגוד", "ru": "официальная степень федерации", "en": "official association grade" },
@@ -164,7 +164,7 @@
         "sources": ["S1"], "confidence": "confirmed" },
       { "when": { "he": "17+", "ru": "17+", "en": "17+" },
         "title": { "he": "מבחן לדאן 1", "ru": "Экзамен на 1 дан", "en": "1st dan exam" },
-        "text": { "he": "טכניקה, 3 פרקים של Nage-no-kata ומבחן מונחים. 75 בכל חלק, והחגורה השחורה שלכם.", "ru": "Техника, три группы Nage-no-kata и термины. 75 баллов в каждой части, и чёрный пояс ваш.", "en": "Technique, three sets of Nage-no-kata and a terms test. 75 in each part, and the black belt is yours." },
+        "text": { "he": "טכניקה, 3 פרקים של Nage-no-kata ומבחן מונחים. 75 בכל חלק, והחגורה השחורה שלכם.", "ru": "Техника, три группы Nage-no-kata и термины. 75 баллов в каждой части, и чёрный пояс твой.", "en": "Technique, three sets of Nage-no-kata and a terms test. 75 in each part, and the black belt is yours." },
         "sources": ["S1"], "confidence": "confirmed" }
     ]
   },
@@ -172,11 +172,11 @@
     "title": { "he": "דרגה או קטגוריית גיל?", "ru": "Пояс или возрастная категория?", "en": "Grade or age category?" },
     "grade": {
       "title": { "he": "דרגה (קיו, דאן)", "ru": "Степень (кю, дан)", "en": "Grade (kyu, dan)" },
-      "text": { "he": "מה אתם יודעים בג׳ודו. רואים אותה בצבע החגורה ומקבלים אותה במבחן.", "ru": "Что вы умеете в дзюдо. Её видно по цвету пояса, получают её на экзамене.", "en": "What you can do in judo. It shows in your belt colour and you earn it in an exam." }
+      "text": { "he": "מה אתם יודעים בג׳ודו. רואים אותה בצבע החגורה ומקבלים אותה במבחן.", "ru": "Что ты умеешь в дзюдо. Её видно по цвету пояса, получают её на экзамене.", "en": "What you can do in judo. It shows in your belt colour and you earn it in an exam." }
     },
     "category": {
       "title": { "he": "קטגוריית גיל", "ru": "Возрастная категория", "en": "Age category" },
-      "text": { "he": "נגד מי מתחרים. היא נקבעת רק לפי שנת הלידה ומשתנה מעצמה, בלי קשר לחגורה. \"לעלות לקדטים\" פירושו להגיע לשנתון של קדטים.", "ru": "С кем вы соревнуетесь. Её определяет только год рождения, и меняется она сама, без связи с поясом. «Перейти в кадеты» значит дорасти до кадетского года рождения.", "en": "Who you compete against. It depends only on your year of birth and changes by itself, whatever your belt. \"Moving up to cadets\" means reaching the cadet birth years." }
+      "text": { "he": "נגד מי מתחרים. היא נקבעת רק לפי שנת הלידה ומשתנה מעצמה, בלי קשר לחגורה. \"לעלות לקדטים\" פירושו להגיע לשנתון של קדטים.", "ru": "С кем ты соревнуешься. Её определяет только год рождения, и меняется она сама, без связи с поясом. «Перейти в кадеты» значит дорасти до кадетского года рождения.", "en": "Who you compete against. It depends only on your year of birth and changes by itself, whatever your belt. \"Moving up to cadets\" means reaching the cadet birth years." }
     },
     "rows_title": { "he": "קטגוריות של הפדרציה הבינלאומית (גיל בשנה הקלנדרית)", "ru": "Категории Международной федерации (возраст в календарном году)", "en": "International Judo Federation categories (age in the calendar year)" },
     "rows": [

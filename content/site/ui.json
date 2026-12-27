@@ -42,7 +42,7 @@
   },
   "none_all": {
    "he": "לא מצאנו קבוצה מתאימה — כתבו לנו ונמצא פתרון.",
-   "ru": "Подходящей группы не нашлось — напишите нам, подберём.",
+   "ru": "Подходящей группы не нашлось — напиши нам, подберём.",
    "en": "No matching group — message us and we'll sort it out."
   },
   "others": {
@@ -74,13 +74,23 @@
  "lead": {
   "title": {
    "he": "השאירו פרטים ונחזור אליכם",
-   "ru": "Оставьте заявку — мы перезвоним",
+   "ru": "Оставь заявку — мы перезвоним",
    "en": "Leave your details and we'll call you back"
+  },
+  "title_wa": {
+   "he": "כתבו לנו בוואטסאפ",
+   "ru": "Напиши нам в WhatsApp",
+   "en": "Message us on WhatsApp"
   },
   "intro": {
    "he": "נחזור אליכם ונעזור לבחור קבוצה מתאימה.",
    "ru": "Перезвоним и поможем подобрать группу.",
    "en": "We'll call you back and help you pick a group."
+  },
+  "intro_wa": {
+   "he": "מלאו את הטופס, ו־WhatsApp ייפתח עם הודעה מוכנה. נשאר רק לשלוח.",
+   "ru": "Заполни форму: откроется WhatsApp с готовым сообщением. Останется только отправить.",
+   "en": "Fill in the form and WhatsApp opens with your message ready. All that's left is to send it."
   },
   "name": {
    "he": "שם",
@@ -154,7 +164,7 @@
   },
   "done_wa": {
    "he": "תודה! שלחו את ההודעה בוואטסאפ ונחזור אליכם.",
-   "ru": "Спасибо! Отправьте сообщение в WhatsApp, и мы вам ответим.",
+   "ru": "Спасибо! Отправь сообщение в WhatsApp, и мы тебе ответим.",
    "en": "Thanks! Send the message in WhatsApp and we'll get back to you."
   },
   "bad_phone": {

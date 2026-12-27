@@ -7,7 +7,6 @@ import geo from '../../../content/venues-geo.json';
 import { i18n } from 'astro:config/client';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import Base from '../../layouts/Base.astro';
-import VenueMap from '../../components/VenueMap.astro';
 import JsonLd from '../../components/JsonLd.astro';
 import NewsCards from '../../components/NewsCards.astro';
 import SeasonResults from '../../components/SeasonResults.astro';
@@ -33,10 +32,9 @@ body = fillSchedule(body, renderSchedule(CHANGES, lang, TODAY, schedules, venues
 // share scrapers need absolute URLs
 const abs = (path: string) => new URL(path, Astro.site).href;
 const LOCALE = { he: 'he_IL', ru: 'ru_RU', en: 'en_US' };
-// the map is an Astro component, so it is slotted into the generated HTML at a marker
+// Astro components are slotted into the generated HTML at markers
 const [beforeSeason, afterSeason] = body.split('<!--SEASON-->');
-const [beforeNews, rest] = afterSeason.split('<!--NEWS-->');
-const [beforeMap, afterMap] = rest.split('<!--VENUE_MAP-->');
+const [beforeNews, afterNews] = afterSeason.split('<!--NEWS-->');
 const all = (await getPosts()).filter((p) => p.lang[lang]);
 const posts = all.slice(0, 4);
 const results = all.filter((p) => p.lang[lang].data.medals).slice(0, 4);
@@ -96,9 +94,7 @@ const club = {
   <Fragment set:html={beforeNews} />
   <NewsCards lang={lang} posts={posts} h="h3" />
   <p class="more-link"><a class="btn btn-ghost" href={getRelativeLocaleUrl(lang, 'news/')}>{t(lang, 'newsAll')} <span aria-hidden="true">{lang === 'he' ? '←' : '→'}</span></a></p>
-  <Fragment set:html={beforeMap} />
-  <VenueMap lang={lang} />
-  <Fragment set:html={afterMap} />
+  <Fragment set:html={afterNews} />
   <VideoModal lang={lang} />
   <script is:inline set:html={GATE_JS + js} />
 </Base>

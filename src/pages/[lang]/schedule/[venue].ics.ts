@@ -27,7 +27,7 @@ export const GET: APIRoute = ({ params, site }) => {
     name: `${t(lang, 'siteName')} · ${v[lang]}`,
     events,
     location: `${v[lang]}, ${v.address[lang]}`,
-    url: new URL(`${getRelativeLocaleUrl(lang)}#v-${id}`, site).href,
+    url: new URL(getRelativeLocaleUrl(lang, `venues/${id}/`), site).href,
     today: TODAY,
     stamp: new Date(),
   });

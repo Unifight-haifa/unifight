@@ -79,7 +79,7 @@ const s = {
     sched: 'לוח האימונים', coach: 'מאמן',
     where: 'איך מגיעים', bus: 'בתחבורה ציבורית', cal: 'הוספה ליומן',
     all: 'כל האולמות', counts: 'המספר מראה כמה אימונים יש בשבוע.', group: 'קבוצה',
-    join: 'כתבו לנו בוואטסאפ', form: 'השארת פרטים',
+    hallGroup: 'קבוצת הוואטסאפ של האולם', join: 'כתבו לנו בוואטסאפ', form: 'השארת פרטים',
     wa: `שלום, אשמח לפרטים על אימוני הג׳ודו ב${name}`,
   },
   ru: {
@@ -89,7 +89,7 @@ const s = {
     sched: 'Расписание', coach: 'Тренер',
     where: 'Как добраться', bus: 'Общественным транспортом', cal: 'Добавить в календарь',
     all: 'Все залы', counts: 'Цифра показывает, сколько тренировок в неделю.', group: 'Группа',
-    join: 'Написать в WhatsApp', form: 'Оставить заявку',
+    hallGroup: 'Группа зала в WhatsApp', join: 'Написать в WhatsApp', form: 'Оставить заявку',
     wa: `Здравствуйте, хочу узнать о тренировках по дзюдо: ${name}`,
   },
   en: {
@@ -99,12 +99,14 @@ const s = {
     sched: 'Schedule', coach: 'Coach',
     where: 'Getting there', bus: 'By public transport', cal: 'Add to calendar',
     all: 'All halls', counts: 'The number shows how many classes a week.', group: 'Group',
-    join: 'Message us on WhatsApp', form: 'Leave your details',
+    hallGroup: 'Venue WhatsApp group', join: 'Message us on WhatsApp', form: 'Leave your details',
     wa: `Hello, I'd like details about judo classes at ${name}`,
   },
 }[lang];
 
 const title = `${s.title} · ${t(lang, 'siteName')}`;
+// the owner adds whatsapp_group to a venue once its group exists
+const group = (v as { whatsapp_group?: string }).whatsapp_group;
 const q = encodeURIComponent(v.address.he);
 const home = getRelativeLocaleUrl(lang);
 const abs = (p: string) => new URL(p, Astro.site).href;
@@ -148,6 +150,7 @@ const ld = {
         <div class="v-act">
           <a class="btn btn-wa btn-lg" href={`${phone.wa}?text=${encodeURIComponent(s.wa)}`} rel="noopener" data-ga="whatsapp_click" data-ga-placement="venue">{s.join}</a>
           <a class="btn btn-ghost btn-lg" href={`${home}#lead`}>{s.form}</a>
+          {group && <a class="btn btn-ghost btn-lg" href={group} target="_blank" rel="noopener" data-ga="whatsapp_click" data-ga-placement="venue_group" data-ga-venue={id}>{s.hallGroup}</a>}
           <a class="btn btn-ghost btn-lg" href={`${home}schedule/${id}.ics`}>{s.cal}</a>
         </div>
       </div>
