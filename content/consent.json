@@ -64,6 +64,15 @@
     "full_name",
     "results"
    ]
+  },
+  {
+   "id": "c-2026-006",
+   "ref": "owner confirmed 2026-12-27, hero photos on home and nivheret pages",
+   "given": "2026-12-27",
+   "scopes": [
+    "site",
+    "social"
+   ]
   }
  ],
  "media": {
@@ -257,6 +266,18 @@
    "minors": true,
    "consents": [
     "c-2026-005"
+   ]
+  },
+  "public/img-night/camp-beach-throw-sunset.jpg": {
+   "minors": true,
+   "consents": [
+    "c-2026-006"
+   ]
+  },
+  "src/assets/gallery/club/squad-lineup-studio.jpg": {
+   "minors": true,
+   "consents": [
+    "c-2026-006"
    ]
   }
  }
