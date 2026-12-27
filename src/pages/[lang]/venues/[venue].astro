@@ -1,20 +1,21 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import Base from '../../../layouts/Base.astro';
-import PageKanji from '../../../components/PageKanji.astro';
 import PageHead from '../../../components/PageHead.astro';
 import JsonLd from '../../../components/JsonLd.astro';
+import VenueMap from '../../../components/VenueMap.astro';
 import { LANGS, t, type Lang } from '../../../i18n/ui';
 import { phone } from '../../../lib/site';
 import { schedules, venues } from '../../../lib/changes';
 import { gradeLabel } from '../../../lib/schedule-changes.mjs';
 import geo from '../../../../content/venues-geo.json';
+import kickers from '../../../../content/kickers.json';
 import '../../../styles/landing.css';
-import '../../../styles/news.css';
 import '../../../styles/club.css';
 
 type V = keyof typeof venues;
-const coaches = import.meta.glob<{ name: Record<Lang, string> }>('../../../../content/coaches/*.json', { eager: true, import: 'default' });
+type Coach = { name: Record<Lang, string>; color: string; photo: { src: string; w: number; h: number } };
+const coaches = import.meta.glob<Coach>('../../../../content/coaches/*.json', { eager: true, import: 'default' });
 const sessions = Object.entries(schedules).flatMap(([cid, sd]) => sd.sessions.map((s: any) => ({ cid, sd, s })));
 const used = [...new Set(sessions.map((x) => x.s.venue as V))];
 
@@ -29,47 +30,76 @@ const id = Astro.params.venue as V;
 const v = venues[id];
 const name = v[lang];
 const city = v.address[lang].split(', ').at(-1)!;
+const coachOf = (cid: string) => coaches[`../../../../content/coaches/${cid}.json`];
 const rows = sessions
   .filter((x) => x.s.venue === id)
   .sort((a, b) => a.s.day - b.s.day || a.s.start.localeCompare(b.s.start))
   .map(({ cid, sd, s }) => ({
-    day: sd.days[lang][s.day],
+    cid,
+    d: s.day as number,
+    day: sd.days[lang][s.day] as string,
     time: `${s.start}–${s.end}`,
     who: s.audience ? sd.audiences[s.audience][lang] : s.grades ? gradeLabel(s.grades, sd.grade_letters_he, lang) : '',
+    // the chips of the home finder's card (row() in scripts/landing/build.py)
+    grade: s.audience === 'adults' ? sd.audiences.adults[lang] : s.grades ? gradeLabel(s.grades, sd.grade_letters_he, lang) : '',
     kind: sd.kinds[s.kind][lang],
-    coach: coaches[`../../../../content/coaches/${cid}.json`].name[lang],
+    kindId: s.kind as string,
+    // only the Olympic class shows its number
+    group: s.subgroup && s.kind === 'olympic-class' ? s.subgroup : 0,
+    audience: s.audience && s.audience !== 'adults' ? sd.audiences[s.audience][lang] : '',
+    note: s.note?.[lang] as string | undefined,
+    coach: coachOf(cid).name[lang],
   }));
 const groups = [...new Set(rows.map((r) => r.who).filter(Boolean))];
-const coachNames = [...new Set(rows.map((r) => r.coach))];
-const days = [...new Set(rows.map((r) => r.day))];
+const coachIds = [...new Set(rows.map((r) => r.cid))];
+const coachNames = coachIds.map((c) => coachOf(c).name[lang]);
+const days = [...new Set(rows.map((r) => r.d))];
 const multi = coachNames.length > 1;
+// Saturday has no classes
+const DAY_SHORT = { he: ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳'], ru: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'] }[lang];
+const perWeek = (n: number) =>
+  ({
+    he: { one: 'אימון בשבוע', other: 'אימונים בשבוע' },
+    ru: { one: 'тренировка в неделю', few: 'тренировки в неделю', other: 'тренировок в неделю' },
+    en: { one: 'class a week', other: 'classes a week' },
+  }[lang] as Record<string, string>)[new Intl.PluralRules(lang).select(n)] ??
+  { he: 'אימונים בשבוע', ru: 'тренировок в неделю', en: 'classes a week' }[lang];
+const halls = used
+  .map((o) => {
+    const own = sessions.filter((x) => x.s.venue === o);
+    return { id: o, name: venues[o][lang], address: venues[o].address[lang], count: own.length, coaches: [...new Set(own.map((x) => coachOf(x.cid).name[lang]))].join(', ') };
+  })
+  .sort((a, b) => b.count - a.count);
 
 const s = {
   he: {
     title: `חוג ג׳ודו ב${name}, ${city}`,
     h1: `ג׳ודו ב${name}`,
     desc: `אימוני ג׳ודו ב${name}, ${v.address.he}. קבוצות: ${groups.join(', ')}. מאמנים: ${coachNames.join(', ')}.`,
-    with: 'עם', sched: 'לוח האימונים', day: 'יום', time: 'שעה', who: 'קבוצה', coach: 'מאמן',
+    sched: 'לוח האימונים', coach: 'מאמן',
     where: 'איך מגיעים', bus: 'בתחבורה ציבורית', cal: 'הוספה ליומן',
-    join: 'כתבו לנו בוואטסאפ', form: 'השארת פרטים', others: 'אולמות נוספים',
+    all: 'כל האולמות', counts: 'המספר מראה כמה אימונים יש בשבוע.', group: 'קבוצה',
+    join: 'כתבו לנו בוואטסאפ', form: 'השארת פרטים',
     wa: `שלום, אשמח לפרטים על אימוני הג׳ודו ב${name}`,
   },
   ru: {
     title: `Секция дзюдо — ${name}, ${city}`,
     h1: `Дзюдо — ${name}`,
     desc: `Тренировки по дзюдо: ${name}, ${v.address.ru}. Группы: ${groups.join(', ')}. Тренеры: ${coachNames.join(', ')}.`,
-    with: 'Тренер:', sched: 'Расписание', day: 'День', time: 'Время', who: 'Группа', coach: 'Тренер',
+    sched: 'Расписание', coach: 'Тренер',
     where: 'Как добраться', bus: 'Общественным транспортом', cal: 'Добавить в календарь',
-    join: 'Написать в WhatsApp', form: 'Оставить заявку', others: 'Другие залы',
+    all: 'Все залы', counts: 'Цифра показывает, сколько тренировок в неделю.', group: 'Группа',
+    join: 'Написать в WhatsApp', form: 'Оставить заявку',
     wa: `Здравствуйте, хочу узнать о тренировках по дзюдо: ${name}`,
   },
   en: {
     title: `Judo classes at ${name}, ${city}`,
     h1: `Judo at ${name}`,
     desc: `Judo training at ${name}, ${v.address.en}. Groups: ${groups.join(', ')}. Coaches: ${coachNames.join(', ')}.`,
-    with: 'Coach:', sched: 'Schedule', day: 'Day', time: 'Time', who: 'Group', coach: 'Coach',
+    sched: 'Schedule', coach: 'Coach',
     where: 'Getting there', bus: 'By public transport', cal: 'Add to calendar',
-    join: 'Message us on WhatsApp', form: 'Leave your details', others: 'Other halls',
+    all: 'All halls', counts: 'The number shows how many classes a week.', group: 'Group',
+    join: 'Message us on WhatsApp', form: 'Leave your details',
     wa: `Hello, I'd like details about judo classes at ${name}`,
   },
 }[lang];
@@ -96,45 +126,86 @@ const ld = {
     <PageHead lang={lang} path={`venues/${id}/`} title={title} desc={s.desc} />
     <JsonLd data={ld} />
   </Fragment>
-  <div class="news club">
-    <PageKanji lang={lang} word="道場" />
-    <h1 class="h2">{s.h1}</h1>
-    <p class="lead">{v.address[lang]}</p>
-    <p class="club-empty">{groups.join(' · ')} — {days.join(', ')}</p>
-    {!multi && <p class="club-empty">{s.with} {coachNames[0]}</p>}
-    <p class="cta-row">
-      <a class="btn btn-wa" href={`${phone.wa}?text=${encodeURIComponent(s.wa)}`} rel="noopener" data-ga="whatsapp_click" data-ga-placement="venue">{s.join}</a>
-      <a class="btn btn-ghost" href={`${home}#lead`}>{s.form}</a>
-    </p>
-    <section aria-labelledby="sched">
-      <h2 class="h3" id="sched">{s.sched}</h2>
-      <table class="venue-sched">
-        <thead><tr><th scope="col">{s.day}</th><th scope="col">{s.time}</th><th scope="col">{s.who}</th>{multi && <th scope="col">{s.coach}</th>}</tr></thead>
-        <tbody>
-          {rows.map((r) => <tr><td>{r.day}</td><td><bdi dir="ltr">{r.time}</bdi></td><td>{[r.who, r.kind].filter(Boolean).join(' · ')}</td>{multi && <td>{r.coach}</td>}</tr>)}
-        </tbody>
-      </table>
-      <a class="news-back" href={`${home}schedule/${id}.ics`}>{s.cal}</a>
-    </section>
-    <section aria-labelledby="where">
-      <h2 class="h3" id="where">{s.where}</h2>
-      <p class="v-links">
-        <a href={`https://www.google.com/maps/search/?api=1&query=${q}`} target="_blank" rel="noopener">Google Maps</a>
-        <a href={`https://waze.com/ul?q=${q}&navigate=yes`} target="_blank" rel="noopener">Waze</a>
-        <a href={`https://www.google.com/maps/dir/?api=1&destination=${q}&travelmode=transit`} target="_blank" rel="noopener">{s.bus}</a>
-      </p>
-    </section>
-    <section aria-labelledby="others">
-      <h2 class="h3" id="others">{s.others}</h2>
-      <p class="v-links">
-        {used.filter((o) => o !== id).map((o) => <a href={getRelativeLocaleUrl(lang, `venues/${o}/`)}>{venues[o][lang]}</a>)}
-      </p>
+  <div class="kom hall-page">
+    <div class="wrap v-hero">
+      <div class="hero-c">
+        <p class="stick">{kickers['道場'][lang]}</p>
+        <h1 class="v-h1">{s.h1}</h1>
+        <p class="lead">{v.address[lang]}</p>
+        <p class="hw v-hw">{rows.length} {perWeek(rows.length)}</p>
+      </div>
+      <div class="v-side">
+        {coachIds.map((cid) => {
+          const c = coachOf(cid);
+          return (
+            <p class="vp-coach">
+              <img src={`${import.meta.env.BASE_URL}${c.photo.src}`} width={c.photo.w} height={c.photo.h} alt="" />
+              <span><small>{s.coach}</small>{c.name[lang]}</span>
+            </p>
+          );
+        })}
+        <div class="v-act">
+          <a class="btn btn-wa btn-lg" href={`${phone.wa}?text=${encodeURIComponent(s.wa)}`} rel="noopener" data-ga="whatsapp_click" data-ga-placement="venue">{s.join}</a>
+          <a class="btn btn-ghost btn-lg" href={`${home}#lead`}>{s.form}</a>
+          <a class="btn btn-ghost btn-lg" href={`${home}schedule/${id}.ics`}>{s.cal}</a>
+        </div>
+      </div>
+    </div>
+    <div class="wrap v-cols">
+      <section class="v-week rv" aria-labelledby="sched">
+        <h2 class="v-h2" id="sched">{s.sched}</h2>
+        {days.map((d) => (
+          <div class="day">
+            <h3 class="day-h"><span class="day-abbr">{DAY_SHORT[d]}</span><span>{rows.find((r) => r.d === d)!.day}</span></h3>
+            <div class="day-b">
+              <ul class="ses-list">
+                {rows.filter((r) => r.d === d).map((r) => (
+                  <li class="ses" style={`--cc:${coachOf(r.cid).color}`}>
+                    <span class="ses-time"><bdi dir="ltr">{r.time}</bdi></span>
+                    <span class="ses-grade">{r.grade}</span>
+                    {(r.kind || r.group || r.audience || r.note || multi) && (
+                      <span class="ses-meta">
+                        {r.kind && <span class={`ses-kind k-${r.kindId}`}>{r.kind}</span>}
+                        {r.group > 0 && <span class="ses-kind">{s.group} {r.group}</span>}
+                        {r.audience && <span class="ses-kind k-aud">{r.audience}</span>}
+                        {r.note && <span class="ses-note">{r.note}</span>}
+                        {multi && <span class="ses-note">{r.coach}</span>}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        ))}
+      </section>
+      <section class="v-where rv" aria-labelledby="where">
+        <h2 class="v-h2" id="where">{s.where}</h2>
+        {/* a hall without a reliable geocode has no place on the map (content/venues-geo.json) */}
+        {g && <VenueMap lang={lang} focus={id} />}
+        <p class="v-act">
+          <a class="btn btn-ghost" href={`https://www.google.com/maps/search/?api=1&query=${q}`} target="_blank" rel="noopener">Google Maps</a>
+          <a class="btn btn-ghost" href={`https://waze.com/ul?q=${q}&navigate=yes`} target="_blank" rel="noopener">Waze</a>
+          <a class="btn btn-ghost" href={`https://www.google.com/maps/dir/?api=1&destination=${q}&travelmode=transit`} target="_blank" rel="noopener">{s.bus}</a>
+        </p>
+      </section>
+    </div>
+    <section class="wrap v-all rv" aria-labelledby="all">
+      <div class="v-all-h">
+        <h2 class="v-h2" id="all">{s.all}</h2>
+        <p>{s.counts}</p>
+      </div>
+      <ul>
+        {halls.map((h) => (
+          <li>
+            <a href={getRelativeLocaleUrl(lang, `venues/${h.id}/`)} aria-current={h.id === id ? 'page' : undefined}>
+              <span class="v-card-h"><strong>{h.name}</strong><b>{h.count}<span class="vh"> {perWeek(h.count)}</span></b></span>
+              <span>{h.address}</span>
+              <span class="v-card-c">{h.coaches}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
   </div>
 </Base>
-<style>
-  .cta-row { margin-block-start: 20px; }
-  .venue-sched { inline-size: 100%; border-collapse: collapse; margin-block: 12px 16px; }
-  .venue-sched :is(th, td) { padding: 10px 8px; border-block-end: 1px solid var(--line); text-align: start; }
-  .venue-sched th { color: var(--mute); font-weight: 500; }
-</style>

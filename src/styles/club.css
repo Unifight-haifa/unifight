@@ -108,3 +108,49 @@
 .bl-ages dd { color: var(--gold-2); font: 600 22px/1.2 var(--num); }
 .club-sources ol { padding-inline-start: 22px; display: grid; gap: 6px; }
 @media (min-width: 760px) { .bl-vs { grid-template-columns: 1fr 1fr; } .bl-ages { grid-template-columns: repeat(3, 1fr); } }
+
+/* venue page: full-width bands, cards of the home finder (landing.css .day/.ses) */
+body.inner > main:has(> .hall-page) { max-inline-size: none; padding: 0; }
+.hall-page { padding-block: 124px 96px; }
+.hall-page p { margin: 0; }
+.v-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 40px 56px; padding-block-end: 64px; }
+.v-hero .hero-c { flex-basis: 520px; gap: 22px; }
+.v-h1 { margin: 0; font: 900 clamp(34px, 4.6vw, 66px)/1.05 var(--disp); text-transform: uppercase; letter-spacing: -.02em; overflow-wrap: break-word; hyphens: auto; }
+.v-h2 { margin: 0 0 14px; font: 900 clamp(22px, 2.6vw, 34px)/1.1 var(--disp); text-transform: uppercase; letter-spacing: -.02em; overflow-wrap: break-word; }
+html[lang=he] :is(.v-h1, .v-h2) { letter-spacing: 0; }
+.hall-page .v-hw { color: var(--gold); font-size: 27px; line-height: 1.1; rotate: -2deg; }
+.v-side { flex: 0 1 420px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; min-inline-size: min(100%, 280px); }
+/* the whole portrait, at the file's own ratio */
+.hall-page .vp-coach img { inline-size: 64px; block-size: auto; border-radius: 12px; }
+.v-act { display: flex; flex-wrap: wrap; gap: 10px; align-self: stretch; }
+.v-side .v-act .btn-wa { flex: 1 1 100%; }
+.v-side .v-act .btn-ghost { flex: 1 1 160px; font-size: 16px; padding-inline: 12px; }
+.v-cols { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px 40px; }
+.hall-page section { margin-block-start: 0; }
+.v-week { flex: 1.3 1 520px; min-inline-size: 0; display: flex; flex-direction: column; gap: 12px; }
+.v-week .ses-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr)); gap: 8px; }
+.v-where { flex: 1 1 380px; min-inline-size: min(100%, 280px); display: flex; flex-direction: column; gap: 14px; }
+.v-where .v-h2 { margin-block-end: 0; }
+.hall-page .v-where .venue-map { margin: 0; }
+.hall-page .v-all { margin-block-start: 96px; }
+.v-all-h { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 40px; margin-block-end: 24px; }
+.v-all-h .v-h2 { margin: 0; }
+.v-all-h p { color: var(--paper-2); }
+.v-all ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+.v-all li { display: grid; }
+.v-all a { display: grid; align-content: start; gap: 6px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--ink-2); font-size: 14px; color: var(--paper-2); text-decoration: none; }
+.v-all a:hover { border-color: var(--gold); }
+.v-card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--paper); font-size: 17px; line-height: 1.25; }
+.v-card-h b { flex: none; display: grid; place-items: center; min-inline-size: 30px; block-size: 30px; border-radius: 10px; background: rgba(255, 255, 255, .1); font-size: 13px; }
+.v-card-c { font-size: 13px; font-weight: 700; }
+.v-all a[aria-current] { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.v-all a[aria-current] .v-card-h { color: var(--ink); }
+.v-all a[aria-current] .v-card-h b { background: rgba(10, 10, 12, .14); }
+@media (prefers-reduced-motion: no-preference) {
+  .v-all a { transition: translate .35s cubic-bezier(.2, 1.5, .4, 1), border-color .3s; }
+  .v-all a:hover { translate: 0 -2px; }
+}
+@media (max-width: 420px) {
+  .hall-page { padding-block-start: 108px; }
+  .v-h1 { font-size: 28px; }
+}
