@@ -1,6 +1,7 @@
 ---
 title: "First place in Israel in the club rankings – Cadets Criterion 2026!"
 summary: "Our athletes finished the Cadets Criterion 2026 with 11 medals and first place in the overall ranking of all judo clubs in Israel."
+seo_title: "First place in Israel – Cadets Criterion 2026"
 date: 2026-11-05
 author: ilana-kratysh
 cover: cover.jpg

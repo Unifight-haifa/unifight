@@ -10,7 +10,7 @@ import ClubHero from '../../../components/ClubHero.astro';
 import StatTiles from '../../../components/StatTiles.astro';
 import PageHead from '../../../components/PageHead.astro';
 import JsonLd from '../../../components/JsonLd.astro';
-import { t, type Lang } from '../../../i18n/ui';
+import { pageTitle, t, type Lang } from '../../../i18n/ui';
 import { about, photo, tournamentPath, tournaments, type T } from '../../../lib/club';
 import { bidi } from '../../../lib/club-check.mjs';
 import '../../../styles/landing.css';
@@ -92,10 +92,12 @@ const shot = shots as Record<string, { src: string; srcset: string; w: number; h
 // the generator marks the base path the same way it does for the home page
 const withBase = (p: string) => p.replaceAll('%BASE%', import.meta.env.BASE_URL);
 const img = (id: string) => ({ src: withBase(`%BASE%${shot[id].src}`), srcset: withBase(shot[id].srcset), width: shot[id].w, height: shot[id].h });
+// the name is already the heading under the photo, so an alt repeating it stays empty
+const photoAlt = (c: Coach) => (c.photo?.alt?.[lang] === c.name[lang] ? '' : c.photo?.alt?.[lang] ?? '');
 const cities = [...new Set(Object.values(venues).map((v) => v.address[lang].split(', ').pop()))];
 const events = [...tournaments].sort((a, b) => b.date.localeCompare(a.date));
 const home = getRelativeLocaleUrl(lang);
-const title = `${meta.seo[lang]} · ${t(lang, 'siteName')}`;
+const title = pageTitle(meta.seo[lang], lang);
 const abs = (p: string) => new URL(p, Astro.site).href;
 const ld = {
   '@context': 'https://schema.org',
@@ -123,7 +125,7 @@ const ld = {
             <ul class:list={['c-grid', g.id !== 'main' && 'is-small']}>
               {g.list.map((c) => (
                 <li class="coach rv">
-                  {shot[c.id] && <img {...img(c.id)} alt={c.photo!.alt?.[lang] ?? c.name[lang]} sizes="(max-width: 599px) 90vw, 320px" loading="lazy" decoding="async" />}
+                  {shot[c.id] && <img {...img(c.id)} alt={photoAlt(c)} sizes="(max-width: 599px) 90vw, 320px" loading="lazy" decoding="async" />}
                   <div class="coach-b">
                     <h3 class="h3 coach-n">{c.name[lang]}</h3>
                     {c.role && <p class="role">{c.role[lang]}</p>}

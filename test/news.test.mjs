@@ -320,7 +320,31 @@ test('a post with hero:, results: and gallery: renders the hero, the podium and 
       assert.equal((html.match(/<a href="[^"]+\.webp" data-gal-item/g) ?? []).length, photos, `${l}/${p.slug}`);
       // the header logo is decorative (alt=""); only post images must carry alt text
       const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
-      assert.ok(html.includes('data-lb') && !/<img [^>]*alt=""/.test(main), `${l}/${p.slug}`);
+      // a hero post may have no photos of its own; then it ships no lightbox either
+      assert.equal(html.includes('<dialog class="lb"'), photos > 0, `${l}/${p.slug}`);
+      assert.ok(!/<img [^>]*alt=""/.test(main), `${l}/${p.slug}`);
     }
   }
+});
+
+test('news index links an RSS file that exists and carries a share card', () => {
+  for (const l of Object.keys(LANGS)) {
+    const html = readFileSync(new URL(`${l}/news/index.html`, dist), 'utf8');
+    const hrefs = [...html.matchAll(/href="([^"]*news\/rss\.xml[^"]*)"/g)].map((m) => m[1]);
+    assert.ok(hrefs.length >= 2, l);
+    for (const h of hrefs) assert.ok(existsSync(new URL(h.slice(base.length), dist)), h);
+    assert.ok(meta(html, 'og:image'), l);
+  }
+});
+
+test('a championship won by the club wears its #1 on the news list', () => {
+  for (const l of Object.keys(LANGS)) {
+    const html = readFileSync(new URL(`${l}/news/index.html`, dist), 'utf8');
+    for (const slug of ['cadets-championship', 'senior-championship']) assert.match(html, new RegExp(`data-rank="#1"[^>]*>\\s*<a href="[^"]*/news/${slug}/"`), `${l}/${slug}`);
+  }
+});
+
+test('gallery dots are a 44px touch target', () => {
+  const css = readFileSync(new URL('../src/styles/news.css', import.meta.url), 'utf8');
+  assert.match(css, /\.gs-dot \{[^}]*inline-size: 44px; block-size: 44px;/);
 });

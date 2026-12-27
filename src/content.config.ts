@@ -34,6 +34,8 @@ const news = defineCollection({
     z.object({
       title: z.string().min(1),
       summary: z.string().min(1).max(160),
+      // shorter <title> for a headline that search results would cut
+      seo_title: z.string().min(1).max(65).optional(),
       date: z.coerce.date(),
       author: z.string(),
       cover: image(),

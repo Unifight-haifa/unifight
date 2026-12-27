@@ -107,3 +107,36 @@ test('every page links the club favicon', () => {
   for (const f of pages) assert.match(readFileSync(new URL(`../dist/${f}`, import.meta.url), 'utf8'), /rel="icon"[^>]*favicon/, f);
   for (const f of ['favicon.ico', 'favicon-32.png', 'apple-touch-icon.png']) assert.ok(existsSync(new URL(`../dist/${f}`, import.meta.url)), f);
 });
+
+test('every indexable page has a share card and a title search results will not cut', () => {
+  for (const path of indexable) {
+    const html = read(path.slice(base.length) + 'index.html');
+    for (const p of ['og:title', 'og:description', 'og:url', 'og:image']) assert.ok(html.includes(`<meta property="${p}" content="`), `${path} ${p}`);
+    const title = html.match(/<title>([^<]+)<\/title>/)[1];
+    // a long news headline is the author's; it only must not carry the club name on top
+    assert.ok(title.length <= 65 || (/\/news\/[^/]+\/$/.test(path) && !/ · [^·]+$/.test(title)), `${path} ${title}`);
+  }
+});
+
+test('the bare domain is an indexable x-default language picker', () => {
+  assert.ok(indexable.includes(base));
+  const html = read('index.html');
+  assert.equal(new URL(html.match(/<link rel="canonical" href="([^"]+)"/)[1]).pathname, base);
+  assert.equal(new URL(html.match(/hreflang="x-default" href="([^"]+)"/)[1]).pathname, base);
+});
+
+test('halls carry opening hours from the schedule, on their page and on the club', () => {
+  const [hall] = jsonLd(read('en/venues/leo-baeck-hadar/index.html'));
+  const spec = hall.openingHoursSpecification;
+  assert.ok(spec.length > 0);
+  for (const s of spec) assert.ok(s['@type'] === 'OpeningHoursSpecification' && s.dayOfWeek.length && s.opens < s.closes, JSON.stringify(s));
+  const [club] = jsonLd(read('en/index.html'));
+  assert.equal(new URL(club.image).pathname, `${base}og/en.jpg`);
+  assert.deepEqual(club.location.find((p) => p.name === 'Leo Baeck (Hadar)').openingHoursSpecification, spec);
+});
+
+test('about does not repeat a coach name in the photo alt', () => {
+  for (const l of LANGS) {
+    for (const [, alt, name] of read(`${l}/about/index.html`).matchAll(/<img [^>]*alt="([^"]*)"[^>]*>\s*<div class="coach-b"[^>]*>\s*<h3[^>]*>([^<]*)</g)) assert.notEqual(alt, name);
+  }
+});
