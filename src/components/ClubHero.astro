@@ -1,0 +1,30 @@
+---
+import PageKanji from './PageKanji.astro';
+import type { Lang } from '../i18n/ui';
+import { bidi } from '../lib/club-check.mjs';
+
+// top band of the about, history and achievements pages; the slot takes a tilted photo
+interface Props {
+  lang: Lang;
+  sticker: string;
+  title: string;
+  lead: string;
+  hand?: string;
+  kanji: string;
+  defs?: boolean;
+  tone?: 'ink' | 'blue';
+}
+const { lang, sticker, title, lead, hand, kanji, defs, tone = 'ink' } = Astro.props;
+---
+<div class:list={['kc-hero', tone === 'blue' && 'blue']}>
+  <PageKanji lang={lang} word={kanji} label={false} defs={defs} />
+  <div class="wrap">
+    <div class="kc-head">
+      <p class="stick">{sticker}</p>
+      <h1 class="h2" set:html={bidi(lang, title)} />
+      <p class="lead" set:html={bidi(lang, lead)} />
+      {hand && <p class="hw">{hand}</p>}
+    </div>
+    <slot />
+  </div>
+</div>

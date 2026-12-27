@@ -1,0 +1,16 @@
+---
+import type { Lang } from '../i18n/ui';
+import { about, tr } from '../lib/club';
+import { bidi } from '../lib/club-check.mjs';
+
+interface Props { lang: Lang; class: string }
+const { lang, class: cls } = Astro.props;
+---
+<dl class={cls}>
+  {about.facts.map((f) => (
+    <div>
+      <dt>{f.label[lang]}</dt>
+      <dd>{f.href ? <a class="mk" href={f.href} rel="noopener"><bdi dir="ltr">{tr(f.value, lang)}</bdi></a> : <span set:html={bidi(lang, tr(f.value, lang))} />}</dd>
+    </div>
+  ))}
+</dl>
