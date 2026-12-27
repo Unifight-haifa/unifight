@@ -120,7 +120,7 @@ const ld = {
           {a.description && <p class="gal-desc">{a.description[lang]}</p>}
           <ul class="gal">
             {a.photos.map((p) => (
-              <li>
+              <li id={`photo-${p.file.replace(/\.\w+$/, '').replaceAll('/', '-')}`}>
                 {/* plain link to the large file without JS; the script opens the lightbox instead */}
                 <a href={p.large.src} data-gal-item data-caption={label(p)} data-ga="gallery_open" data-ga-album={a.id}>
                   <Picture src={p.img} alt={p.alt[lang]} widths={WIDTHS.filter((w) => w < p.img.width).concat(Math.min(1600, p.img.width))} sizes="(min-width: 1440px) 428px, (min-width: 800px) 31vw, 46vw" formats={['avif']} fallbackFormat="webp" />

@@ -324,7 +324,9 @@ def stories():
         w, h = Image.open(ASSETS / "gallery" / i["photo"]).size
         thumb = webp("gallery/" + i["photo"], w, h, ASSETS)[0][0]
         # a CSS background: the ring is decoration beside its label
-        items += (f'<li><a class="story" href="gallery/#album-{i["album"]}"><span class="ring"><span style="background-image:url({PFX}{thumb});background-position:{html.escape(i["pos"])}"></span></span>'
+        # each ring lands on its own photo, not on the album three rings share
+        href = i.get("href", "gallery/#photo-" + i["photo"].rsplit(".", 1)[0].replace("/", "-"))
+        items += (f'<li><a class="story" href="{html.escape(href)}"><span class="ring"><span style="background-image:url({PFX}{thumb});background-position:{html.escape(i["pos"])}"></span></span>'
                   f'<span>{t(i["label"])}</span></a></li>')
     return f'''
 <section class="stories" aria-labelledby="stories-t">
@@ -349,7 +351,7 @@ def season():
     return f'''
 <section class="sec season" id="season">
  <div class="wrap">
-  {head(s["sticker"], s["title"])}
+  <div class="sh rv">{stick(s["sticker"])}<!--SEASON_TITLE--></div>
   <!--SEASON-->
  </div>
 </section>'''
@@ -617,7 +619,7 @@ def venue_panel(k, coach_ids):
     who = "".join(f'<span class="vp-coach">{ava(c)}<span><small>{t(SCHED_UI["coach_q"])}</small>{t(c["name"])}</span></span>'
                   for c in COACHES if c["id"] in coach_ids)
     return (f'<div class="vp" data-vp="{k}" hidden><div class="vp-h"><div><h3 class="h3">{t({l: v[l] for l in LANGS})}</h3><p class="v-addr">{t(v["address"])}</p></div>{who}</div>'
-            f'<div class="vp-act"><a class="btn btn-wa" {wa_href(msg)} target="_blank" rel="noopener" {ga("whatsapp_click", placement="schedule_hall", venue=k)}>{t(HOME["schedule"]["want"])}</a>'
+            f'<div class="vp-act"><a class="btn btn-wa" {wa_href(msg)} target="_blank" rel="noopener" {ga("whatsapp_click", placement="schedule_hall", venue=k)}>{t(hero["cta_primary"])}</a>'
             f'<a class="btn btn-ghost" href="venues/{k}/">{t(HOME["schedule"]["map"])}</a>{cal(k, "btn btn-ghost")}</div></div>')
 
 
@@ -647,7 +649,7 @@ def schedule():
                 f'{ava(c)}<span class="ses-time">{ltr(s["start"] + "–" + s["end"])}</span><span class="ses-grade">{grade}</span>'
                 + (f'<span class="ses-meta">{meta}</span>' if meta else "") +
                 f'<span class="ses-coach vh">{t(c["name"])}</span>'
-                f'<a class="ses-wa" {href} target="_blank" rel="noopener" {ga("whatsapp_click", placement="schedule", venue=html.escape(s["venue"]))}>{WA_SVG}{t(U["join"])}</a></li>')
+                f'<a class="ses-wa" {href} target="_blank" rel="noopener" {ga("whatsapp_click", placement="schedule", venue=html.escape(s["venue"]))}>{WA_SVG}{t(hero["cta_primary"]["short"])}</a></li>')
 
     at = {}
     for cid, sd in SCHEDS.items():
@@ -725,7 +727,7 @@ def schedule():
 
 BR_UI = {"bus": {"he": "איך מגיעים באוטובוס", "ru": "Как доехать на автобусе", "en": "Bus directions"},
          "route": {"he": "איך מגיעים ←", "ru": "Как добраться →", "en": "Directions →"},
-         "form": {"he": "השארת פרטים", "ru": "Оставить заявку", "en": "Sign up"},
+         "form": {"he": "מילוי הטופס", "ru": "Заполнить форму", "en": "Fill in the form"},
          "cal": {"he": "הוספה ליומן", "ru": "В календарь", "en": "Add to calendar"},
          "group": {"he": "קבוצת הוואטסאפ של האולם", "ru": "Группа зала в WhatsApp", "en": "Venue WhatsApp group"}}
 
@@ -749,7 +751,7 @@ def lead_form():
   <div class="lf rv" id="lead">
    <h3 class="h3">{t(title)}</h3><p class="lead">{t(intro)}</p>
    <form class="lf-f" id="lead-f" data-endpoint="{html.escape(ep)}" data-wa="{WA}" {attr("data-tpl", U["tpl"])} {attr("data-after", U["after"])} {attr("data-bad-phone", U["bad_phone"])} {attr("data-err-empty", U["err_empty"])} {attr("data-err-choose", U["err_choose"])} {attr("data-err-age", U["err_age"])} {attr("data-err-consent", U["err_consent"])}>
-    <label>{t(U["name"])}<input name="name" required maxlength="80" autocomplete="name"></label>
+    <label>{t(U["name"])}<input name="name" required pattern=".*\\S.*" maxlength="80" autocomplete="name"></label>
     <label>{t(U["phone"] if ep else U["phone_opt"])}<input name="phone" type="tel" {"required " if ep else ""}maxlength="20" autocomplete="tel" dir="ltr"></label>
     <fieldset class="lf-who"><legend>{t(U["who"])}</legend>{radio("child")}{radio("adult")}</fieldset>
     <label>{t(U["age"])}<input name="age" type="number" required min="3" max="99" inputmode="numeric"></label>

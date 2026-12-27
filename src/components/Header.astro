@@ -22,9 +22,6 @@ const links = site.nav.map((n) => {
   return { id: n.id, label: n[lang], href: `${root}${to}`, current: !home && (HERE[page] ? n.id === HERE[page] : to === `${page}/`) };
 });
 const primary = ['coaches', 'schedule', 'parents', 'news', 'camps'].map((id) => links.find((l) => l.id === id)!);
-// the page being read joins the bar when it isn't one of the five
-const here = links.find((l) => l.current && !primary.includes(l));
-if (here) primary.push(here);
 // the menu leads with what a newcomer looks for; everything else follows
 const TOP = ['schedule', 'branches', 'contact', 'parents'];
 const top = TOP.map((id) => links.find((l) => l.id === id)!);
@@ -382,9 +379,6 @@ const logo = site.images.logo.src;
       font-size: 12px;
       padding-inline: 0.3em;
     }
-    .hd .brand {
-      min-inline-size: 40px;
-    }
     .hd .menu summary {
       inline-size: 44px;
     }
@@ -403,16 +397,16 @@ const logo = site.images.logo.src;
       display: inline;
     }
   }
-  /* a sixth link, the current page, needs the room the long label takes */
-  @media (min-width: 1280px) {
-    .hd:has(.hd-nav a:nth-child(6)) .hd-nav {
-      column-gap: 18px;
+  /* five Russian links fit one line only with tighter spacing */
+  @media (min-width: 1280px) and (max-width: 1439px) {
+    .hd {
+      gap: 12px;
     }
-    .hd:has(.hd-nav a:nth-child(6)) .t-long {
-      display: none;
+    .hd-r {
+      gap: 8px;
     }
-    .hd:has(.hd-nav a:nth-child(6)) .t-short {
-      display: inline;
+    .hd .hd-nav {
+      column-gap: 14px;
     }
   }
   @media (prefers-reduced-motion: no-preference) {

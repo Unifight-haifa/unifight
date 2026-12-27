@@ -145,6 +145,15 @@
   });
 })();
 
+(() => {
+  // coach bios are popovers: Back closes the open one, like the photo and video viewers
+  document.querySelectorAll('.bio-pop').forEach(p => p.addEventListener('toggle', e => {
+    if (e.newState === 'open') history.pushState({ overlay: p.id }, '');
+    else if (history.state?.overlay === p.id) history.back();
+  }));
+  addEventListener('popstate', () => document.querySelector('.bio-pop:popover-open')?.hidePopover());
+})();
+
 // lead form, shared by the landing and the contact page
 (() => {
   const f = document.getElementById('lead-f');
@@ -172,6 +181,9 @@
     group.forEach(x => { x.setAttribute('aria-invalid', 'true'); x.setAttribute('aria-describedby', id); });
   };
   f.addEventListener('input', e => { if (e.target.hasAttribute('aria-invalid')) { check(); mark(e.target); } });
+  // a venue page links here with its hall; an unknown id would leave the select blank
+  const hall = new URLSearchParams(location.search).get('hall');
+  if ([...el.hall.options].some(o => o.value === hall)) el.hall.value = hall;
   // a venue card or a schedule venue opens the form with its hall chosen
   document.addEventListener('click', e => {
     const a = e.target.closest('a[data-hall]');

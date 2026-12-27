@@ -88,6 +88,19 @@ a[href^='mailto:'] bdi {
 }
 
 :where(main) > :is(p, ul, ol) a:hover,
+/* no lone word on a last line */
+p,
+li {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
 .news-body a:hover,
 .lf-ok a:hover,
 .mk:hover {

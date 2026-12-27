@@ -331,7 +331,9 @@ test('news index links an RSS file that exists and carries a share card', () => 
   for (const l of Object.keys(LANGS)) {
     const html = readFileSync(new URL(`${l}/news/index.html`, dist), 'utf8');
     const hrefs = [...html.matchAll(/href="([^"]*news\/rss\.xml[^"]*)"/g)].map((m) => m[1]);
-    assert.ok(hrefs.length >= 2, l);
+    // feed readers find it in <head>; there is no visible RSS link
+    assert.match(html, /<link rel="alternate" type="application\/rss\+xml"[^>]*href="[^"]*news\/rss\.xml"/, l);
+    assert.ok(!/<a\b[^>]*rss\.xml/.test(html), l);
     for (const h of hrefs) assert.ok(existsSync(new URL(h.slice(base.length), dist)), h);
     assert.ok(meta(html, 'og:image'), l);
   }

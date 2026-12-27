@@ -32,12 +32,21 @@ body = fillSchedule(body, renderSchedule(CHANGES, lang, TODAY, schedules, venues
 // share scrapers need absolute URLs
 const abs = (path: string) => new URL(path, Astro.site).href;
 const LOCALE = { he: 'he_IL', ru: 'ru_RU', en: 'en_US' };
-// Astro components are slotted into the generated HTML at markers
-const [beforeSeason, afterSeason] = body.split('<!--SEASON-->');
-const [beforeNews, afterNews] = afterSeason.split('<!--NEWS-->');
 const all = (await getPosts()).filter((p) => p.lang[lang]);
 const posts = all.slice(0, 4);
 const results = all.filter((p) => p.lang[lang].data.medals).slice(0, 4);
+// the heading counts the rows under it, and how many of them ended in the top three
+const top = results.filter((p) => /^#[1-3]$/.test(p.lang[lang].data.hero?.rank ?? '')).length;
+const rule = new Intl.PluralRules(lang).select(results.length);
+const seasonTitle = {
+  he: results.length === 1 ? 'תחרות אחת העונה' : `${results.length} תחרויות העונה. ${top === 1 ? 'פעם אחת' : `${top} פעמים`} בצמרת`,
+  ru: `${results.length} ${{ one: 'турнир', few: 'турнира' }[rule as string] ?? 'турниров'} сезона. ${top} ${[2, 3, 4].includes(top) ? 'раза' : 'раз'} в топе`,
+  en: `${results.length} ${rule === 'one' ? 'competition' : 'competitions'} this season. ${top} ${top === 1 ? 'time' : 'times'} at the top`,
+}[lang];
+body = body.replace('<!--SEASON_TITLE-->', `<h2 class="h2">${seasonTitle}</h2>`);
+// Astro components are slotted into the generated HTML at markers
+const [beforeSeason, afterSeason] = body.split('<!--SEASON-->');
+const [beforeNews, afterNews] = afterSeason.split('<!--NEWS-->');
 const title = `${site.pages.home.seo[lang]} · ${site.club.name[lang]}`;
 const desc = site.hero.subline[lang];
 // SportsClub alone has no `sport`; that comes from SportsOrganization

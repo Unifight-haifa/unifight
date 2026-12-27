@@ -111,11 +111,17 @@ document.addEventListener('keydown', function (e) {
         font-weight: 700;
         text-decoration: none;
       }
+      /* phones: under the header, so it never sits on the booking button */
+      @media (max-width: 719px) {
+        .consent {
+          inset-block: 84px auto;
+        }
+      }
       /* wide screens: out of the way of the hero buttons */
       @media (min-width: 720px) {
         .consent {
           max-inline-size: 22rem;
-          margin-inline: 0 auto;
+          margin-inline: auto 0;
         }
       }
       /* equal prominence: both choices share one style */
