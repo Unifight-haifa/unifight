@@ -1,23 +1,50 @@
 ---
 import type { Lang } from '../i18n/ui';
-import { MEDAL } from '../lib/news';
 
 interface Props {
   lang: Lang;
   medals: { gold: number; silver: number; bronze: number; note?: string };
+  /** off when the podium below already carries the count per medal */
+  tiles: boolean;
 }
-const { lang, medals } = Astro.props;
-const total = { he: 'מדליות', ru: 'медалей', en: 'medals' };
-const cells = [
-  { k: 'all', n: medals.gold + medals.silver + medals.bronze, label: total[lang] },
-  ...(['gold', 'silver', 'bronze'] as const).map((m) => ({ k: m, n: medals[m], label: MEDAL[m][lang] })),
-];
+const { lang, medals, tiles } = Astro.props;
+type Forms = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
+const WORDS: Record<'all' | 'gold' | 'silver' | 'bronze', Record<Lang, Forms>> = {
+  all: {
+    he: { one: 'מדליה', other: 'מדליות' },
+    ru: { one: 'медаль', few: 'медали', other: 'медалей' },
+    en: { one: 'medal', other: 'medals' },
+  },
+  gold: {
+    he: { one: 'מדליית זהב', other: 'מדליות זהב' },
+    ru: { one: 'золотая медаль', few: 'золотые медали', other: 'золотых медалей' },
+    en: { one: 'gold medal', other: 'gold medals' },
+  },
+  silver: {
+    he: { one: 'מדליית כסף', other: 'מדליות כסף' },
+    ru: { one: 'серебряная медаль', few: 'серебряные медали', other: 'серебряных медалей' },
+    en: { one: 'silver medal', other: 'silver medals' },
+  },
+  bronze: {
+    he: { one: 'מדליית ארד', other: 'מדליות ארד' },
+    ru: { one: 'бронзовая медаль', few: 'бронзовые медали', other: 'бронзовых медалей' },
+    en: { one: 'bronze medal', other: 'bronze medals' },
+  },
+};
+const rules = new Intl.PluralRules(lang);
+const word = (k: keyof typeof WORDS, n: number) => WORDS[k][lang][rules.select(n)] ?? WORDS[k][lang].other;
+const all = medals.gold + medals.silver + medals.bronze;
+const cells = (['gold', 'silver', 'bronze'] as const).filter((k) => medals[k] > 0).map((k) => ({ k, n: medals[k] }));
 ---
-<section class="mt" aria-label={total[lang]} data-reveal>
-  <ul class="mt-row">
-    {cells.map((c) => (
-      <li class={`mt-c mt-${c.k}`}><b class="mt-n" data-count={c.n}>{c.n}</b><span class="mt-l">{c.label}</span></li>
-    ))}
-  </ul>
+<section class="mt" aria-labelledby="mt-h">
+  <h2 class="h2 mt-h" id="mt-h">{all} {word('all', all)}</h2>
+  {tiles && (
+    <ul class="mt-row">
+      {cells.map((c) => (
+        <li class={`mt-c md-${c.k}`}><b class="mt-n">{c.n}</b> <span class="mt-l">{word(c.k, c.n)}</span></li>
+      ))}
+    </ul>
+  )}
+  <slot />
   {medals.note && <p class="mt-note">+ {medals.note}</p>}
 </section>

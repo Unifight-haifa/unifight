@@ -24,9 +24,13 @@ const title = `${t(lang, 'newsTitle')} · ${t(lang, 'siteName')}`;
     {LANGS.map((l) => <link rel="alternate" hreflang={l} href={abs(getRelativeLocaleUrl(l, 'news/'))} />)}
     <link rel="alternate" type="application/rss+xml" title={title} href={getRelativeLocaleUrl(lang, 'news/rss.xml')} />
   </Fragment>
-  <div class="news">
-    <PageKanji lang={lang} word="近況" />
-    <h1 class="h2">{t(lang, 'newsTitle')}</h1>
-    <NewsCards lang={lang} posts={posts} />
+  <div class="news np">
+    <div class="np-hero">
+      <PageKanji lang={lang} word="近況" />
+      <h1 class="h2 ln"><span>{t(lang, 'newsHeadline')}</span></h1>
+      <p class="np-lead rise">{t(lang, 'newsDesc')}</p>
+      <a class="hw rise" href={getRelativeLocaleUrl(lang, 'news/rss.xml')}>{t(lang, 'newsNote')}</a>
+    </div>
+    <NewsCards lang={lang} posts={posts} more={t(lang, 'newsMore')} />
   </div>
 </Base>
