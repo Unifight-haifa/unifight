@@ -28,14 +28,14 @@ const gsc = import.meta.env.PUBLIC_GSC_VERIFICATION;
   <body>
     <main>
       <h1>{t('he', 'siteName')}</h1>
-      <ul>
+      <ul class="picker">
         {LANGS.map((l) => (
-          <li><a href={base + l + '/'} lang={l}>{NAMES[l]}</a></li>
+          <li><a href={base + l + '/'} class="btn btn-ghost" lang={l}>{NAMES[l]}</a></li>
         ))}
       </ul>
     </main>
     <footer>
-      {LANGS.map((l) => <p><a href={base + l + '/accessibility/'} lang={l} dir={dir(l)}>{t(l, 'accessibilityStatement')}</a></p>)}
+      {LANGS.map((l) => <p><a class="btn btn-ghost" href={base + l + '/accessibility/'} lang={l} dir={dir(l)}>{t(l, 'accessibilityStatement')}</a></p>)}
     </footer>
   </body>
 </html>

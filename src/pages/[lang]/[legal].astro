@@ -3,15 +3,26 @@ import { i18n } from 'astro:config/client';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import Base from '../../layouts/Base.astro';
 import { LANGS, t, type Lang } from '../../i18n/ui';
+import '../../styles/landing.css';
+import '../../styles/komanda-club.css';
+import '../../styles/komanda-rest.css';
 
-const docs = import.meta.glob<{ frontmatter: { title: string; description: string }; Content: any }>('../../../content/legal/*.md', { eager: true });
+type Doc = { frontmatter: { title: string; description: string }; Content: any; getHeadings: () => { depth: number; slug: string; text: string }[] };
+const docs = import.meta.glob<Doc>('../../../content/legal/*.md', { eager: true });
 
 export function getStaticPaths() {
   return i18n!.locales.flatMap((lang) => ['privacy', 'accessibility'].map((legal) => ({ params: { lang, legal } })));
 }
 
 const { lang, legal } = Astro.params as { lang: Lang; legal: string };
-const { frontmatter, Content } = docs[`../../../content/legal/${legal}.${lang}.md`];
+const doc = (id: string) => docs[`../../../content/legal/${id}.${lang}.md`];
+const { frontmatter, Content, getHeadings } = doc(legal);
+const other = legal === 'privacy' ? 'accessibility' : 'privacy';
+const s = {
+  he: { sticker: 'מידע משפטי', toc: 'תוכן העניינים' },
+  ru: { sticker: 'Юридическое', toc: 'Содержание' },
+  en: { sticker: 'Legal', toc: 'Contents' },
+}[lang];
 const abs = (path: string) => new URL(path, Astro.site).href;
 ---
 <Base lang={lang} title={`${frontmatter.title} · ${t(lang, 'siteName')}`} description={frontmatter.description}>
@@ -19,14 +30,22 @@ const abs = (path: string) => new URL(path, Astro.site).href;
     <link rel="canonical" href={abs(getRelativeLocaleUrl(lang, `${legal}/`))} />
     {LANGS.map((l) => <link rel="alternate" hreflang={l} href={abs(getRelativeLocaleUrl(l, `${legal}/`))} />)}
   </Fragment>
-  <h1>{frontmatter.title}</h1>
-  <Content />
+  <div class="kc kr kom kr-legal">
+    <div class="sec bone">
+      <div class="wrap">
+        <div class="kr-head">
+          <p class="stick">{s.sticker}</p>
+          <h1 class="h2">{frontmatter.title}</h1>
+          <p class="lead">{frontmatter.description}</p>
+          <a class="btn btn-ghost" href={getRelativeLocaleUrl(lang, `${other}/`)}>{doc(other).frontmatter.title} <span aria-hidden="true">{lang === 'he' ? '←' : '→'}</span></a>
+        </div>
+        <div class="kr-doc">
+          <nav class="kr-toc" aria-label={s.toc}>
+            {getHeadings().filter((h) => h.depth === 2).map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
+          </nav>
+          <article class="legal"><Content /></article>
+        </div>
+      </div>
+    </div>
+  </div>
 </Base>
-
-<style>
-  /* long Russian words overflow a 360px viewport */
-  h1 {
-    hyphens: auto;
-    overflow-wrap: break-word;
-  }
-</style>

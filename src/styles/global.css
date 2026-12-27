@@ -16,12 +16,11 @@
   padding: 0.6rem 1rem;
   background: var(--gold-2);
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 800;
+  border-radius: var(--r);
 }
 
-.site-header,
-.site-header ~ main,
-.site-header ~ .site-footer,
+body.inner > main,
 body > main:first-child,
 body > main:first-child ~ footer {
   max-inline-size: 60rem;
@@ -29,109 +28,143 @@ body > main:first-child ~ footer {
   padding-inline: 1rem;
 }
 
+/* clears the sticky header, which overlaps what follows it */
+body.inner > main {
+  padding-block: 100px 56px;
+}
+
 /* text pages (legal, map, root picker, 404) put their headings straight into main */
 :where(main, [data-404]) > :is(h1, h2) {
   font-family: var(--disp);
-  font-weight: 600;
-  line-height: 1.15;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 :where(main, [data-404]) > h1 {
-  font-size: clamp(32px, 6vw, 56px);
+  font-size: clamp(21px, 5.4vw, 52px);
+}
+
+:where(main, [data-404]) > h2 {
+  font-size: clamp(19px, 2.4vw, 28px);
 }
 
 html[lang=he] :where(main, [data-404]) > :is(h1, h2) {
-  font-weight: 400;
+  letter-spacing: 0;
 }
 
-:where(main) > :is(p, ul, ol) a {
-  color: var(--gold-2);
-}
-
-.site-header ~ .site-footer {
-  padding-block: 2rem;
+.picker {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem 1.25rem;
-  font-size: 0.85rem;
-  opacity: 0.7;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
 }
 
-.site-footer a,
-.site-footer .consent-open {
-  color: inherit;
+/* an address may be inside a nowrap <bdi>, and at 320px it has to break */
+a[href^='mailto:'],
+a[href^='mailto:'] bdi {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* running-text links: a yellow marker instead of an underline */
+:where(main) > :is(p, ul, ol) a,
+.news-body a,
+.lf-ok a,
+.mk {
+  color: var(--ink);
+  background: var(--gold);
+  border-radius: 4px;
+  padding-inline: 0.2em;
+  font-weight: 700;
   text-decoration: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
-.site-footer a:hover,
-.site-footer .consent-open:hover {
-  text-decoration: underline;
+:where(main) > :is(p, ul, ol) a:hover,
+.news-body a:hover,
+.lf-ok a:hover,
+.mk:hover {
+  background: var(--paper);
 }
 
-.site-header {
-  display: flex;
-  flex-wrap: wrap;
+/* Caveat has no Hebrew glyphs, so the handwritten asides are dropped there */
+.hw {
+  font-family: var(--hand);
+  font-weight: 700;
+}
+
+html[lang=he] .hw {
+  display: none;
+}
+
+/* buttons: .btn-wa is the primary (yellow) one, .btn-dark sits on yellow */
+.btn {
+  box-sizing: border-box;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block: 8px;
-}
-
-.site-header nav {
-  display: flex;
-  gap: 1rem;
-}
-
-.site-header a {
-  color: var(--gold-2);
+  justify-content: center;
+  gap: 0.6em;
+  min-block-size: 48px;
+  padding: 0.7em 1.4em;
+  border: 1px solid transparent;
+  border-radius: var(--r);
+  font: 800 16px/1.15 var(--body);
   text-decoration: none;
+  text-align: center;
+  cursor: pointer;
 }
 
-/* mirrors .brand/.plate/.brand-t in night.css; legal, map and bidi pages don't load landing.css */
-.site-header .brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-inline-size: 0;
+.btn svg {
+  inline-size: 20px;
+  block-size: 20px;
+  flex: none;
+}
+
+.btn-wa {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.btn-dark {
+  background: var(--ink);
   color: var(--paper);
 }
 
-.site-header .plate {
-  flex: 0 1 auto;
-  inline-size: 48px;
-  min-inline-size: 36px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #fff;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  box-shadow: 0 0 0 2px var(--ink), 0 0 0 3px var(--gold), 0 8px 24px rgba(0, 0, 0, 0.55);
+.btn-ghost {
+  border-color: rgba(246, 244, 238, 0.3);
+  color: var(--paper);
+  background: rgba(10, 10, 12, 0.35);
 }
 
-.site-header .plate img {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: contain;
-  border-radius: 50%;
+.btn-ghost:hover {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
 }
 
-.site-header .brand-t {
-  font: 600 17px/1 var(--disp);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  white-space: nowrap;
+.btn-lg {
+  min-block-size: 64px;
+  border-radius: 20px;
+  font-size: 18px;
 }
 
-/* same breakpoints as the landing: the Russian name needs more room */
-@media (max-width: 419px) {
-  .site-header .brand-t { position: absolute; clip-path: inset(50%); inline-size: 1px; block-size: 1px; overflow: hidden; }
+.btn:is(.btn-wa, .btn-dark):hover {
+  box-shadow: 0 14px 0 -6px var(--red);
 }
 
-@media (max-width: 579px) {
-  html[lang=ru] .site-header .brand-t { position: absolute; clip-path: inset(50%); inline-size: 1px; block-size: 1px; overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition: transform 0.4s cubic-bezier(0.2, 1.5, 0.4, 1), box-shadow 0.4s, background-color 0.3s, color 0.3s;
+  }
+  .btn:hover {
+    transform: translateY(-3px) rotate(-1.5deg);
+  }
 }
 
 /* cross-document morph from a news card to its post; browsers without it just navigate */
@@ -144,12 +177,12 @@ html[lang=he] :where(main, [data-404]) > :is(h1, h2) {
   }
 }
 
-/* tatami mat lines and the red glow at the top of every inner page, fading out before the reading area */
+/* tatami mat lines and a blue glow at the top of every inner page, fading out before the reading area */
 body.inner {
   background:
     linear-gradient(transparent 140px, var(--ink) 680px),
-    radial-gradient(60rem 420px at 50% 0, rgba(194, 35, 46, 0.2), transparent 70%),
-    linear-gradient(var(--line) 1px, transparent 1px) 50% 0 / 180px 90px,
-    linear-gradient(90deg, var(--line) 1px, transparent 1px) 50% 0 / 180px 90px,
+    radial-gradient(60rem 420px at 50% 0, rgba(47, 85, 255, 0.2), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px) 50% 0 / 180px 90px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px) 50% 0 / 180px 90px,
     var(--ink);
 }

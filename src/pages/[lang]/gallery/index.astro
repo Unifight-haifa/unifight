@@ -5,12 +5,14 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import gallery from '../../../../content/gallery.json';
 import { site } from '../../../lib/site';
 import Base from '../../../layouts/Base.astro';
-import PageKanji from '../../../components/PageKanji.astro';
+import ClubHero from '../../../components/ClubHero.astro';
 import JsonLd from '../../../components/JsonLd.astro';
 import Lightbox from '../../../components/Lightbox.astro';
 import { LANGS, t, type Lang } from '../../../i18n/ui';
 import '../../../styles/landing.css';
 import '../../../styles/news.css';
+import '../../../styles/komanda-club.css';
+import '../../../styles/komanda-rest.css';
 import '../../../styles/gallery.css';
 
 export function getStaticPaths() {
@@ -22,14 +24,23 @@ const s = {
   he: {
     all: 'הכול',
     filter: 'סינון לפי אלבום',
+    head: 'תראו איך זה אצלנו',
+    hand: (n: number) => `תמונות: ${n}, וזו רק ההתחלה`,
+    count: (n: number) => `${n} תמונות`,
   },
   ru: {
     all: 'Все',
     filter: 'Фильтр по альбому',
+    head: 'Смотри, как у нас',
+    hand: (n: number) => `Кадров: ${n}, и это только начало`,
+    count: (n: number) => `${n} фото`,
   },
   en: {
     all: 'All',
     filter: 'Filter by album',
+    head: 'See how we train',
+    hand: (n: number) => `${n} shots, and that is just the start`,
+    count: (n: number) => `${n} photos`,
   },
 }[lang];
 const meta = site.pages.gallery;
@@ -49,7 +60,8 @@ const albums = await Promise.all(
     photos: await Promise.all(a.photos.map(async (p) => ({ ...p, img: src(p.file), large: await large(src(p.file)) }))),
   })),
 );
-const picks = albums.flatMap((a) => a.photos).filter((p) => p.featured);
+const all = albums.flatMap((a) => a.photos);
+const picks = all.filter((p) => p.featured);
 // share cards want 1200 px; a smaller featured photo is only the fallback
 const featured = picks.find((p) => p.img.width >= 1200) ?? picks[0];
 const og = await getImage({ src: featured.img, width: 1200, format: 'jpg' });
@@ -92,29 +104,33 @@ const ld = {
     <meta name="twitter:card" content="summary_large_image" />
     <JsonLd data={ld} />
   </Fragment>
-  <div class="news">
-    <PageKanji lang={lang} word="写真" />
-    <h1 class="h2">{meta.title[lang]}</h1>
-    <div class="chips gal-filter" role="group" aria-label={s.filter} data-gal-filter hidden>
-      <button type="button" class="chip" data-filter="" aria-pressed="true">{s.all}</button>
-      {albums.map((a) => <button type="button" class="chip" data-filter={a.id} aria-pressed="false">{a.title[lang]}</button>)}
+  <div class="kc kr kom">
+    <ClubHero lang={lang} kanji="写真" sticker={meta.title[lang]} title={s.head} hand={s.hand(all.length)} lead={meta.desc[lang]} />
+    <div class="wrap">
+      <div class="chips gal-filter" role="group" aria-label={s.filter} data-gal-filter hidden>
+        <button type="button" class="chip" data-filter="" aria-pressed="true">{s.all} · {all.length}</button>
+        {albums.map((a) => <button type="button" class="chip" data-filter={a.id} aria-pressed="false">{a.title[lang]} · {a.photos.length}</button>)}
+      </div>
+      {albums.map((a) => (
+        <section class="gal-sec" data-album={a.id} aria-labelledby={`album-${a.id}`}>
+          <div class="gal-h">
+            <h2 class="h2" id={`album-${a.id}`}>{a.title[lang]}</h2>
+            <span class="hw" aria-hidden="true">{s.count(a.photos.length)}</span>
+          </div>
+          {a.description && <p class="gal-desc">{a.description[lang]}</p>}
+          <ul class="gal">
+            {a.photos.map((p) => (
+              <li>
+                {/* plain link to the large file without JS; the script opens the lightbox instead */}
+                <a href={p.large.src} data-gal-item data-caption={label(p)} data-ga="gallery_open" data-ga-album={a.id}>
+                  <Picture src={p.img} alt={p.alt[lang]} widths={WIDTHS.filter((w) => w < p.img.width).concat(Math.min(1600, p.img.width))} sizes="(min-width: 1440px) 428px, (min-width: 800px) 31vw, 46vw" formats={['avif']} fallbackFormat="webp" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
-    {albums.map((a) => (
-      <section class="gal-sec" data-album={a.id} aria-labelledby={`album-${a.id}`}>
-        <h2 class="h3 gal-h" id={`album-${a.id}`}>{a.title[lang]}</h2>
-        {a.description && <p class="gal-desc">{a.description[lang]}</p>}
-        <ul class="gal">
-          {a.photos.map((p) => (
-            <li>
-              {/* plain link to the large file without JS; the script opens the lightbox instead */}
-              <a href={p.large.src} data-gal-item data-caption={label(p)} data-ga="gallery_open" data-ga-album={a.id}>
-                <Picture src={p.img} alt={p.alt[lang]} widths={WIDTHS.filter((w) => w < p.img.width).concat(Math.min(1600, p.img.width))} sizes="(min-width: 1100px) 270px, (min-width: 700px) 31vw, 46vw" formats={['avif']} fallbackFormat="webp" />
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))}
   </div>
   <Lightbox lang={lang} />
   <script is:inline>

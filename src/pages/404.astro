@@ -1,11 +1,13 @@
 ---
 import Fonts from '../components/Fonts.astro';
 import LangPick from '../components/LangPick.astro';
-import { LANGS, dir, t } from '../i18n/ui';
+import { LANGS, NAMES, dir, t } from '../i18n/ui';
+import { site } from '../lib/site';
 import '../styles/tokens.css';
 import '../styles/global.css';
 
 const base = import.meta.env.BASE_URL;
+const nav = (id: string) => site.nav.find((n) => n.id === id)!;
 ---
 <!doctype html>
 <html lang="he" dir="rtl">
@@ -24,12 +26,81 @@ const base = import.meta.env.BASE_URL;
     <main>
       {LANGS.map((l) => (
         <section lang={l} dir={dir(l)} data-404={l}>
+          <p class="nf-num" aria-hidden="true"><bdi dir="ltr">404</bdi><span>{t(l, 'notFoundShout')}</span></p>
           <h1>{t(l, 'notFoundTitle')}</h1>
-          <a href={base + l + '/'}>{t(l, 'notFoundHome')}</a>
-          <p><a href={base + l + '/accessibility/'}>{t(l, 'accessibilityStatement')}</a></p>
+          <p class="hw">{t(l, 'notFoundNote')}</p>
+          <p class="nf-text">{t(l, 'notFoundText')}</p>
+          <p class="nf-act">
+            <a class="btn btn-wa btn-lg" href={base + l + '/'}>{t(l, 'notFoundHome')}</a>
+            {['schedule', 'news'].map((id) => <a class="btn btn-ghost" href={`${base}${l}/${'href' in nav(id) ? nav(id).href : `#${id}`}`}>{nav(id)[l]}</a>)}
+          </p>
+          <p class="nf-act">
+            {LANGS.filter((o) => o !== l).map((o) => <a class="btn btn-ghost" href={`${base}${o}/`} lang={o} dir={dir(o)}>{NAMES[o]}</a>)}
+            <a class="btn btn-ghost" href={base + l + '/accessibility/'}>{t(l, 'accessibilityStatement')}</a>
+          </p>
         </section>
       ))}
     </main>
     <LangPick mode="reveal" />
   </body>
 </html>
+
+<style>
+  main {
+    box-sizing: border-box;
+    max-inline-size: none;
+    padding: 48px var(--gut);
+  }
+  section {
+    max-inline-size: var(--content);
+    margin: 0 auto;
+  }
+  p {
+    margin: 0 0 20px;
+  }
+  .nf-num {
+    position: relative;
+    display: inline-block;
+    margin: 0;
+    font: 900 clamp(96px, 26vw, 380px)/1 var(--disp);
+    color: transparent;
+    -webkit-text-stroke: 2px var(--gold);
+  }
+  .nf-num span {
+    position: absolute;
+    inset-block-start: 8%;
+    inset-inline-end: 0;
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: var(--red);
+    color: #fff;
+    -webkit-text-stroke: 0;
+    font-size: clamp(16px, 2.4vw, 28px);
+    text-transform: uppercase;
+    rotate: -8deg;
+  }
+  h1 {
+    margin: 0 0 20px;
+    font-size: clamp(27px, 4.6vw, 66px);
+  }
+  .hw {
+    color: var(--gold);
+    font-size: 30px;
+    rotate: -2deg;
+    transform-origin: 0 50%;
+  }
+  .nf-text {
+    color: var(--paper-2);
+    font-size: 19px;
+    max-inline-size: 26em;
+  }
+  .nf-act {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+  }
+  [hidden] {
+    display: none;
+  }
+</style>

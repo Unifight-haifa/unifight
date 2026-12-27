@@ -1,22 +1,5 @@
 (() => {
   const H = document.documentElement, LANGS = ['he', 'ru', 'en'];
-
-  const hd = document.getElementById('hd');
-  const solid = () => hd.classList.toggle('solid', scrollY > 40);
-  addEventListener('scroll', solid, { passive: true });
-  solid();
-  document.querySelectorAll('.menu a').forEach(a => a.addEventListener('click', () => { a.closest('details').open = false; }));
-  addEventListener('keydown', e => {
-    const m = document.querySelector('.menu[open]');
-    if (e.key === 'Escape' && m) { m.open = false; m.querySelector('summary').focus(); }
-  });
-
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    }), { rootMargin: '0px 0px -12% 0px' });
-    document.querySelectorAll('.rv').forEach(el => io.observe(el));
-  }
 })();
 
 (() => {
@@ -48,6 +31,10 @@
     press('[data-grade]', b => +b.dataset.grade === grade);
     press('[data-coach]', b => b.dataset.coach === coach);
     sel.value = venue;
+    // one hall picked: its whole week, headed by its card
+    sec.classList.toggle('by-venue', !!venue);
+    press('.vb', b => b.dataset.venue === venue);
+    sec.querySelectorAll('[data-vp]').forEach(p => p.hidden = p.dataset.vp !== venue);
     sec.querySelector('.sc-none').classList.toggle('on', !total);
     sec.querySelector('.sc-count b').textContent = total;
   };
@@ -58,6 +45,7 @@
     if (b.dataset.grade !== undefined) store('uf-grade', grade = +b.dataset.grade);
     else if (b.dataset.coach !== undefined) store('uf-coach', coach = b.dataset.coach);
     else if (b.dataset.tab !== undefined) shown = +b.dataset.tab;
+    else if (b.classList.contains('vb')) { store('uf-venue', venue = b.dataset.venue); viewed(); }
     else if (b.classList.contains('ses-wa')) {
       // prefill the class details in the visitor's language
       const s = b.closest('.ses'), L = document.documentElement.lang;
@@ -116,6 +104,22 @@
   });
 })();
 
+(() => {
+  const btns = document.querySelectorAll('.still-btn');
+  btns.forEach(b => b.addEventListener('click', () => {
+    const on = document.documentElement.classList.toggle('still');
+    btns.forEach(x => x.setAttribute('aria-pressed', on));
+  }));
+  const hero = document.getElementById('top');
+  if (!hero || !matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
+  hero.addEventListener('pointermove', e => {
+    const r = hero.getBoundingClientRect();
+    hero.style.setProperty('--mx', (e.clientX - r.left) / r.width - 0.5);
+    hero.style.setProperty('--my', (e.clientY - r.top) / r.height - 0.5);
+  });
+})();
+
+// lead form, shared by the landing and the contact page
 (() => {
   const f = document.getElementById('lead-f');
   if (!f) return;

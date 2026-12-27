@@ -60,7 +60,7 @@ body.st-poster .st-page{padding:0}
 .st-head{text-align:center;position:relative;z-index:1}
 .st-eyebrow{display:inline-flex;align-items:center;gap:.6em;margin:0 0 .6em;font:600 clamp(11px,1.3cqi,14px)/1 var(--st-body);letter-spacing:.24em;text-transform:uppercase;color:var(--st-accent)}
 .st-eyebrow::before,.st-eyebrow::after{content:"";width:2.2em;height:1px;background:currentColor;opacity:.6}
-.st-title{margin:0;font:800 var(--st-fs-title)/1.08 var(--st-head);color:var(--st-ink);letter-spacing:-.01em;text-wrap:balance}
+.st-title{margin:0;font:800 var(--st-fs-title)/1.08 var(--st-head);color:var(--st-ink);letter-spacing:-.01em;text-wrap:balance;overflow-wrap:anywhere;hyphens:auto}
 .success-triangle:lang(he) .st-title{font-weight:900;letter-spacing:0}
 .st-brush{display:block;width:min(300px,46%);height:auto;margin:.5em auto .5em;color:var(--st-accent)}
 .st-chain{margin:0;font:600 var(--st-fs-chain)/1.3 var(--st-head);color:var(--st-ink)}
@@ -91,6 +91,8 @@ body.st-poster .st-page{padding:0}
 .st-vlabel{position:absolute;white-space:nowrap;font:700 clamp(15px,2.3cqi,24px)/1 var(--st-head);color:var(--st-ink)}
 .st-v--coach .st-vlabel{top:50%;inset-inline-start:calc(100% + .55em);transform:translateY(-50%)}
 .st-v--athlete .st-vlabel,.st-v--parent .st-vlabel{top:calc(100% + .45em);inset-inline:-100%;text-align:center}
+/* 320px: the athlete node sits at the edge, so its label leans inward */
+@media (max-width:359px){.success-triangle .st-v--athlete .st-vlabel{inset-inline:-60% -140%}}
 .st-center{position:absolute;inset-inline:0;margin-inline:auto;top:55.9%;width:40%;transform:translateY(-50%);text-align:center;display:grid;justify-items:center;gap:.35em}
 .st-center img{width:62%;height:auto;display:block;filter:drop-shadow(0 6px 14px rgb(0 0 0/.18))}
 .st-center strong{font:800 clamp(15px,2.6cqi,26px)/1.12 var(--st-head);color:var(--st-ink);text-wrap:balance}

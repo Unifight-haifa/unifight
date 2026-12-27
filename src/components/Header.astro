@@ -1,0 +1,357 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { LANGS, NAMES, t, type Lang } from '../i18n/ui';
+import { site } from '../lib/site';
+
+interface Props {
+  lang: Lang;
+  /** the landing keeps relative links and in-page anchors */
+  home?: boolean;
+}
+
+const { lang, home } = Astro.props;
+// path after /<base>/<lang>/; slugs are identical across locales
+const rest = Astro.url.pathname.slice(import.meta.env.BASE_URL.length).split('/').slice(1).join('/');
+const root = home ? '' : getRelativeLocaleUrl(lang);
+const links = site.nav.map((n) => {
+  const to = 'href' in n ? n.href : `#${n.id}`;
+  return { id: n.id, label: n[lang], href: `${root}${to}`, current: !home && rest.startsWith(to) };
+});
+const primary = ['news', 'coaches', 'schedule', 'parents', 'camps'].map((id) => links.find((l) => l.id === id)!);
+const cta = site.hero.cta_primary;
+const ctaHref = cta.href.startsWith('#') ? `${root}${cta.href}` : cta.href;
+// phones show the first word only
+const [first, ...more] = cta[lang].split(' ');
+const SHORT = { he: 'עב', ru: 'RU', en: 'EN' };
+const logo = site.images.logo.src;
+---
+<div class="progress" aria-hidden="true"></div>
+<header class="hd">
+  <a class="brand" href={home ? '#top' : root}>
+    <span class="plate"><img src={`${import.meta.env.BASE_URL}${logo}`} srcset={`${import.meta.env.BASE_URL}_img/${logo.replace(/\.\w+$/, '')}-256.webp 256w`} sizes="40px" width="256" height="256" alt="" /></span>
+    <span class="brand-t">{site.club.name[lang]}</span>
+  </a>
+  <nav class="hd-nav" aria-label={t(lang, 'sections')}>
+    {primary.map((l) => <a href={l.href} aria-current={l.current ? 'page' : undefined}>{l.label}</a>)}
+  </nav>
+  <div class="hd-r">
+    <nav class="lang" aria-label={t(lang, 'langLabel')}>
+      {LANGS.map((l) => (
+        l === lang
+          ? <a href={getRelativeLocaleUrl(l, rest)} aria-current="page" hreflang={l} lang={l} title={NAMES[l]}>{SHORT[l]}</a>
+          : <a href={getRelativeLocaleUrl(l, rest)} hreflang={l} lang={l} title={NAMES[l]} data-set-lang={l} data-ga="language_switch" data-ga-to={l}>{SHORT[l]}</a>
+      ))}
+    </nav>
+    <a class="btn btn-wa hd-cta" href={ctaHref}><span>{first}{more.length > 0 && <span class="t-long">{` ${more.join(' ')}`}</span>}</span></a>
+    <details class="menu">
+      <summary aria-label={t(lang, 'menu')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
+      <nav class="menu-p" aria-label={t(lang, 'sections')}>
+        {links.map((l) => <a href={l.href} aria-current={l.current ? 'page' : undefined}>{l.label}</a>)}
+        <a class="btn btn-wa menu-cta" href={ctaHref}>{cta[lang]}</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    var menu = document.querySelector('.menu');
+    var close = function () { menu.open = false; };
+    menu.addEventListener('click', function (e) { if (e.target.closest('a')) close(); });
+    document.addEventListener('click', function (e) { if (!menu.contains(e.target)) close(); });
+    // tabbing out of the panel closes it, so it never covers the focused element
+    menu.addEventListener('focusout', function (e) { if (e.relatedTarget && !menu.contains(e.relatedTarget)) close(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !menu.open) return;
+      close();
+      menu.querySelector('summary').focus();
+    });
+  })();
+</script>
+
+<style is:global>
+  .progress {
+    display: none;
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: 4px;
+    z-index: 70;
+    background: var(--gold);
+    transform-origin: 0 50%;
+    pointer-events: none;
+  }
+  [dir='rtl'] .progress {
+    transform-origin: 100% 50%;
+  }
+  @keyframes progress {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .progress {
+        display: block;
+        /* longhands: the minifier folds the shorthand and the timeline into a rule browsers reject */
+        animation-name: progress;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+
+  .hd {
+    position: sticky;
+    inset-block-start: max(12px, env(safe-area-inset-top, 0px));
+    z-index: 60;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-block-size: 64px;
+    /* overlaps the page top so the hero shows through the glass */
+    margin-block: 12px -76px;
+    margin-inline: max(10px, var(--gut), calc((100% - var(--content)) / 2));
+    padding: 7px;
+    padding-inline-start: 12px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: rgba(14, 14, 18, 0.82);
+    color: var(--paper);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+    font: 600 15px/1.2 var(--body);
+  }
+  .hd a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .hd .brand,
+  .site-footer .ft-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    font: 900 15px/1.2 var(--disp);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .plate {
+    flex: none;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .plate img {
+    display: block;
+    inline-size: 34px;
+    block-size: 34px;
+    object-fit: contain;
+  }
+  .hd-nav {
+    display: none;
+    /* wraps instead of pushing the page sideways when the reader widens text spacing */
+    flex-wrap: wrap;
+    justify-content: center;
+    min-inline-size: 0;
+    gap: 0 24px;
+    white-space: nowrap;
+  }
+  .hd-nav a {
+    position: relative;
+    padding-block: 12px;
+  }
+  .hd-nav a::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 6px;
+    block-size: 3px;
+    border-radius: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+  }
+  .hd-nav a:hover::after,
+  .hd-nav a[aria-current]::after {
+    transform: none;
+  }
+  .hd .hd-nav a[aria-current],
+  .hd .menu-p a[aria-current]:not(.btn) {
+    color: var(--gold);
+  }
+  .hd-r {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .lang {
+    display: flex;
+  }
+  .hd .lang a {
+    display: grid;
+    place-items: center;
+    min-inline-size: 30px;
+    min-block-size: 44px;
+    border-radius: 10px;
+    color: var(--mute);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .hd .lang a[aria-current] {
+    color: var(--paper);
+    background: var(--ink-3);
+  }
+  .hd .lang a:hover {
+    color: var(--gold);
+  }
+  .hd .hd-cta {
+    color: var(--ink);
+    font-size: 14px;
+    padding-inline: 0.7em;
+    white-space: nowrap;
+  }
+  .hd .t-long {
+    display: none;
+  }
+  .menu summary {
+    list-style: none;
+    display: grid;
+    place-items: center;
+    inline-size: 48px;
+    block-size: 48px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    cursor: pointer;
+  }
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu summary svg {
+    inline-size: 22px;
+    stroke: currentColor;
+    stroke-width: 2;
+    fill: none;
+  }
+  .menu summary:hover,
+  .menu[open] summary {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .menu-p {
+    position: absolute;
+    inset-block-start: calc(100% + 8px);
+    inset-inline: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 4px 16px;
+    max-block-size: calc(100svh - 104px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 14px 18px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--ink-2);
+    font-size: 17px;
+  }
+  .menu-p > a:not(.btn) {
+    display: flex;
+    align-items: center;
+    min-block-size: 48px;
+    border-block-end: 1px solid var(--line);
+  }
+  .menu-p > a:hover:not(.btn) {
+    color: var(--gold);
+  }
+  .hd .menu-cta {
+    grid-column: 1 / -1;
+    margin-block-start: 10px;
+    color: var(--ink);
+  }
+
+  /* the Russian name is longer and would run under the header controls */
+  @media (max-width: 479px) {
+    .hd .brand-t {
+      position: absolute;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+    }
+  }
+  @media (max-width: 579px) {
+    html[lang='ru'] .hd .brand-t {
+      position: absolute;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+    }
+  }
+  /* 400% zoom leaves 320px: the call to action moves into the menu */
+  @media (max-width: 359px) {
+    .hd .hd-cta {
+      display: none;
+    }
+  }
+  @media (max-width: 379px) {
+    html[lang='ru'] .hd .hd-cta {
+      display: none;
+    }
+  }
+  @media (min-width: 760px) {
+    .hd {
+      gap: 20px;
+      padding-inline-start: 18px;
+    }
+    .hd-r {
+      gap: 12px;
+    }
+    .hd .hd-cta {
+      font-size: 15px;
+      padding-inline: 1.2em;
+    }
+    .hd .t-long {
+      display: inline;
+    }
+    .hd .menu-cta {
+      display: none;
+    }
+  }
+  @media (max-width: 399px) {
+    html[lang='ru'] .hd .lang a {
+      min-inline-size: 28px;
+    }
+    html[lang='ru'] .hd .hd-cta {
+      font-size: 12.5px;
+      padding-inline: 0.5em;
+    }
+    html[lang='ru'] .hd-r {
+      gap: 4px;
+    }
+  }
+  @media (min-width: 1280px) {
+    .hd-nav {
+      display: flex;
+    }
+  }
+  /* the full Russian label and five links only fit side by side on wide screens */
+  @media (min-width: 1280px) and (max-width: 1359px) {
+    .hd .t-long {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hd-nav a::after {
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+</style>

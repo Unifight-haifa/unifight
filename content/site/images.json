@@ -1,6 +1,11 @@
 {
  "hero": {
-  "src": "groundwork.jpg"
+  "src": "camp-beach-throw-sunset.jpg",
+  "alt": {
+   "he": "זריקת ג׳ודו על קו המים בשקיעה",
+   "ru": "Бросок дзюдо у кромки воды на закате",
+   "en": "A judo throw at the water's edge at sunset"
+  }
  },
  "schedule_bg": {
   "src": "train-georgia-randori.jpg"

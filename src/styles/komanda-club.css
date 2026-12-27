@@ -1,0 +1,123 @@
+/* about, history and achievements; bands, stickers, photo frames and coach cards come from landing.css */
+body.inner > main:has(> .kc) { max-inline-size: none; margin: 0; padding: 0; }
+.kc [hidden] { display: none !important; }
+
+.kc-hero { position: relative; isolation: isolate; padding-block: clamp(116px, 12vw, 150px) 72px; overflow: hidden; }
+.kc-hero.blue { background: var(--red); color: #fff; --paper-2: #fff; }
+.kc-hero.blue .wm { inset-block: auto 24px; color: rgba(255, 255, 255, .3); }
+.kc-hero .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 40px 56px; }
+.kc-head { flex: 1 1 520px; min-inline-size: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+.kc-head > * { margin: 0; }
+.kc-head h1.h2 { font-size: clamp(min(32px, 7.6vw), 4.6vw, 66px); line-height: 1.02; }
+.kc-head .lead { font-size: clamp(17px, 1.6vw, 20px); max-inline-size: 32em; }
+.kc-head .hw { font-size: 27px; line-height: 1.1; color: var(--gold); rotate: -2deg; }
+.kc-hero .shot { flex: 1 1 400px; min-inline-size: min(100%, 260px); --r: 2deg; }
+
+.kc h2.h2 { font-size: clamp(min(26px, 7vw), 3.2vw, 44px); margin: 0; }
+.kc .h3 { margin: 0; }
+.kc-stack { display: grid; gap: clamp(48px, 6vw, 72px); }
+.kc-block { display: grid; gap: 24px; }
+.kc-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; }
+.kc-title .kc-note { margin: 0; flex-basis: 100%; font-weight: 500; color: var(--mute); max-inline-size: 40em; }
+.kc-title .hw { margin: 0; font-size: 26px; color: var(--red); rotate: -2deg; }
+.kc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-block-start: 28px; }
+
+/* coaches: auto-fill keeps a lone group's cards from stretching across the page */
+.kc .c-grid { list-style: none; padding: 0; margin: 0; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 300px)), 1fr)); }
+.kc .c-grid.is-small { --min: 220px; }
+.kc .coach { min-inline-size: 0; }
+.kc .coach img { inline-size: 100%; block-size: auto; border-radius: 14px; background: #e9e6dc; }
+.kc .coach-n { overflow-wrap: anywhere; }
+.is-small .coach-n { font-size: 15px; }
+@media (max-width: 599px) {
+  .kc .c-grid.is-small { --min: 130px; gap: 14px; }
+  /* a full-width portrait at its own ratio would be taller than the screen */
+  .kc .coach img { max-inline-size: 190px; align-self: center; }
+  .is-small .coach { padding: 8px 8px 14px; box-shadow: 4px 4px 0 var(--ink); }
+  .is-small .coach-n { font-size: 12px; hyphens: auto; }
+  .is-small .coach:has(.bio) { grid-column: 1 / -1; }
+}
+
+/* the amuta */
+.kc-amuta { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 40px 64px; }
+.kc-amuta .shot { flex: 0 1 360px; min-inline-size: min(100%, 240px); --r: -2deg; }
+.kc .bone .shot img { border-color: var(--ink); }
+.kc-amuta-b { flex: 1 1 520px; min-inline-size: 0; display: grid; gap: 22px; justify-items: start; }
+.kc-amuta-b > * { margin: 0; }
+.kc-amuta-b > :is(dl) { inline-size: 100%; }
+.kc dt { font-size: 12.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+html[lang=he] .kc dt { letter-spacing: 0; }
+.kc dd { margin: 0; font-weight: 700; overflow-wrap: break-word; }
+.kc-facts { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+.kc-facts > div { display: grid; align-content: start; gap: 6px; padding: 18px 20px; background: var(--ink-2); border: 1px solid var(--line); border-radius: 20px; }
+.kc-facts > div:last-child { grid-column: 1 / -1; }
+.kc-rows { border-block-start: 2px solid var(--ink); }
+.kc-rows > div { display: flex; flex-wrap: wrap; gap: 6px 24px; padding-block: 16px; border-block-end: 2px solid var(--ink); }
+.kc-rows dt { flex: 0 1 210px; }
+.kc-rows dd { flex: 1 1 260px; }
+
+/* stat tiles: the number and its phrase read as one line of thought */
+.kc-tiles { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 20px; }
+.kc-tiles li { flex: 1 1 340px; min-inline-size: 0; display: flex; flex-direction: column; gap: 12px; padding: 26px 28px 28px; border-radius: 28px; background: var(--gold); color: var(--ink); box-shadow: 0 22px 44px rgba(0, 0, 0, .3); rotate: -1.5deg; }
+.kc-tiles li:nth-child(even) { rotate: 1.2deg; }
+.kc-tiles li:nth-child(3n + 2) { background: var(--red); color: #fff; }
+.kc-tiles li:nth-child(3n) { background: var(--paper); }
+.kc-tiles strong { font: 900 clamp(48px, 5vw, 68px)/.95 var(--disp); }
+.kc-tiles span { font-size: 18px; font-weight: 700; line-height: 1.35; max-inline-size: 17em; }
+
+/* tournaments the club ran */
+.kc-events { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); align-items: start; }
+.kc-events li { display: grid; gap: 6px; padding: 16px 22px 18px; background: #fff; border: 2px solid var(--ink); border-radius: 24px; box-shadow: 6px 6px 0 var(--ink); }
+.kc-events a { display: grid; gap: 4px; justify-items: start; min-block-size: 44px; text-decoration: none; }
+.kc-events bdi { font: 900 28px/1.1 var(--disp); color: var(--red); }
+.kc-events strong { font-size: 19px; line-height: 1.3; }
+.kc-events p { color: var(--mute); font-size: 15px; }
+.kc-duo { display: flex; flex-wrap: wrap; gap: 48px 64px; }
+.kc-duo > * { flex: 1 1 360px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.kc-duo p { margin: 0; font-size: 19px; max-inline-size: 30em; }
+.kom .kc-duo .btn { margin-block-start: auto; }
+
+/* timeline: the rail sits on the reading side in both directions */
+.kc-tl { list-style: none; padding: 0; margin: 0; }
+.kc-tl li { position: relative; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 44px; padding-block: 34px; padding-inline-start: clamp(28px, 4vw, 44px); border-inline-start: 3px solid var(--line); }
+.kc-tl li::before { content: ""; position: absolute; inset-inline-start: -11px; inset-block-start: 46px; inline-size: 19px; block-size: 19px; box-sizing: border-box; border: 4px solid var(--ink); border-radius: 50%; background: var(--gold); }
+.kc-year { flex: 0 0 200px; font: 900 clamp(38px, 4.2vw, 54px)/1 var(--disp); color: var(--gold); }
+.kc-year.is-when { font-size: 23px; line-height: 1.15; text-transform: uppercase; }
+.kc-tl-b { flex: 1 1 420px; min-inline-size: 0; display: grid; gap: 10px; }
+.kc-tl-b h2 { margin: 0; font-size: clamp(20px, 2vw, 25px); font-weight: 800; line-height: 1.2; }
+.kc-tl-b p { margin: 0; color: var(--paper-2); font-size: 18px; max-inline-size: 34em; }
+.kc-tl .shot { flex: 0 1 240px; --r: 2deg; }
+
+/* achievement cards: newest first down the columns, the Olympics across all of them */
+.kc-filters { display: flex; flex-direction: column; gap: 12px; margin-block-end: 36px; }
+.kc .club-cards { list-style: none; padding: 0; margin: 0; columns: 3 300px; column-gap: 20px; }
+.kc .club-card { position: relative; break-inside: avoid; display: flex; flex-direction: column; gap: 14px; margin-block-end: 20px; padding: 14px; background: var(--ink-2); border: 1px solid var(--line); border-radius: 24px; }
+.club-card img { display: block; inline-size: 100%; block-size: auto; border-radius: 16px; }
+.club-card-b { display: grid; justify-items: start; gap: 10px; padding: 4px 8px 8px; }
+.club-card-b > * { margin: 0; }
+.club-card h2 { font-size: 19px; font-weight: 800; line-height: 1.3; overflow-wrap: break-word; }
+.club-card-b > p:last-child { color: var(--paper-2); font-size: 15.5px; line-height: 1.5; }
+.club-card .hl-who { margin: 0 0 -6px; }
+.club-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--mute); font-size: 13px; font-weight: 700; }
+.club-card-meta bdi { padding: 4px 10px; border-radius: 8px; background: var(--red); color: #fff; font-weight: 800; }
+/* cards without a verified photo get a kanji accent instead of a stand-in picture */
+.club-card-type { position: absolute; inset-block-start: 14px; inset-inline-end: 18px; font-size: 26px; line-height: 1.2; color: rgba(255, 225, 74, .45); pointer-events: none; }
+.kc .lv-olympics { column-span: all; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 20px 28px; padding: 18px; background: var(--gold); color: var(--ink); border: 0; border-radius: 32px; }
+.lv-olympics img { flex: 0 1 260px; inline-size: 260px; }
+.lv-olympics .club-card-b { flex: 1 1 260px; }
+.lv-olympics bdi { font-size: 15px; }
+.lv-olympics h2 { font: 900 clamp(20px, 2.4vw, 30px)/1.2 var(--disp); text-transform: uppercase; }
+.lv-olympics .club-card-b > p:last-child, .lv-olympics .hl-who, .lv-olympics .club-card-meta { color: var(--ink); }
+.lv-olympics .club-card-type { color: rgba(10, 10, 12, .35); }
+
+/* translate only, as on the home page: text is readable at every frame */
+@media (prefers-reduced-motion: no-preference) {
+  .kc-head > *, .kc-hero .shot { animation: rise 1s cubic-bezier(.16, 1, .3, 1) both; }
+  .kc-head h1 { animation-delay: .1s; }
+  .kc-head .lead, .kc-head .hw { animation-delay: .2s; }
+  .kc .shot img, .kc-tiles li, .kc-events li, .kc .club-card { transition: translate .4s cubic-bezier(.2, 1.5, .4, 1), rotate .4s cubic-bezier(.2, 1.5, .4, 1); }
+  .kc .shot:hover img { rotate: calc(var(--r) * -1); }
+  .kc-tiles li:hover { rotate: 0deg; translate: 0 -6px; }
+  .kc-events li:hover, .kc .club-card:hover { translate: 0 -6px; }
+}
+.kc > .wrap:last-child { padding-block-end: clamp(56px, 7vw, 100px); }

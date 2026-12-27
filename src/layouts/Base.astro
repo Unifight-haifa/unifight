@@ -2,9 +2,9 @@
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import Consent from '../components/Consent.astro';
 import Fonts from '../components/Fonts.astro';
-import { LANGS, NAMES, dir, t, type Lang } from '../i18n/ui';
-import { GA_ID } from '../lib/analytics';
-import { site } from '../lib/site';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { dir, t, type Lang } from '../i18n/ui';
 import '../styles/tokens.css';
 import '../styles/global.css';
 
@@ -13,13 +13,11 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
-  /** page brings its own header/main/footer */
+  /** the landing: page brings its own main, and ends on its own sign-up instead of the closing band */
   bare?: boolean;
 }
 
 const { lang, title, description, noindex, bare } = Astro.props;
-// path after /<base>/<lang>/; slugs are identical across locales
-const rest = Astro.url.pathname.slice(import.meta.env.BASE_URL.length).split('/').slice(1).join('/');
 ---
 <!doctype html>
 <html lang={lang} dir={dir(lang)} data-site>
@@ -39,27 +37,9 @@ const rest = Astro.url.pathname.slice(import.meta.env.BASE_URL.length).split('/'
   </head>
   <body class={bare ? undefined : 'inner'}>
     <a class="skip" href="#main">{t(lang, 'skipToContent')}</a>
-    {bare ? <slot /> : <Fragment>
-    <header class="site-header">
-      <a class="brand" href={getRelativeLocaleUrl(lang)}><span class="plate"><img src={`${import.meta.env.BASE_URL}${site.images.logo.src}`} srcset={`${import.meta.env.BASE_URL}_img/${site.images.logo.src.replace(/\.\w+$/, '')}-256.webp 256w`} sizes="48px" width="256" height="256" alt="" /></span>
-        <span class="brand-t">{t(lang, 'siteName')}</span></a>
-      <nav aria-label={t(lang, 'langLabel')}>
-        {LANGS.filter((l) => l !== lang).map((l) => (
-          <a href={getRelativeLocaleUrl(l, rest)} hreflang={l} lang={l} data-set-lang={l} data-ga="language_switch" data-ga-to={l}>{NAMES[l]}</a>
-        ))}
-      </nav>
-    </header>
-    <main id="main"><slot /></main>
-    <footer class="site-footer">
-      <span>© {new Date().getFullYear()} {t(lang, 'siteName')}</span>
-      <a href={getRelativeLocaleUrl(lang, 'contact/')}>{t(lang, 'contact')}</a>
-      <a href={getRelativeLocaleUrl(lang, 'belts/')}>{t(lang, 'belts')}</a>
-      <a href={getRelativeLocaleUrl(lang, 'techniques/')}>{t(lang, 'techniques')}</a>
-      <a href={getRelativeLocaleUrl(lang, 'accessibility/')}>{t(lang, 'accessibilityStatement')}</a>
-      <a href={getRelativeLocaleUrl(lang, 'privacy/')}>{t(lang, 'privacyPolicy')}</a>
-      {GA_ID && <button type="button" class="consent-open" data-consent-open>{t(lang, 'cookieSettings')}</button>}
-    </footer>
-    </Fragment>}
+    <Header lang={lang} home={bare} />
+    {bare ? <slot /> : <main id="main"><slot /></main>}
+    <Footer lang={lang} band={!bare} />
     <Consent lang={lang} />
     <script is:inline>
       // only an explicit switch counts as a choice; page views never write

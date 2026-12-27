@@ -5,9 +5,11 @@ import type { Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
+  /** venue id: rest as a schematic with this hall lit, and open the live map on it */
+  focus?: string;
 }
 
-const { lang } = Astro.props;
+const { lang, focus } = Astro.props;
 const s = {
   he: {
     show: 'הצגת המפה',
@@ -46,11 +48,31 @@ const venues = Object.entries(geo).map(([id, g]) => {
   };
 });
 const base = import.meta.env.BASE_URL;
+// north first; each axis is stretched to its own range, so this is a sketch and not to scale
+const north = [...venues].sort((a, b) => b.lat - a.lat);
+const spread = (k: 'lat' | 'lng') => [Math.min(...venues.map((v) => v[k])), Math.max(...venues.map((v) => v[k]))];
+const [[s0, s1], [w0, w1]] = [spread('lat'), spread('lng')];
+const at = (v: number, from: number, to: number) => (8 + (84 * (v - from)) / (to - from)).toFixed(1);
 const PROVIDERS = ['google_maps', 'waze', 'transit'];
 ---
-<div class="venue-map" data-venue-map data-base={base} data-label={s.label}
+<div class:list={["venue-map", focus && "is-schematic"]} data-venue-map data-base={base} data-label={s.label} data-focus={focus}
   data-points={JSON.stringify(venues.map(({ id, lat, lng }) => ({ id, lat, lng })))}>
   <div class="venue-map-rest">
+    {focus && (
+      <>
+        {/* geography does not mirror in Hebrew */}
+        <div class="venue-map-plan" dir="ltr" aria-hidden="true">
+          {north.map((v, i) => (
+            <span class:list={{ on: v.id === focus }} style={`inset-inline-start:${at(v.lng, w0, w1)}%;inset-block-start:${at(s1 + s0 - v.lat, s0, s1)}%`}>{i + 1}</span>
+          ))}
+        </div>
+        <ol class="venue-map-legend">
+          {north.map((v, i) => (
+            <li class:list={{ on: v.id === focus }} aria-current={v.id === focus ? 'true' : undefined}><span aria-hidden="true">{i + 1}</span>{v.name}</li>
+          ))}
+        </ol>
+      </>
+    )}
     <button type="button" data-ga="map_open" data-ga-provider="osm">{s.show}</button>
     <p>{s.note}</p>
   </div>
@@ -99,6 +121,9 @@ const PROVIDERS = ['google_maps', 'waze', 'transit'];
           L.marker([p.lat, p.lng]).addTo(map).bindPopup(tpl.content.firstElementChild.cloneNode(true));
         });
         map.fitBounds(pts.map(function (p) { return [p.lat, p.lng]; }), { padding: [30, 30] });
+        pts.forEach(function (p) {
+          if (p.id === box.dataset.focus) map.setView([p.lat, p.lng], 15);
+        });
         el.focus();
       };
       document.head.appendChild(js);
@@ -110,6 +135,10 @@ const PROVIDERS = ['google_maps', 'waze', 'transit'];
   .venue-map {
     inline-size: 100%;
     margin-block-start: 24px;
+  }
+  /* Leaflet's z-indexes would otherwise paint over the sticky header */
+  .venue-map {
+    isolation: isolate;
   }
   .venue-map-rest,
   .venue-map :global(.venue-map-canvas) {
@@ -144,8 +173,90 @@ const PROVIDERS = ['google_maps', 'waze', 'transit'];
     cursor: pointer;
   }
   .venue-map-rest button:focus-visible {
-    outline: 3px solid #f2a900;
+    outline: 3px solid var(--gold);
     outline-offset: 2px;
+  }
+  .is-schematic .venue-map-rest {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    block-size: auto;
+    max-block-size: none;
+    padding: 0;
+    text-align: start;
+    background: none;
+    border: 0;
+  }
+  .venue-map-plan {
+    position: relative;
+    aspect-ratio: 1 / 1.05;
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 44px 44px,
+      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 44px 44px,
+      var(--ink-2);
+  }
+  .venue-map-plan span {
+    position: absolute;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    inline-size: 26px;
+    block-size: 26px;
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .venue-map-plan span.on {
+    z-index: 1;
+    inline-size: 38px;
+    block-size: 38px;
+    background: var(--gold);
+    font-size: 15px;
+  }
+  .venue-map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--paper-2);
+  }
+  .venue-map-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .venue-map-legend span {
+    display: grid;
+    place-items: center;
+    inline-size: 20px;
+    block-size: 20px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--paper);
+    font-size: 11px;
+  }
+  .venue-map-legend .on {
+    color: var(--gold);
+  }
+  .venue-map-legend .on span {
+    background: var(--gold);
+    color: var(--ink);
+  }
+  .is-schematic .venue-map-rest button {
+    min-block-size: 52px;
+    border-color: var(--gold);
+    border-radius: 16px;
+    font-weight: 800;
   }
   .venue-map-popup ul {
     margin: 0.25rem 0 0;

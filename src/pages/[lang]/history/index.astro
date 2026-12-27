@@ -1,54 +1,69 @@
 ---
 import { Image } from 'astro:assets';
 import { i18n } from 'astro:config/client';
+import { getRelativeLocaleUrl } from 'astro:i18n';
 import { site } from '../../../lib/site';
 import Base from '../../../layouts/Base.astro';
-import PageKanji from '../../../components/PageKanji.astro';
+import ClubFacts from '../../../components/ClubFacts.astro';
+import ClubHero from '../../../components/ClubHero.astro';
 import PageHead from '../../../components/PageHead.astro';
 import { t, type Lang } from '../../../i18n/ui';
-import { about, history, photo, tr } from '../../../lib/club';
+import { about, achievements, history, photo } from '../../../lib/club';
 import { bidi } from '../../../lib/club-check.mjs';
 import '../../../styles/landing.css';
-import '../../../styles/news.css';
-import '../../../styles/club.css';
+import '../../../styles/komanda-club.css';
+import gallery from '../../../../content/gallery.json';
+import trophy from '../../../assets/gallery/history/history-trophy.jpg';
 
 export function getStaticPaths() {
   return i18n!.locales.map((lang) => ({ params: { lang } }));
 }
 
 const lang = Astro.params.lang as Lang;
+const s = {
+  he: { head: 'מחיפה אל האולימפיאדה', coaches: 'כל המאמנים', results: 'הישגים' },
+  ru: { head: 'Из Хайфы на Олимпиаду', coaches: 'Все тренера', results: 'Достижения' },
+  en: { head: 'From Haifa to the Olympics', coaches: 'All coaches', results: 'Achievements' },
+}[lang];
 const h = site.history;
 const desc = site.pages.history.desc[lang];
 const title = `${h.title[lang]} · ${t(lang, 'siteName')}`;
+const trophyAlt = gallery.flatMap((a) => a.photos).find((p) => p.file === 'history/history-trophy.jpg')!.alt[lang];
+// the Rio row shows the same photo, with the same proof of who is in it, as her achievement card
+const rio = achievements.find((c) => c.id === 'kratysh-olympics');
 ---
 <Base lang={lang} title={title} description={desc}>
   <Fragment slot="head"><PageHead lang={lang} path="history/" title={title} desc={desc} /></Fragment>
-  <div class="news club">
-    <PageKanji lang={lang} word="歴史" />
-    <h1 class="h2">{h.title[lang]}</h1>
-    <p class="lead" set:html={bidi(lang, h.intro[lang])} />
-    <ol class="tl club-tl">
-      {history.map((i) => (
-        <li class="tl-i">
-          <span class="tl-y">{i.when ? <span set:html={bidi(lang, i.when[lang])} /> : <bdi dir="ltr">{i.year}</bdi>}</span>
-          <h2 class="h3 tl-t" set:html={bidi(lang, i.title[lang])} />
-          <p set:html={bidi(lang, i.text[lang])} />
-        </li>
-      ))}
-    </ol>
-    <section class="club-about" aria-labelledby="about">
-      <div>
-        <h2 class="h2" id="about">{about.title[lang]}</h2>
-        <dl>
-          {about.facts.map((f) => (
-            <div>
-              <dt>{f.label[lang]}</dt>
-              <dd>{f.href ? <a href={f.href} rel="noopener"><bdi dir="ltr">{tr(f.value, lang)}</bdi></a> : <span set:html={bidi(lang, tr(f.value, lang))} />}</dd>
+  <div class="kc kom">
+    <ClubHero lang={lang} kanji="歴史" sticker={h.title[lang]} title={s.head} lead={h.intro[lang]}>
+      <figure class="shot"><Image src={trophy} alt={trophyAlt} widths={[400, 800, 1100]} sizes="(min-width: 900px) 520px, 90vw" loading="eager" fetchpriority="high" /></figure>
+    </ClubHero>
+    <div class="wrap">
+      <ol class="kc-tl">
+        {history.map((i) => (
+          <li class="rv">
+            <span class:list={['kc-year', i.when && 'is-when']}>{i.when ? <span set:html={bidi(lang, i.when[lang])} /> : <bdi dir="ltr">{i.year}</bdi>}</span>
+            <div class="kc-tl-b">
+              <h2 set:html={bidi(lang, i.title[lang])} />
+              <p set:html={bidi(lang, i.text[lang])} />
             </div>
-          ))}
-        </dl>
+            {i.year === '2016' && rio?.photo && <figure class="shot"><Image src={photo(rio.photo)} alt={rio.alt![lang]} widths={[320, 640]} sizes="240px" /></figure>}
+          </li>
+        ))}
+      </ol>
+    </div>
+    <section class="sec bone" aria-labelledby="about">
+      <div class="wrap kc-amuta">
+        <figure class="shot rv"><Image src={photo(about.photo)} alt={about.alt[lang]} widths={[400, 800]} sizes="(min-width: 700px) 360px, 90vw" /></figure>
+        <div class="kc-amuta-b">
+          <h2 class="h2" id="about">{about.title[lang]}</h2>
+          <ClubFacts lang={lang} class="kc-rows" />
+          <p class="kc-actions">
+            <a class="btn btn-dark" href={getRelativeLocaleUrl(lang, 'about/')}>{s.coaches} <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" href={getRelativeLocaleUrl(lang, 'achievements/')}>{s.results} <span class="arrow" aria-hidden="true">→</span></a>
+          </p>
+        </div>
       </div>
-      <Image src={photo(about.photo)} alt={about.alt[lang]} widths={[400, 800]} sizes="(min-width: 900px) 360px, 100vw" />
     </section>
   </div>
 </Base>

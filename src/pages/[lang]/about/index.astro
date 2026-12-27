@@ -5,15 +5,18 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import { site } from '../../../lib/site';
 import venues from '../../../../content/venues.json';
 import Base from '../../../layouts/Base.astro';
-import PageKanji from '../../../components/PageKanji.astro';
+import ClubFacts from '../../../components/ClubFacts.astro';
+import ClubHero from '../../../components/ClubHero.astro';
+import StatTiles from '../../../components/StatTiles.astro';
 import PageHead from '../../../components/PageHead.astro';
 import JsonLd from '../../../components/JsonLd.astro';
 import { t, type Lang } from '../../../i18n/ui';
-import { about, photo, tournamentPath, tournaments, tr, type T } from '../../../lib/club';
-import { bidi, published } from '../../../lib/club-check.mjs';
+import { about, photo, tournamentPath, tournaments, type T } from '../../../lib/club';
+import { bidi } from '../../../lib/club-check.mjs';
 import '../../../styles/landing.css';
-import '../../../styles/news.css';
-import '../../../styles/club.css';
+import '../../../styles/komanda-club.css';
+import roster from '../../../../content/coaches/_section.json';
+import shots from '../../../generated/coach-img.json';
 
 export function getStaticPaths() {
   return i18n!.locales.map((lang) => ({ params: { lang } }));
@@ -24,7 +27,13 @@ const s = {
   he: {
     team: 'הנהלה ומאמנים',
     teamText: (n: number) => `בצוות המועדון ${n} מאמנים.`,
-    teamLink: 'כל המאמנים',
+    teamLink: 'עוד על המאמנים',
+    head: 'עמדו בעצמם על הפודיום',
+    hand: 'המייסד עדיין על המזרן',
+    main: 'הנהלת בית הספר',
+    mainHand: 'מכאן הכול מתחיל',
+    lead: 'מאמנים מובילים',
+    leadHand: 'אולימפיאדה, אירופה, עולם',
     venues: 'איפה מתאמנים',
     venuesText: (n: number, cities: string) => `${n} אולמות: ${cities}.`,
     venuesLink: 'כתובות ומפה',
@@ -36,7 +45,13 @@ const s = {
   ru: {
     team: 'Руководство и тренера',
     teamText: (n: number) => `Тренеров в клубе: ${n}.`,
-    teamLink: 'Все тренера',
+    teamLink: 'Подробнее о тренерах',
+    head: 'Сами стояли на пьедестале',
+    hand: 'основатель до сих пор на татами',
+    main: 'Руководство школы',
+    mainHand: 'с них всё начинается',
+    lead: 'Ведущие тренера',
+    leadHand: 'Олимпиада, Европа, мир',
     venues: 'Где тренируемся',
     venuesText: (n: number, cities: string) => `Залов: ${n}. ${cities}.`,
     venuesLink: 'Адреса и карта',
@@ -48,7 +63,13 @@ const s = {
   en: {
     team: 'Leadership and coaches',
     teamText: (n: number) => `The club has ${n} coaches.`,
-    teamLink: 'All coaches',
+    teamLink: 'More about the coaches',
+    head: 'Been on the podium ourselves',
+    hand: 'the founder is still on the mat',
+    main: 'School leadership',
+    mainHand: 'where it all starts',
+    lead: 'Senior coaches',
+    leadHand: 'Olympics, Europe, world',
     venues: 'Where we train',
     venuesText: (n: number, cities: string) => `${n} venues in ${cities}.`,
     venuesLink: 'Addresses and map',
@@ -60,12 +81,19 @@ const s = {
 }[lang];
 const meta = site.pages.about;
 
-type Coach = { id: string; group: string; order: number; name: T; role?: T };
-const coaches = Object.values(import.meta.glob<Coach>('../../../../content/coaches/[!_]*.json', { eager: true, import: 'default' }));
-const lead = coaches.filter((c) => c.group === 'main').sort((a, b) => a.order - b.order);
+type Coach = { id: string; group: string; order: number; name: T; role?: T; bio?: T; dan_rank?: T & { placeholder?: boolean }; photo?: { src: string; alt?: T } };
+const coaches = Object.values(import.meta.glob<Coach>('../../../../content/coaches/[!_]*.json', { eager: true, import: 'default' })).sort((a, b) => a.order - b.order);
+const groups = [
+  { id: 'main', title: s.main, hand: s.mainHand },
+  { id: 'lead', title: s.lead, hand: s.leadHand },
+  ...roster.roster.map((r) => ({ id: r.group, title: r.title[lang], note: r.text[lang] })),
+].map((g) => ({ ...g, list: coaches.filter((c) => c.group === g.id) }));
+const shot = shots as Record<string, { src: string; srcset: string; w: number; h: number }>;
+// the generator marks the base path the same way it does for the home page
+const withBase = (p: string) => p.replaceAll('%BASE%', import.meta.env.BASE_URL);
+const img = (id: string) => ({ src: withBase(`%BASE%${shot[id].src}`), srcset: withBase(shot[id].srcset), width: shot[id].w, height: shot[id].h });
 const cities = [...new Set(Object.values(venues).map((v) => v.address[lang].split(', ').pop()))];
 const events = [...tournaments].sort((a, b) => b.date.localeCompare(a.date));
-const stats = published(site.achievements.stats) as { value: string; label: T }[];
 const home = getRelativeLocaleUrl(lang);
 const title = `${meta.seo[lang]} · ${t(lang, 'siteName')}`;
 const abs = (p: string) => new URL(p, Astro.site).href;
@@ -82,59 +110,77 @@ const ld = {
     <PageHead lang={lang} path="about/" title={title} desc={meta.desc[lang]} />
     <JsonLd data={ld} />
   </Fragment>
-  <div class="news club">
-    <PageKanji lang={lang} word="柔道" />
-    <h1 class="h2">{meta.title[lang]}</h1>
-    <p class="lead" set:html={bidi(lang, site.footer.tagline[lang])} />
-    <section class="club-about" aria-labelledby="amuta">
-      <div>
-        <h2 class="h3" id="amuta">{about.title[lang]}</h2>
-        <dl>
-          {about.facts.map((f) => (
-            <div>
-              <dt>{f.label[lang]}</dt>
-              <dd>{f.href ? <a href={f.href} rel="noopener"><bdi dir="ltr">{tr(f.value, lang)}</bdi></a> : <span set:html={bidi(lang, tr(f.value, lang))} />}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-      <Image src={photo(about.photo)} alt={about.alt[lang]} widths={[400, 800]} sizes="(min-width: 900px) 320px, 100vw" />
-    </section>
-    <section aria-labelledby="team">
-      <h2 class="h3" id="team">{s.team}</h2>
-      <ul class="club-slots">
-        {lead.map((c) => <li><strong>{c.name[lang]}</strong>{c.role && <span>{c.role[lang]}</span>}</li>)}
-      </ul>
-      <p class="club-empty" set:html={bidi(lang, s.teamText(coaches.length))} />
-      <a class="news-back" href={`${home}#coaches`}>{s.teamLink} <span class="arrow" aria-hidden="true">→</span></a>
-    </section>
-    <section aria-labelledby="venues">
-      <h2 class="h3" id="venues">{s.venues}</h2>
-      <p class="club-empty" set:html={bidi(lang, s.venuesText(Object.keys(venues).length, cities.join(', ')))} />
-      <a class="news-back" href={getRelativeLocaleUrl(lang, 'contact/')}>{s.venuesLink} <span class="arrow" aria-hidden="true">→</span></a>
-    </section>
-    <section aria-labelledby="events">
-      <h2 class="h3" id="events">{s.events}</h2>
-      <ul class="club-events">
-        {events.map((e) => (
-          <li>
-            <a href={tournamentPath(lang, e.slug)}><bdi dir="ltr">{e.date.slice(0, 4)}</bdi> <strong>{e.name[lang]}</strong></a>
-            {e.role && <p class="club-role">{e.role[lang]}</p>}
-          </li>
+  <div class="kc kom">
+    <ClubHero lang={lang} kanji="柔道" sticker={meta.title[lang]} title={s.head} hand={s.hand} lead={`${roster.intro[lang]} ${s.teamText(coaches.length)}`}>
+      <figure class="shot"><img {...img('team')} alt={roster.team_photo.alt[lang]} sizes="(max-width: 900px) 90vw, 560px" fetchpriority="high" /></figure>
+    </ClubHero>
+    <section class="sec bone" aria-labelledby="team">
+      <div class="wrap kc-stack">
+        <h2 class="vh" id="team">{s.team}</h2>
+        {groups.map((g) => (
+          <div class="kc-block">
+            <div class="kc-title rv"><h2 class="h2">{g.title}</h2>{'hand' in g ? <p class="hw">{g.hand}</p> : <p class="kc-note" set:html={bidi(lang, g.note)} />}</div>
+            <ul class:list={['c-grid', g.id !== 'main' && 'is-small']}>
+              {g.list.map((c) => (
+                <li class="coach rv">
+                  {shot[c.id] && <img {...img(c.id)} alt={c.photo!.alt?.[lang] ?? c.name[lang]} sizes="(max-width: 599px) 90vw, 320px" loading="lazy" decoding="async" />}
+                  <div class="coach-b">
+                    <h3 class="h3 coach-n">{c.name[lang]}</h3>
+                    {c.role && <p class="role">{c.role[lang]}</p>}
+                    {c.bio && <p class="bio" set:html={bidi(lang, c.bio[lang])} />}
+                    {c.dan_rank && !c.dan_rank.placeholder && <p class="dan" set:html={bidi(lang, c.dan_rank[lang])} />}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         ))}
-      </ul>
+        <p><a class="btn btn-dark" href={`${home}#coaches`}>{s.teamLink} <span class="arrow" aria-hidden="true">→</span></a></p>
+      </div>
     </section>
-    <section aria-labelledby="results">
-      <h2 class="h3" id="results">{s.results}</h2>
-      <dl class="club-facts">
-        {stats.map((x) => <div><dt><bdi dir="ltr">{x.value}</bdi></dt><dd set:html={bidi(lang, x.label[lang])} /></div>)}
-      </dl>
-      <a class="news-back" href={getRelativeLocaleUrl(lang, 'achievements/')}>{s.resultsLink} <span class="arrow" aria-hidden="true">→</span></a>
+    <section class="sec" aria-labelledby="amuta">
+      <div class="wrap kc-amuta">
+        <figure class="shot rv"><Image src={photo(about.photo)} alt={about.alt[lang]} widths={[400, 800]} sizes="(min-width: 700px) 360px, 90vw" /></figure>
+        <div class="kc-amuta-b">
+          <h2 class="h2" id="amuta">{about.title[lang]}</h2>
+          <p class="lead" set:html={bidi(lang, roster.founded_note[lang])} />
+          <ClubFacts lang={lang} class="kc-facts" />
+        </div>
+      </div>
     </section>
-    <section aria-labelledby="story">
-      <h2 class="h3" id="story">{s.story}</h2>
-      <p class="club-empty" set:html={bidi(lang, site.history.intro[lang])} />
-      <a class="news-back" href={getRelativeLocaleUrl(lang, 'history/')}>{s.story} <span class="arrow" aria-hidden="true">→</span></a>
+    <section class="sec bone" aria-labelledby="events">
+      <div class="wrap kc-block">
+        <h2 class="h2" id="events">{s.events}</h2>
+        <ul class="kc-events">
+          {events.map((e) => (
+            <li class="rv">
+              <a href={tournamentPath(lang, e.slug)}><bdi dir="ltr">{e.date.slice(0, 4)}</bdi> <strong>{e.name[lang]}</strong></a>
+              {e.role && <p set:html={bidi(lang, e.role[lang])} />}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+    <section class="sec" aria-labelledby="results">
+      <div class="wrap kc-block">
+        <h2 class="h2" id="results">{s.results}</h2>
+        <StatTiles lang={lang} />
+        <p><a class="btn btn-wa" href={getRelativeLocaleUrl(lang, 'achievements/')}>{s.resultsLink} <span class="arrow" aria-hidden="true">→</span></a></p>
+      </div>
+    </section>
+    <section class="sec blue">
+      <div class="wrap kc-duo">
+        <div>
+          <h2 class="h2">{s.venues}</h2>
+          <p set:html={bidi(lang, s.venuesText(Object.keys(venues).length, cities.join(', ')))} />
+          <a class="btn btn-wa" href={getRelativeLocaleUrl(lang, 'contact/')}>{s.venuesLink} <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+        <div>
+          <h2 class="h2">{s.story}</h2>
+          <p set:html={bidi(lang, site.history.intro[lang])} />
+          <a class="btn btn-dark" href={getRelativeLocaleUrl(lang, 'history/')}>{s.story} <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
     </section>
   </div>
 </Base>

@@ -10,9 +10,9 @@ import Base from '../../layouts/Base.astro';
 import VenueMap from '../../components/VenueMap.astro';
 import JsonLd from '../../components/JsonLd.astro';
 import NewsCards from '../../components/NewsCards.astro';
+import SeasonResults from '../../components/SeasonResults.astro';
 import VideoModal from '../../components/VideoModal.astro';
 import { LANGS, t, type Lang } from '../../i18n/ui';
-import { GA_ID } from '../../lib/analytics';
 import { getPosts } from '../../lib/news';
 import { CHANGES, TODAY, schedules } from '../../lib/changes';
 import { GATE_JS, fillSchedule, renderSchedule } from '../../lib/schedule-changes.mjs';
@@ -26,11 +26,6 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Lang;
 // landing.* are produced by the content generator; regenerate rather than hand-edit
 let body = landing.replaceAll('%BASE%', import.meta.env.BASE_URL);
-for (const l of LANGS) {
-  body = body
-    .replaceAll(`data-l-link="${l}" href="%LANG_${l}%"`, `${l === lang ? 'aria-current="page"' : `data-set-lang="${l}"`} href="${getRelativeLocaleUrl(l)}"`);
-}
-body = body.replace('<!--COOKIES-->', GA_ID ? ` · <button type="button" class="consent-open" data-consent-open>${t(lang, 'cookieSettings')}</button>` : '');
 body = body.replace(/([a-z-]+)-he="([^"]*)" \1-ru="([^"]*)" \1-en="([^"]*)"/g, (_, a, he, ru, en) => `${a}="${{ he, ru, en }[lang]}"`);
 // dated schedule changes go into the markers build.py leaves in the schedule
 const colors = Object.fromEntries([...body.matchAll(/data-c="([a-z-]+)"[^>]*--cc:(#\w+)/g)].map((m) => [m[1], m[2]]));
@@ -39,9 +34,12 @@ body = fillSchedule(body, renderSchedule(CHANGES, lang, TODAY, schedules, venues
 const abs = (path: string) => new URL(path, Astro.site).href;
 const LOCALE = { he: 'he_IL', ru: 'ru_RU', en: 'en_US' };
 // the map is an Astro component, so it is slotted into the generated HTML at a marker
-const [beforeNews, rest] = body.split('<!--NEWS-->');
+const [beforeSeason, afterSeason] = body.split('<!--SEASON-->');
+const [beforeNews, rest] = afterSeason.split('<!--NEWS-->');
 const [beforeMap, afterMap] = rest.split('<!--VENUE_MAP-->');
-const posts = (await getPosts()).filter((p) => p.lang[lang]).slice(0, 3);
+const all = (await getPosts()).filter((p) => p.lang[lang]);
+const posts = all.slice(0, 4);
+const results = all.filter((p) => p.lang[lang].data.medals).slice(0, 4);
 const title = `${site.pages.home.seo[lang]} · ${site.club.name[lang]}`;
 const desc = site.hero.subline[lang];
 // SportsClub alone has no `sport`; that comes from SportsOrganization
@@ -90,6 +88,8 @@ const club = {
     <meta name="twitter:card" content="summary_large_image" />
     <JsonLd data={club} />
   </Fragment>
+  <Fragment set:html={beforeSeason} />
+  <SeasonResults lang={lang} posts={results} />
   <Fragment set:html={beforeNews} />
   <NewsCards lang={lang} posts={posts} h="h3" />
   <p class="more-link"><a class="btn btn-ghost" href={getRelativeLocaleUrl(lang, 'news/')}>{t(lang, 'newsAll')} <span aria-hidden="true">{lang === 'he' ? '←' : '→'}</span></a></p>

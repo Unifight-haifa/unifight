@@ -1,15 +1,22 @@
-/* gallery page; palette from tokens.css; .chip and .news layout come from landing.css and news.css */
-.gal-filter { margin-block: 8px 28px; }
+/* gallery page; hero and layout come from komanda-club.css, .chip from landing.css */
+.gal-filter { margin-block-end: 48px; }
 .gal-filter[hidden], .gal-sec[hidden] { display: none; }
-.gal-sec + .gal-sec { margin-block-start: 48px; }
-.gal-h { color: var(--paper); margin-block-end: 8px; }
-.gal-desc { color: var(--mute); margin-block-end: 16px; }
+.gal-sec + .gal-sec { margin-block-start: clamp(48px, 6vw, 72px); }
+.gal-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-block: 0 20px; }
+.gal-h .h2 { margin: 0; }
+.gal-h .hw { color: var(--gold); font-size: 24px; rotate: -2deg; }
+.gal-desc { color: var(--mute); margin-block: -8px 20px; max-inline-size: 60ch; }
 
-.gal { list-style: none; padding: 0; margin-block-start: 16px; column-count: 2; column-gap: 10px; }
-@media (min-width: 700px) { .gal { column-count: 3; column-gap: 14px; } }
-@media (min-width: 1100px) { .gal { column-count: 4; } }
+/* masonry: every photo keeps its own ratio */
+.gal { list-style: none; margin: 0; padding: 0; column-count: 2; column-gap: 10px; }
+@media (min-width: 800px) { .gal { column-count: 3; column-gap: 14px; } }
 .gal li { break-inside: avoid; margin-block-end: 10px; }
-.gal a { overflow: hidden; display: block; border: 1px solid var(--line); border-radius: var(--r); transition: border-color .2s; }
-.gal a:hover { border-color: var(--gold); }
+@media (min-width: 800px) { .gal li { margin-block-end: 14px; } }
+.gal a { display: block; overflow: hidden; border-radius: var(--r); }
 .gal a:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 2px; }
 .gal img { display: block; inline-size: 100%; block-size: auto; }
+@media (min-width: 700px) { .gal a { border-radius: 22px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .gal a { transition: translate .4s cubic-bezier(.2, 1.5, .4, 1), rotate .4s cubic-bezier(.2, 1.5, .4, 1); }
+  .gal a:hover { translate: 0 -4px; rotate: -1deg; }
+}

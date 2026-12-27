@@ -39,6 +39,12 @@ with sync_playwright() as p:
                     page.wait_for_function("!document.querySelector('.film-v').paused")
                     page.click(".film-pause")
                     assert page.evaluate("document.querySelector('.film-v').paused"), f"{lang}: film still playing after pause"
+                if path == "" and width == 1280:
+                    # desktop has looping decoration, so its pause button must stop every loop
+                    count = "document.getAnimations().filter(a => a.playState === 'running' && a.effect.getTiming().iterations === Infinity).length"
+                    assert page.evaluate(count), f"{lang}: no loops at 1280, the pause check proves nothing"
+                    page.click(".still-btn:visible >> nth=0")
+                    page.wait_for_function(f"{count} === 0", timeout=2000)
                 if path == "news/" and width == 1280:
                     # a news card names its title on click to match the post h1 (cross-document view transition)
                     for card, title in ((".news-card a[data-vt]", ".h3"),):

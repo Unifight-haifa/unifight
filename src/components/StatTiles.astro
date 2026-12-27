@@ -1,0 +1,16 @@
+---
+import type { Lang } from '../i18n/ui';
+import { bidi, published } from '../lib/club-check.mjs';
+import { site } from '../lib/site';
+
+const { lang } = Astro.props as { lang: Lang };
+const stats = published(site.achievements.stats) as { value: string; label: Record<Lang, string> }[];
+---
+<ul class="kc-tiles">
+  {stats.map((s) => (
+    <li class="rv">
+      <strong><bdi dir="ltr">{s.value}</bdi></strong>
+      <span set:html={bidi(lang, s.label[lang])} />
+    </li>
+  ))}
+</ul>
