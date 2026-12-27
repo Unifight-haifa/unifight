@@ -711,11 +711,11 @@ def schedule():
         ses = [(cid, i, x) for cid, sd in SCHEDS.items() for i, x in enumerate(sd["sessions"]) if x["day"] == d]
         for cid, i, s in sorted(ses, key=lambda r: (r[2]["start"], order.index(r[0]))):
             groups.setdefault(s["venue"], []).append(row(cid, i, s))
-        vgs = "".join(f'<section class="vg"><h5 class="vg-h">{t({l: VENUES[k][l] for l in LANGS})}<span class="vg-city">{t(city(VENUES[k]))}</span><a class="vg-go" href="#lead" data-hall="{k}">{t(BR_UI["form"])}</a><a class="vg-go" href="#v-{k}">{t(BR_UI["route"])}</a></h5>'
+        vgs = "".join(f'<section class="vg"><h4 class="vg-h">{t({l: VENUES[k][l] for l in LANGS})}<span class="vg-city">{t(city(VENUES[k]))}</span><a class="vg-go" href="#lead" data-hall="{k}">{t(BR_UI["form"])}</a><a class="vg-go" href="#v-{k}">{t(BR_UI["route"])}</a></h4>'
                       f'<ul class="ses-list">{"".join(rows)}</ul></section>' for k, rows in groups.items())
         name = {l: SC["days"][l][d] for l in LANGS}
         short = {l: DAY_SHORT[l][d] for l in LANGS}
-        days += (f'<section class="day" data-day="{d}"><h4 class="day-h"><span class="day-abbr" aria-hidden="true">{t(short)}</span><span>{t(name)}</span><span class="day-today">{t(U["today"])}</span></h4>'
+        days += (f'<section class="day" data-day="{d}"><h3 class="day-h"><span class="day-abbr" aria-hidden="true">{t(short)}</span><span>{t(name)}</span><span class="day-today">{t(U["today"])}</span></h3>'
                  f'<div class="day-b"><ul class="ses-list ses-xl"><!--SES_X {d}--></ul><div class="vgs">{vgs}</div><p class="day-none">{t(U["none_day"])}</p></div></section>')
     tabs = "".join(f'<button type="button" class="tab" data-tab="{d}" aria-pressed="false">{t({l: DAY_SHORT[l][d] for l in LANGS})}</button>' for d in range(6))
     grades = [(-1, U["all"])] + [(0, {"he": "גן", "ru": "Сад", "en": "KG"})] + [

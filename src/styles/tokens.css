@@ -14,3 +14,5 @@ html[lang=he]{--disp:var(--font-rubik,"Rubik"),system-ui,sans-serif;--body:var(-
 :where(body){margin:0;background:var(--ink);color:var(--paper);font:400 17px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
 :where(a){color:inherit}
 :where(:focus-visible){outline:3px solid var(--gold-2);outline-offset:2px}
+/* keyboard focus must not end up under the sticky header; only while tabbing, so anchor jumps keep their own margin */
+html:has(:focus-visible){scroll-padding-block-start:96px}
