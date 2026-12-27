@@ -105,6 +105,22 @@
 })();
 
 (() => {
+  const btns = document.querySelectorAll('.still-btn');
+  btns.forEach(b => b.addEventListener('click', () => {
+    const on = document.documentElement.classList.toggle('still');
+    btns.forEach(x => x.setAttribute('aria-pressed', on));
+  }));
+  const hero = document.getElementById('top');
+  if (!hero || !matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
+  hero.addEventListener('pointermove', e => {
+    const r = hero.getBoundingClientRect();
+    hero.style.setProperty('--mx', (e.clientX - r.left) / r.width - 0.5);
+    hero.style.setProperty('--my', (e.clientY - r.top) / r.height - 0.5);
+  });
+})();
+
+// lead form, shared by the landing and the contact page
+(() => {
   const f = document.getElementById('lead-f');
   if (!f) return;
   const L = document.documentElement.lang, el = f.elements, done = document.getElementById('lead-done');
@@ -143,20 +159,5 @@
     body.set('phone', tel()); body.set('lang', L); body.set('hall_name', v.hall);
     // Apps Script sends no CORS headers, so the response is opaque; reaching it is the success signal
     fetch(f.dataset.endpoint, { method: 'POST', mode: 'no-cors', body }).then(() => show(false), () => show(true));
-  });
-})();
-
-(() => {
-  const btns = document.querySelectorAll('.still-btn');
-  btns.forEach(b => b.addEventListener('click', () => {
-    const on = document.documentElement.classList.toggle('still');
-    btns.forEach(x => x.setAttribute('aria-pressed', on));
-  }));
-  const hero = document.getElementById('top');
-  if (!hero || !matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
-  hero.addEventListener('pointermove', e => {
-    const r = hero.getBoundingClientRect();
-    hero.style.setProperty('--mx', (e.clientX - r.left) / r.width - 0.5);
-    hero.style.setProperty('--my', (e.clientY - r.top) / r.height - 0.5);
   });
 })();

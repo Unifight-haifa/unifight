@@ -1,19 +1,47 @@
-/* video page; palette from tokens.css; .chip and .news layout come from landing.css and news.css */
-.video-filter { margin-block: 8px 28px; }
+/* video page (hero from komanda-club.css, .chip from landing.css), then the card parts news posts share */
+.video-filter { margin-block-end: 36px; }
 .video-filter[hidden], .video-card[hidden], .video-sec[hidden] { display: none; }
-.video-sec + .video-sec { margin-block-start: 48px; }
-.video-sec-h { color: var(--paper); margin-block-end: 16px; }
+.video-sec + .video-sec { margin-block-start: clamp(48px, 6vw, 72px); }
+/* outranks .kc h2.h2, which zeroes margins */
+.video-sec h2.video-sec-h.h2 { margin: 0 0 20px; }
 
-.video-list { list-style: none; padding: 0; display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
-.video-list.shorts { gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(45%, 200px), 1fr)); }
-.video-card a { overflow: hidden; display: grid; align-content: start; gap: 10px; block-size: 100%; text-decoration: none; background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r); padding-block-end: 18px; transition: border-color .2s; }
-.video-card a:hover { border-color: var(--gold); }
-.video-card a:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 2px; }
-.video-card a > :not(.video-thumb) { margin-inline: 18px; }
-.shorts .video-card a > :not(.video-thumb) { margin-inline: 12px; }
-.video-card time { color: var(--mute); font-size: 15px; }
-.video-title { color: var(--paper); font-size: clamp(18px, 2vw, 22px); line-height: 1.25; }
+.video-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px 20px; }
+.video-card { flex: 1 1 340px; min-inline-size: 0; max-inline-size: calc(50% - 10px); }
+/* a Short keeps its 9:16 file, so it gets a narrow column */
+.video-card.shorts { flex: 0 1 250px; }
+@media (max-width: 759px) { .video-card { max-inline-size: 100%; flex-basis: 100%; } .video-card.shorts { flex: 0 1 250px; } }
+.video-card a { display: grid; gap: 6px; text-decoration: none; border-radius: var(--r-card); }
+.video-card a > .video-thumb { overflow: hidden; border-radius: var(--r-card); margin-block-end: 8px; }
+.video-card a:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 4px; }
+.video-card .video-play { inset: auto; inset-block-end: 16px; inset-inline-start: 16px; margin: 0; inline-size: 56px; block-size: 56px; background: var(--gold); border: 0; }
+.video-card .video-play::after { background: var(--ink); }
+.video-card a:hover .video-play { background: var(--paper); }
+.video-card .video-dur { inset-block-end: 16px; inset-inline-end: 16px; padding: 3px 10px; border-radius: 8px; font-weight: 800; }
+.video-meta { color: var(--mute); font-size: 14px; font-weight: 700; }
+.video-title { margin: 0; color: var(--paper); font-size: clamp(17px, 1.6vw, 19px); font-weight: 800; line-height: 1.3; overflow-wrap: break-word; }
+.video-card a:hover .video-title { color: var(--gold); }
 .shorts .video-title { font-size: 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  .video-card a { transition: translate .5s cubic-bezier(.2, 1.3, .4, 1); }
+  .video-card a:hover { translate: 0 -6px; }
+}
+
+/* the club film */
+.video-card.is-film { max-inline-size: 100%; flex-basis: 100%; }
+.video-card.is-film a { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: 1fr repeat(3, auto) 1fr; column-gap: 32px; padding: 14px; border-radius: var(--r-lg); background: var(--gold); color: var(--ink); }
+.video-card.is-film a > .video-thumb { grid-row: 1 / -1; margin: 0; align-self: center; }
+.video-card.is-film a > :not(.video-thumb) { grid-column: 2; align-self: center; margin: 0; padding-inline-end: 18px; color: var(--ink); }
+.video-card.is-film .video-meta { grid-row: 2; letter-spacing: .08em; text-transform: uppercase; }
+.video-card.is-film .video-title { grid-row: 3; font: 900 clamp(21px, 2.6vw, 34px)/1.15 var(--disp); text-transform: uppercase; }
+.video-card.is-film p { grid-row: 4; font-weight: 500; }
+.video-card.is-film .video-play { inset: 0; margin: auto; inline-size: 76px; block-size: 76px; }
+.video-card.is-film a:focus-visible { outline-color: var(--paper); }
+@media (max-width: 759px) {
+  .video-card.is-film a { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .video-card.is-film a > * { grid-row: auto !important; grid-column: 1 !important; }
+  .video-card.is-film a > :not(.video-thumb) { padding-inline: 8px; }
+  .video-card.is-film .video-play { inline-size: 56px; block-size: 56px; }
+}
 
 .video-thumb { position: relative; display: block; }
 .video-thumb img { inline-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; }

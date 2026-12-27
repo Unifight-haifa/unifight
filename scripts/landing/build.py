@@ -925,7 +925,8 @@ st_sec = st_sec.replace(m[0], 'src="%BASE%_img/triangle-logo.webp"')
 TRIANGLE = kanji(st_sec, "brush")
 
 CSS = (HERE / "night.css").read_text()
-JS = (HERE / "night.js").read_text()
+LEAD_JS = (HERE / "lead.js").read_text()
+JS = (HERE / "night.js").read_text() + "\n" + LEAD_JS
 
 
 
@@ -954,6 +955,9 @@ shots = {c["id"]: portrait(c["photo"]["src"]) for c in COACHES if c.get("photo",
 site_js, n = re.subn(r"  // the real site has one URL.*?\n  }\n", "", JS, count=1, flags=re.S)
 assert n == 1 and "data-set-lang" not in site_js
 (R / "src/generated/landing.js").write_text(site_js)
+# /contact/ draws the same form and runs the same script
+(R / "src/generated/lead.html").write_text(lead_form())
+(R / "src/generated/lead.js").write_text(LEAD_JS)
 (R / "src/styles/landing.css").write_text(CSS + "\n" + st_css)
 print(len(body), "bytes body;", len(set(USED)), "images")
 
