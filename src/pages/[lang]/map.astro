@@ -1,9 +1,14 @@
 ---
 import { i18n } from 'astro:config/client';
+import { getRelativeLocaleUrl } from 'astro:i18n';
 import { site } from '../../lib/site';
 import Base from '../../layouts/Base.astro';
+import ClubHero from '../../components/ClubHero.astro';
 import VenueMap from '../../components/VenueMap.astro';
-import type { Lang } from '../../i18n/ui';
+import { t, type Lang } from '../../i18n/ui';
+import '../../styles/landing.css';
+import '../../styles/komanda-club.css';
+import '../../styles/komanda-rest.css';
 
 export function getStaticPaths() {
   return i18n!.locales.map((lang) => ({ params: { lang } }));
@@ -14,6 +19,11 @@ const title = site.pages.map.title[lang];
 const description = site.pages.map.desc[lang];
 ---
 <Base lang={lang} title={title} description={description} noindex>
-  <h1>{title}</h1>
-  <VenueMap lang={lang} />
+  <div class="kc kr kom">
+    <ClubHero lang={lang} kanji="連絡" sticker={site.nav.find((n) => n.id === 'branches')![lang]} title={title} lead={description} />
+    <div class="wrap">
+      <div class="kr-map"><VenueMap lang={lang} /></div>
+      <p class="kc-actions"><a class="btn btn-ghost" href={getRelativeLocaleUrl(lang, 'contact/')}>{t(lang, 'contact')}</a></p>
+    </div>
+  </div>
 </Base>

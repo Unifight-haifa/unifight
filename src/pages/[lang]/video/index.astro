@@ -4,7 +4,7 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import videos from '../../../../content/videos.json';
 import { site } from '../../../lib/site';
 import Base from '../../../layouts/Base.astro';
-import PageKanji from '../../../components/PageKanji.astro';
+import ClubHero from '../../../components/ClubHero.astro';
 import JsonLd from '../../../components/JsonLd.astro';
 import VideoLink from '../../../components/VideoLink.astro';
 import VideoModal from '../../../components/VideoModal.astro';
@@ -12,7 +12,9 @@ import { LANGS, t, type Lang } from '../../../i18n/ui';
 import { fmtDate } from '../../../lib/news';
 import { PLAYLISTS } from '../../../lib/videos-check.mjs';
 import '../../../styles/landing.css';
-import '../../../styles/news.css';
+import '../../../styles/komanda-club.css';
+import '../../../styles/komanda-rest.css';
+import '../../../styles/video.css';
 
 export function getStaticPaths() {
   return i18n!.locales.map((lang) => ({ params: { lang } }));
@@ -23,16 +25,22 @@ const s = {
   he: {
     all: 'הכול',
     filter: 'סינון לפי נושא',
+    head: 'לחצו פליי. זה אנחנו',
+    hand: (n: number) => `סרטונים ב־YouTube: ${n}`,
     playlists: { promo: 'צילומי המועדון', coaches: 'מאמנים', competitions: 'תחרויות', camps: 'מחנות אימונים', training: 'אימונים', events: 'אירועים' },
   },
   ru: {
     all: 'Все',
     filter: 'Фильтр по теме',
+    head: 'Включай. Это мы',
+    hand: (n: number) => `Роликов на YouTube: ${n}`,
     playlists: { promo: 'Промо-съёмки клуба', coaches: 'Тренера', competitions: 'Соревнования', camps: 'Сборы', training: 'Тренировки', events: 'События' },
   },
   en: {
     all: 'All',
     filter: 'Filter by topic',
+    head: 'Press play. This is us',
+    hand: (n: number) => `${n} videos on YouTube`,
     playlists: { promo: 'Club promo footage', coaches: 'Coaches', competitions: 'Competitions', camps: 'Training camps', training: 'Training', events: 'Events' },
   },
 }[lang];
@@ -45,8 +53,10 @@ const url = abs(getRelativeLocaleUrl(lang, 'video/'));
 const title = `${meta.title[lang]} · ${t(lang, 'siteName')}`;
 const LOCALE = { he: 'he_IL', ru: 'ru_RU', en: 'en_US' };
 const list = ([...videos] as Video[]).sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
-const groups = [list.filter((v) => v.kind !== 'short'), list.filter((v) => v.kind === 'short')];
 const present = PLAYLISTS.filter((p) => list.some((v) => v.playlist === p)) as (keyof typeof s.playlists)[];
+// the film leads the page and is left out of its own group
+const film = list.find((v) => v.id === site.film.video);
+const groups = present.map((p) => ({ id: p, videos: list.filter((v) => v.playlist === p && v !== film) })).filter((g) => g.videos.length > 0);
 const thumb = (v: Video) => `${base}videos/${v.thumb}`;
 const ld = {
   '@context': 'https://schema.org',
@@ -78,28 +88,42 @@ const ld = {
     <meta name="twitter:card" content="summary_large_image" />
     <JsonLd data={ld} />
   </Fragment>
-  <div class="news">
-    <PageKanji lang={lang} word="動画" />
-    <h1 class="h2">{meta.title[lang]}</h1>
-    <div class="chips video-filter" role="group" aria-label={s.filter} data-video-filter hidden>
-      <button type="button" class="chip" data-filter="" aria-pressed="true">{s.all}</button>
-      {present.map((p) => <button type="button" class="chip" data-filter={p} aria-pressed="false">{s.playlists[p]}</button>)}
-    </div>
-    {groups.map((g, i) => g.length > 0 && (
-      <section class="video-sec" aria-labelledby={i ? 'shorts' : undefined}>
-        {i === 1 && <h2 class="h3 video-sec-h" id="shorts" lang="en">Shorts</h2>}
-        <ul class:list={['video-list', { shorts: i === 1 }]}>
-          {g.map((v) => (
-            <li class="video-card" data-playlist={v.playlist}>
-              <VideoLink v={v} title={v.title[lang]}>
-                <time datetime={v.date}>{fmtDate(new Date(v.date), lang)}</time>
-                {i === 1 ? <h3 class="video-title">{v.title[lang]}</h3> : <h2 class="video-title">{v.title[lang]}</h2>}
+  <div class="kc kr kom">
+    <ClubHero lang={lang} kanji="動画" sticker={meta.title[lang]} title={s.head} hand={s.hand(list.length)} lead={meta.desc[lang]} />
+    <div class="wrap">
+      <div class="chips video-filter" role="group" aria-label={s.filter} data-video-filter hidden>
+        <button type="button" class="chip" data-filter="" aria-pressed="true">{s.all}</button>
+        {present.map((p) => <button type="button" class="chip" data-filter={p} aria-pressed="false">{s.playlists[p]}</button>)}
+      </div>
+      {film && (
+        <section class="video-sec" aria-label={site.film.title[lang]}>
+          <ul class="video-list">
+            <li class="video-card is-film" data-playlist={film.playlist}>
+              <VideoLink v={film} title={film.title[lang]}>
+                <span class="video-meta">{site.film.title[lang]}</span>
+                <h2 class="video-title">{film.title[lang]}</h2>
+                <p>{site.film.intro[lang]}</p>
               </VideoLink>
             </li>
-          ))}
-        </ul>
-      </section>
-    ))}
+          </ul>
+        </section>
+      )}
+      {groups.map((g) => (
+        <section class="video-sec" aria-labelledby={`pl-${g.id}`}>
+          <h2 class="h2 video-sec-h" id={`pl-${g.id}`}>{s.playlists[g.id]}</h2>
+          <ul class="video-list">
+            {g.videos.map((v) => (
+              <li class:list={['video-card', { shorts: v.kind === 'short' }]} data-playlist={v.playlist}>
+                <VideoLink v={v} title={v.title[lang]}>
+                  <h3 class="video-title">{v.title[lang]}</h3>
+                  <span class="video-meta"><time datetime={v.date}>{fmtDate(new Date(v.date), lang)}</time>{v.kind === 'short' && <span lang="en"> · Shorts</span>}</span>
+                </VideoLink>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
   </div>
   <VideoModal lang={lang} />
   <script is:inline>

@@ -3,7 +3,7 @@ import PageKanji from './PageKanji.astro';
 import type { Lang } from '../i18n/ui';
 import { bidi } from '../lib/club-check.mjs';
 
-// top band of the about, history and achievements pages; the slot takes a tilted photo
+// top band of the inner pages; the slot takes a tilted photo or the page's actions
 interface Props {
   lang: Lang;
   sticker: string;
@@ -12,11 +12,11 @@ interface Props {
   hand?: string;
   kanji: string;
   defs?: boolean;
-  tone?: 'ink' | 'blue';
+  tone?: 'ink' | 'blue' | 'yellow';
 }
 const { lang, sticker, title, lead, hand, kanji, defs, tone = 'ink' } = Astro.props;
 ---
-<div class:list={['kc-hero', tone === 'blue' && 'blue']}>
+<div class:list={['kc-hero', tone !== 'ink' && tone]}>
   <PageKanji lang={lang} word={kanji} label={false} defs={defs} />
   <div class="wrap">
     <div class="kc-head">

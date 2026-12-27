@@ -4,17 +4,19 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import { phone, site } from '../../../lib/site';
 import venues from '../../../../content/venues.json';
 import Base from '../../../layouts/Base.astro';
-import PageKanji from '../../../components/PageKanji.astro';
+import ClubHero from '../../../components/ClubHero.astro';
 import PageHead from '../../../components/PageHead.astro';
 import JsonLd from '../../../components/JsonLd.astro';
 import VenueMap from '../../../components/VenueMap.astro';
+import leadForm from '../../../generated/lead.html?raw';
+import leadJs from '../../../generated/lead.js?raw';
 import { t, type Lang } from '../../../i18n/ui';
 import { schedule } from '../../../lib/club';
 import { schedules } from '../../../lib/changes';
 import { bidi } from '../../../lib/club-check.mjs';
 import '../../../styles/landing.css';
-import '../../../styles/news.css';
-import '../../../styles/club.css';
+import '../../../styles/komanda-club.css';
+import '../../../styles/komanda-rest.css';
 
 export function getStaticPaths() {
   return i18n!.locales.map((lang) => ({ params: { lang } }));
@@ -32,7 +34,7 @@ const s = {
     firstLink: 'האימון הראשון',
     days: 'ימי אימון',
     links: ['Google Maps', 'Waze', 'תחבורה ציבורית'],
-    amuta: 'העמותה',
+    apply: 'פנייה',
   },
   ru: {
     msg: 'Здравствуйте! У меня вопрос о тренировках в «Юнифайт».',
@@ -44,7 +46,7 @@ const s = {
     firstLink: 'Первая тренировка',
     days: 'Дни тренировок',
     links: ['Google Maps', 'Waze', 'Общественный транспорт'],
-    amuta: 'Амута',
+    apply: 'Заявка',
   },
   en: {
     msg: 'Hi! I have a question about training at Unifight.',
@@ -56,13 +58,14 @@ const s = {
     firstLink: 'Your first training',
     days: 'Training days',
     links: ['Google Maps', 'Waze', 'Public transport'],
-    amuta: 'The association',
+    apply: 'Sign-up',
   },
 }[lang];
 const meta = site.pages.contact;
 
 const co = site.contact;
-const heading = site.nav.find((n) => n.id === 'contact')![lang];
+const nav = (id: string) => site.nav.find((n) => n.id === id)![lang];
+const heading = nav('contact');
 const title = `${meta.seo[lang]} · ${t(lang, 'siteName')}`;
 const wa = `${phone.wa}?text=${encodeURIComponent(s.msg)}`;
 const social = co.social.filter((x) => !('placeholder' in x) && x.url);
@@ -82,6 +85,12 @@ const places = Object.entries(venues).map(([id, v]) => {
     ],
   };
 });
+// same substitutions the home page applies to the generated HTML
+const form = leadForm
+  .replaceAll('%BASE%', import.meta.env.BASE_URL)
+  .replace(/([a-z-]+)-he="([^"]*)" \1-ru="([^"]*)" \1-en="([^"]*)"/g, (_, a, he, ru, en) => `${a}="${{ he, ru, en }[lang]}"`)
+  .replace('<h3 class="h3">', `<p class="stick">${s.apply}</p><h2 class="h3">`)
+  .replace('</h3>', '</h2>');
 const abs = (p: string) => new URL(p, Astro.site).href;
 const ld = {
   '@context': 'https://schema.org',
@@ -102,60 +111,62 @@ const ld = {
     <PageHead lang={lang} path="contact/" title={title} desc={meta.desc[lang]} />
     <JsonLd data={ld} />
   </Fragment>
-  <div class="news club">
-    <PageKanji lang={lang} word="連絡" />
-    <h1 class="h2">{heading}</h1>
-    <p class="lead" set:html={bidi(lang, co.text[lang])} />
-    <section class="club-join" aria-label={co.whatsapp_cta.label[lang]}>
-      <div class="wa-row">
-        <a class="btn btn-wa" href={wa} target="_blank" rel="noopener" data-ga="whatsapp_click" data-ga-placement="contact_page">{co.whatsapp_cta.label[lang]}</a>
-        <a class="wa-num" href={`tel:${phone.tel}`} data-ga="phone_click" data-ga-placement="contact_page"><bdi dir="ltr">{phone.display}</bdi></a>
-      </div>
-      <dl class="club-facts">
-        <div>
-          <dt>{s.phones}</dt>
+  <div class="kc kr kom kr-contact">
+    <ClubHero lang={lang} kanji="連絡" tone="yellow" sticker={heading} title={co.title[lang]} lead={co.text[lang]}>
+      <div class="kr-reach" role="group" aria-label={co.whatsapp_cta.label[lang]}>
+        <a class="btn btn-dark" href={wa} target="_blank" rel="noopener" data-ga="whatsapp_click" data-ga-placement="contact_page">{co.whatsapp_cta.label[lang]} <span aria-hidden="true">{lang === 'he' ? '←' : '→'}</span></a>
+        <ul aria-label={s.phones}>
           {co.phones.map((p) => (
-            <dd>{p.name[lang]}: <a href={`tel:${p.tel}`} data-ga="phone_click" data-ga-placement="contact_page"><bdi dir="ltr">{p.phone}</bdi></a></dd>
+            <li><a class="kr-line" href={`tel:${p.tel}`} data-ga="phone_click" data-ga-placement="contact_page"><bdi dir="ltr">{p.phone}</bdi><small>{p.name[lang]}</small></a></li>
           ))}
-        </div>
-        <div>
-          <dt>{s.email}</dt>
-          <dd><a href={`mailto:${co.email.value}`}><bdi dir="ltr">{co.email.value}</bdi></a></dd>
-        </div>
-        <div>
-          <dt>{s.social}</dt>
+        </ul>
+        <a class="kr-line" href={`mailto:${co.email.value}`} aria-label={`${s.email}: ${co.email.value}`}><bdi dir="ltr">{co.email.value}</bdi></a>
+        <ul class="kr-social" aria-label={s.social}>
           {social.map((x) => (
-            <dd><a href={x.url} target="_blank" rel="noopener" data-ga="social_click" data-ga-network={x.id}><bdi dir="ltr">{'handle' in x ? `${x.label} ${x.handle}` : x.label}</bdi></a></dd>
+            <li><a href={x.url} target="_blank" rel="noopener" data-ga="social_click" data-ga-network={x.id}><bdi dir="ltr">{'handle' in x ? `${x.label} · ${x.handle}` : x.label}</bdi></a></li>
           ))}
+        </ul>
+      </div>
+    </ClubHero>
+    <div class="sec bone kr-apply">
+      <div class="wrap" set:html={form} />
+    </div>
+    <section class="sec" aria-labelledby="venues">
+      <div class="wrap">
+        <div class="sh">
+          <p class="stick">{nav('branches')}</p>
+          <h2 class="h2" id="venues">{site.branches.title[lang]}</h2>
         </div>
-      </dl>
+        <ul class="kr-venues">
+          {places.map((v, n) => (
+            <li>
+              <b aria-hidden="true">{n + 1}</b>
+              <div>
+                <h3><a href={`${getRelativeLocaleUrl(lang)}venues/${v.id}/`}>{v.name}</a></h3>
+                <p set:html={bidi(lang, v.address)} />
+                {v.days && <p>{s.days}: {v.days}</p>}
+                <span class="kr-route">
+                  {v.links.map((href, i) => (
+                    <a href={href} target="_blank" rel="noopener" data-ga="map_open" data-ga-venue={v.id} data-ga-provider={PROVIDERS[i]}>{s.links[i]}</a>
+                  ))}
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div class="kr-map"><VenueMap lang={lang} /></div>
+        <p class="kr-small"><span set:html={bidi(lang, site.footer.legal[lang])} />, <span set:html={bidi(lang, site.footer.amuta_number[lang])} /></p>
+      </div>
     </section>
-    <section aria-labelledby="first">
-      <h2 class="h3" id="first">{s.first}</h2>
-      <p class="club-empty">{s.firstText}</p>
-      <a class="news-back" href={`${getRelativeLocaleUrl(lang)}#first-class`}>{s.firstLink} <span class="arrow" aria-hidden="true">→</span></a>
-    </section>
-    <section aria-labelledby="venues">
-      <h2 class="h3" id="venues">{site.branches.title[lang]}</h2>
-      <ul class="club-slots">
-        {places.map((v) => (
-          <li>
-            <strong>{v.name}</strong>
-            <span set:html={bidi(lang, v.address)} />
-            <span>{s.days}: {v.days}</span>
-            <span class="club-links">
-              {v.links.map((href, i) => (
-                <a href={href} target="_blank" rel="noopener" data-ga="map_open" data-ga-venue={v.id} data-ga-provider={PROVIDERS[i]}>{s.links[i]}</a>
-              ))}
-            </span>
-          </li>
-        ))}
-      </ul>
-      <div class="club-map"><VenueMap lang={lang} /></div>
-    </section>
-    <section aria-labelledby="amuta">
-      <h2 class="h3" id="amuta">{s.amuta}</h2>
-      <p class="club-empty"><span set:html={bidi(lang, site.footer.legal[lang])} />, <span set:html={bidi(lang, site.footer.amuta_number[lang])} /></p>
+    <section class="sec blue" aria-labelledby="first">
+      <div class="wrap kc-duo">
+        <div>
+          <h2 class="h2" id="first">{s.first}</h2>
+          <p>{s.firstText}</p>
+          <a class="btn btn-wa" href={`${getRelativeLocaleUrl(lang)}#first-class`}>{s.firstLink} <span aria-hidden="true">{lang === 'he' ? '←' : '→'}</span></a>
+        </div>
+      </div>
     </section>
   </div>
+  <script is:inline set:html={leadJs} />
 </Base>
