@@ -10,7 +10,7 @@ import NewsResults from '../../../components/NewsResults.astro';
 import NewsStats from '../../../components/NewsStats.astro';
 import VideoLink from '../../../components/VideoLink.astro';
 import VideoModal from '../../../components/VideoModal.astro';
-import { LANGS, t, type Lang } from '../../../i18n/ui';
+import { LANGS, pageTitle, t, type Lang } from '../../../i18n/ui';
 import { authorName, fmtDate, getPosts, ogCover, postPath, type Post } from '../../../lib/news';
 import videos from '../../../../content/videos.json';
 import '../../../styles/landing.css';
@@ -62,7 +62,7 @@ const share = [
   ['Telegram', `https://t.me/share/url?url=${e(url)}&text=${e(d.title)}`, 'M21.6 4.2 2.9 11.4c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.8-1.3-1.5ZM9.5 14.2l9-5.7c.4-.3.8-.1.5.2l-7.6 6.9-.3 3.2-1.6-4.6Z'],
 ];
 ---
-<Base lang={lang} title={`${d.title} · ${t(lang, 'siteName')}`}>
+<Base lang={lang} title={pageTitle(d.seo_title ?? d.title, lang)}>
   <Fragment slot="head">
     <meta name="description" content={d.summary} />
     <link rel="canonical" href={url} />

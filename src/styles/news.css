@@ -154,6 +154,8 @@ html[lang=he] .pd-h { letter-spacing: 0; }
 
 /* gallery stage: full-bleed strip, the centred photo full size and its neighbours peeking */
 .gs { margin-block: 72px 0; --sw: 76vw; }
+/* 44px targets don't fit between the arrows on a phone, so the dots take their own row */
+@media (max-width: 699.98px) { .gs-nav { flex-wrap: wrap; row-gap: 0; } .gs-dots { order: -1; flex-basis: 100%; } }
 @media (min-width: 700px) { .gs { --sw: min(380px, 30vw); } }
 .gs-track { list-style: none; margin: 0; display: flex; align-items: center; gap: clamp(14px, 2vw, 26px); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding-block: 24px; padding-inline: calc(50% - var(--sw) / 2); }
 .gs-track::-webkit-scrollbar { display: none; }
@@ -174,9 +176,8 @@ html[lang=he] .pd-h { letter-spacing: 0; }
 .gs-btn:hover { background: var(--gold); color: var(--ink); }
 .gs-dots { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
 .gs-dots:dir(rtl) { direction: rtl; }
-.gs-dot { display: grid; place-items: center; inline-size: 24px; block-size: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
+.gs-dot { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
 .gs-dot::before { content: ""; inline-size: 7px; block-size: 7px; border-radius: 999px; background: rgb(246 244 238 / .28); transition: inline-size .3s, background .3s; }
-.gs-dot[aria-current="true"] { inline-size: 32px; }
 .gs-dot[aria-current="true"]::before { inline-size: 22px; background: var(--gold); }
 .gs-n { margin-block-start: 4px; text-align: center; color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .gs-track { scroll-behavior: auto; } .gs-slide, .rh-frame img { transition: none; } }

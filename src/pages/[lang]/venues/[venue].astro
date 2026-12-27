@@ -6,7 +6,7 @@ import JsonLd from '../../../components/JsonLd.astro';
 import VenueMap from '../../../components/VenueMap.astro';
 import { LANGS, t, type Lang } from '../../../i18n/ui';
 import { phone } from '../../../lib/site';
-import { schedules, venues } from '../../../lib/changes';
+import { openingHours, schedules, venues } from '../../../lib/changes';
 import { gradeLabel } from '../../../lib/schedule-changes.mjs';
 import geo from '../../../../content/venues-geo.json';
 import kickers from '../../../../content/kickers.json';
@@ -118,6 +118,7 @@ const ld = {
   telephone: phone.ld,
   address: { '@type': 'PostalAddress', streetAddress, addressLocality: city, addressCountry: 'IL' },
   ...(g ? { geo: { '@type': 'GeoCoordinates', latitude: g.lat, longitude: g.lng } } : {}),
+  openingHoursSpecification: openingHours(id),
   parentOrganization: { '@id': abs(`${import.meta.env.BASE_URL}#club`) },
 };
 ---

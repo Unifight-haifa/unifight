@@ -16,6 +16,10 @@ export const GET: APIRoute = async ({ site }) => {
     if (!path) alts.push(`<xhtml:link rel="alternate" hreflang="x-default" href="${abs(import.meta.env.BASE_URL)}"/>`);
     return LANGS.map((l) => `<url><loc>${abs(getRelativeLocaleUrl(l, path))}</loc>${alts.join('')}</url>`);
   });
+  // the bare domain is the x-default language picker, outside the locales
+  const root = abs(import.meta.env.BASE_URL);
+  const rootAlts = LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${abs(getRelativeLocaleUrl(l))}"/>`);
+  urls.unshift(`<url><loc>${root}</loc>${rootAlts.join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${root}"/></url>`);
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
   return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
 };

@@ -111,3 +111,9 @@ export const ui = {
 };
 
 export const t = (l: Lang, k: keyof typeof ui.he) => ui[l][k];
+
+// search results cut titles at about 65 characters, so the club name goes first
+export const pageTitle = (name: string, l: Lang) => {
+  const full = `${name} · ${t(l, 'siteName')}`;
+  return full.length > 65 ? name : full;
+};

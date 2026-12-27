@@ -2,9 +2,10 @@
 import { i18n } from 'astro:config/client';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import Base from '../../../layouts/Base.astro';
+import PageHead from '../../../components/PageHead.astro';
 import PageKanji from '../../../components/PageKanji.astro';
 import NewsCards from '../../../components/NewsCards.astro';
-import { LANGS, t, type Lang } from '../../../i18n/ui';
+import { t, type Lang } from '../../../i18n/ui';
 import { getPosts } from '../../../lib/news';
 import '../../../styles/landing.css';
 import '../../../styles/news.css';
@@ -15,21 +16,21 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang as Lang;
 const posts = await getPosts();
-const abs = (path: string) => new URL(path, Astro.site).href;
+// not getRelativeLocaleUrl(lang, 'news/rss.xml'): it appends a slash, a 404
+const rss = `${getRelativeLocaleUrl(lang)}news/rss.xml`;
 const title = `${t(lang, 'newsTitle')} · ${t(lang, 'siteName')}`;
 ---
 <Base lang={lang} title={title} description={t(lang, 'newsDesc')}>
   <Fragment slot="head">
-    <link rel="canonical" href={abs(getRelativeLocaleUrl(lang, 'news/'))} />
-    {LANGS.map((l) => <link rel="alternate" hreflang={l} href={abs(getRelativeLocaleUrl(l, 'news/'))} />)}
-    <link rel="alternate" type="application/rss+xml" title={title} href={getRelativeLocaleUrl(lang, 'news/rss.xml')} />
+    <PageHead lang={lang} path="news/" title={title} desc={t(lang, 'newsDesc')} />
+    <link rel="alternate" type="application/rss+xml" title={title} href={rss} />
   </Fragment>
   <div class="news np">
     <div class="np-hero">
       <PageKanji lang={lang} word="近況" />
       <h1 class="h2 ln"><span>{t(lang, 'newsHeadline')}</span></h1>
       <p class="np-lead rise">{t(lang, 'newsDesc')}</p>
-      <a class="hw rise" href={getRelativeLocaleUrl(lang, 'news/rss.xml')}>{t(lang, 'newsNote')}</a>
+      <a class="hw rise" href={rss}>{t(lang, 'newsNote')}</a>
     </div>
     <NewsCards lang={lang} posts={posts} more={t(lang, 'newsMore')} />
   </div>

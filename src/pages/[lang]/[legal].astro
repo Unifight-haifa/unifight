@@ -2,7 +2,8 @@
 import { i18n } from 'astro:config/client';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import Base from '../../layouts/Base.astro';
-import { LANGS, t, type Lang } from '../../i18n/ui';
+import PageHead from '../../components/PageHead.astro';
+import { t, type Lang } from '../../i18n/ui';
 import '../../styles/landing.css';
 import '../../styles/komanda-club.css';
 import '../../styles/komanda-rest.css';
@@ -23,12 +24,11 @@ const s = {
   ru: { sticker: 'Юридическое', toc: 'Содержание' },
   en: { sticker: 'Legal', toc: 'Contents' },
 }[lang];
-const abs = (path: string) => new URL(path, Astro.site).href;
+const title = `${frontmatter.title} · ${t(lang, 'siteName')}`;
 ---
-<Base lang={lang} title={`${frontmatter.title} · ${t(lang, 'siteName')}`} description={frontmatter.description}>
+<Base lang={lang} title={title} description={frontmatter.description}>
   <Fragment slot="head">
-    <link rel="canonical" href={abs(getRelativeLocaleUrl(lang, `${legal}/`))} />
-    {LANGS.map((l) => <link rel="alternate" hreflang={l} href={abs(getRelativeLocaleUrl(l, `${legal}/`))} />)}
+    <PageHead lang={lang} path={`${legal}/`} title={title} desc={frontmatter.description} />
   </Fragment>
   <div class="kc kr kom kr-legal">
     <div class="sec bone">

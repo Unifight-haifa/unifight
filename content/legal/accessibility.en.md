@@ -3,7 +3,7 @@ title: Accessibility statement
 description: How accessible the Unifight Haifa website is, the known gaps, and how to contact us.
 ---
 
-Last updated: 18 October 2026
+Last updated: 27 December 2026
 
 Unifight Haifa wants everyone, including people with disabilities, to be able to use this website. We follow the Equal Rights for Persons with Disabilities (Service Accessibility Adjustments) Regulations, 5773-2013, and aim to meet Israeli Standard IS 5568, which is based on the international WCAG 2.0 guidelines, at level AA.
 
@@ -11,7 +11,7 @@ Unifight Haifa wants everyone, including people with disabilities, to be able to
 
 The site partially conforms to IS 5568 at level AA: apart from the gaps listed below, we know of no failures of the level AA requirements.
 
-On 18 October 2026 we audited every type of page ourselves, in all three languages, on a phone-sized and a desktop screen. We used the automated checkers axe-core and Lighthouse against WCAG 2.0 and 2.1 at level AA, and checked by hand: keyboard-only use, the structure a screen reader sees, colour contrast, zoom up to 400%, extra text spacing and reduced motion. We fixed what we found and added an automated accessibility check to the site's tests. The site has not yet been audited by an independent accessibility expert.
+On 27 December 2026 we audited every type of page ourselves, in all three languages, on a phone-sized and a desktop screen. We used the automated checker axe-core against WCAG 2.0 and 2.1 at level AA, and checked keyboard-only use, zoom up to 400% and reduced motion. We fixed what we found and added an automated accessibility check to the site's tests. The site has not yet been audited by an independent accessibility expert.
 
 ## What we have done
 

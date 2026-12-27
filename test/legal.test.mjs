@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 const page = (l, p) => new URL(`../dist/${l}/${p}/index.html`, import.meta.url);
 const updated = {
   privacy: { he: 'עדכון אחרון: 29 באוקטובר 2026', ru: 'Последнее обновление: 29 октября 2026 г.', en: 'Last updated: 29 October 2026' },
-  accessibility: { he: 'עדכון אחרון: 18 באוקטובר 2026', ru: 'Последнее обновление: 18 октября 2026 г.', en: 'Last updated: 18 October 2026' },
+  accessibility: { he: 'עדכון אחרון: 27 בדצמבר 2026', ru: 'Последнее обновление: 27 декабря 2026 г.', en: 'Last updated: 27 December 2026' },
 };
 
 for (const p of ['privacy', 'accessibility']) {

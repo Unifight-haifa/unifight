@@ -1,10 +1,12 @@
 ---
 title: "Haifa back on the national judo map: Unifight Haifa takes first place at the Israeli Cadet Championship!"
 summary: "8 medals, 19 placings and first place in the club rankings: a strong result for the Haifa club at the Israeli U17 Championship."
+seo_title: "Unifight Haifa wins the Israeli Cadet Championship"
 date: 2026-12-09
 author: ilana-kratysh
 cover: cover.jpg
 cover_alt: "The club's coaching team on the mat"
+hero: { eyebrow: "Israeli Cadet Championship", rank: "#1", headline: "First place in Israel", subline: "in the club rankings" }
 medals: { gold: 3, silver: 2, bronze: 3, note: "seven 5th places and four 7th places" }
 ---
 

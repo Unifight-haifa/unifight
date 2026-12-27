@@ -61,16 +61,10 @@ The athletes are coached by Alexander Kratysh, Natanel Zhurovel, Lavi Tamir and 
 
 "This was an excellent year for our club. I'm very proud of the results we achieved in every age group. They come from long, hard work by the athletes and the coaching staff. We took a big step forward this year, but we still have plenty of goals ahead. Now we look forward, to keep improving and to results on the international stage."
 
-## Champions without a training centre
-
-The club did all this without a training centre of its own: the athletes still train in halls that don't match their level. What keeps the club at the top is a professional training programme, solid support around the athletes and a dedicated staff.
-
 **Ilana Kratysh, club chair:**
 
 "It's a great source of pride and a huge privilege to make dreams come true and share the moments of victory with our athletes. The results in every age group, and the wide margin in the club ranking at the senior championship, show that we've found a winning formula for raising champions."
 
 The next step is international competition, and the main obstacle there is money: flights, training camps and competitions abroad are expensive. Alongside elite sport, the club works with children and teenagers from low-income families, because every child deserves an equal chance.
-
-> "We've already shown that we can raise champions even with limited means. Imagine how far we could go with proper support and proper conditions."
 
 If you'd like to help our athletes go further, get in touch with us.
