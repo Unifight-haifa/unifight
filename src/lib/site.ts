@@ -14,3 +14,7 @@ const p0 = contact.phones[0];
 const local = p0.phone.replace(/^0/, '');
 if (p0.tel.replace(/\D/g, '') !== `972${local.replace(/\D/g, '')}`) throw new Error(`content/site/contact.json: phones[0] phone ${p0.phone} and tel ${p0.tel} disagree`);
 export const phone = { tel: p0.tel, display: p0.phone, wa: `https://wa.me/${p0.tel.replace(/\D/g, '')}`, ld: `+972-${local}` };
+
+/** The club chat with the free-trial message, naming the hall when one is given. */
+export const trialHref = (lang: 'he' | 'ru' | 'en', hall?: string) =>
+  `${phone.wa}?text=${encodeURIComponent(base.kids.first_class.cta.message[lang] + (hall ? ` ${ui.lead.hall[lang]}: ${hall}` : ''))}`;

@@ -121,6 +121,7 @@
   },
   {
    "id": "branches",
+   "href": "contact/#venues",
    "he": "איפה מתאמנים",
    "ru": "Где тренируемся",
    "en": "Locations"
@@ -197,7 +198,7 @@
  "kids": {
   "title": {
    "he": "למה ג׳ודו זו בחירה חכמה לילד שלכם",
-   "ru": "Почему дзюдо — умный выбор для вашего ребёнка",
+   "ru": "Почему дзюдо — умный выбор для твоего ребёнка",
    "en": "Why judo is a smart choice for your child"
   },
   "intro": {
@@ -298,27 +299,27 @@
     "en": "Your first training"
    },
    "who": {
-    "he": "ילדים מגיל הגן, נוער ומבוגרים. לא צריך ניסיון — פשוט באים.",
-    "ru": "Дети с детсадовского возраста, подростки и взрослые. Опыт не нужен — просто приходите.",
-    "en": "Kids from kindergarten age, teens and adults. No experience needed, just come."
+    "he": "אימון הניסיון הראשון חינם. ילדים מגיל הגן, נוער ומבוגרים. לא צריך ניסיון — פשוט באים.",
+    "ru": "Первая пробная тренировка бесплатна. Дети с детсадовского возраста, подростки и взрослые. Опыт не нужен — просто приходи.",
+    "en": "Your first trial class is free. Kids from kindergarten age, teens and adults. No experience needed, just come."
    },
    "steps": [
     {
      "title": {
       "he": "כתבו לנו בוואטסאפ",
-      "ru": "Напишите в WhatsApp",
+      "ru": "Напиши в WhatsApp",
       "en": "Message us on WhatsApp"
      },
      "text": {
       "he": "ספרו גיל ושכונה, ונציע קבוצה מתאימה.",
-      "ru": "Расскажите возраст и район — подскажем группу.",
+      "ru": "Расскажи возраст и район — подскажем группу.",
       "en": "Tell us the age and area, and we'll suggest a group."
      }
     },
     {
      "title": {
       "he": "בחרו קבוצה ומקום",
-      "ru": "Выберите группу и зал",
+      "ru": "Выбери группу и зал",
       "en": "Pick a group and venue"
      },
      "text": {
@@ -331,12 +332,12 @@
     {
      "title": {
       "he": "הגיעו 10 דקות לפני",
-      "ru": "Приходите за 10 минут",
+      "ru": "Приходи за 10 минут",
       "en": "Come 10 minutes early"
      },
      "text": {
       "he": "יש זמן להחליף בגדים ולהכיר את המאמן.",
-      "ru": "Успеете переодеться и познакомиться с тренером.",
+      "ru": "Успеешь переодеться и познакомиться с тренером.",
       "en": "Time to change and meet the coach."
      }
     },
@@ -382,7 +383,7 @@
    ],
    "expect_title": {
     "he": "למה לצפות",
-    "ru": "Что вас ждёт",
+    "ru": "Что тебя ждёт",
     "en": "What to expect"
    },
    "expect": [
@@ -438,14 +439,14 @@
     }
    ],
    "cta": {
-    "he": "קבעו אימון ראשון בוואטסאפ",
-    "ru": "Записаться на первую тренировку в WhatsApp",
-    "en": "Book a first class on WhatsApp",
+    "he": "קבעו אימון ניסיון חינם בוואטסאפ",
+    "ru": "Записаться на бесплатную пробную тренировку в WhatsApp",
+    "en": "Book a free trial class on WhatsApp",
     "href": "#contact",
     "message": {
-     "he": "שלום! אשמח לקבוע אימון ראשון ביוניפייט.",
-     "ru": "Здравствуйте! Хотим записаться на первую тренировку в «Юнифайт».",
-     "en": "Hi! I'd like to book a first training session at Unifight."
+     "he": "שלום! אשמח לקבוע אימון ניסיון חינם ביוניפייט.",
+     "ru": "Здравствуйте! Хочу записаться на бесплатную пробную тренировку в «Юнифайт».",
+     "en": "Hi! I'd like to book a free trial class at Unifight."
     }
    }
   }
@@ -962,9 +963,9 @@
    "en": "Our story"
   },
   "intro": {
-   "he": "יותר משני עשורים של ג׳ודו בחיפה — מקבוצת נוער שכונתית ועד אולימפיאדות.",
-   "ru": "Больше двадцати лет дзюдо в Хайфе — от юношеской команды до Олимпийских игр.",
-   "en": "More than two decades of judo in Haifa — from a youth team to the Olympic Games."
+   "he": "יותר מ־30 שנות ג׳ודו בחיפה — מקבוצת נוער שכונתית ועד אולימפיאדות.",
+   "ru": "Больше 30 лет дзюдо в Хайфе — от юношеской команды до Олимпийских игр.",
+   "en": "More than 30 years of judo in Haifa — from a youth team to the Olympic Games."
   },
   "lineage_note": {
    "placeholder": true,
@@ -1694,7 +1695,7 @@
     "placeholder": true,
     "message": {
      "he": "לוח האימונים של קבוצות הילדים יעלה בקרוב. בינתיים — כתבו לנו בוואטסאפ ונמצא קבוצה מתאימה לגיל ולשכונה.",
-     "ru": "Расписание детских групп скоро появится. А пока напишите нам в WhatsApp — подберём группу по возрасту и району.",
+     "ru": "Расписание детских групп скоро появится. А пока напиши нам в WhatsApp — подберём группу по возрасту и району.",
      "en": "The kids' schedule is coming soon. Meanwhile, message us on WhatsApp and we'll find a group that fits your child's age and neighbourhood."
     },
     "cta": {

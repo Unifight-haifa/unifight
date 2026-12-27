@@ -1,7 +1,7 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { LANGS, NAMES, t, type Lang } from '../i18n/ui';
-import { site } from '../lib/site';
+import { site, trialHref } from '../lib/site';
 
 interface Props {
   lang: Lang;
@@ -17,11 +17,18 @@ const links = site.nav.map((n) => {
   const to = 'href' in n ? n.href : `#${n.id}`;
   return { id: n.id, label: n[lang], href: `${root}${to}`, current: !home && rest.startsWith(to) };
 });
-const primary = ['news', 'coaches', 'schedule', 'parents', 'camps'].map((id) => links.find((l) => l.id === id)!);
+const primary = ['coaches', 'schedule', 'parents', 'news', 'camps'].map((id) => links.find((l) => l.id === id)!);
+// the menu leads with what a newcomer looks for; everything else follows
+const TOP = ['schedule', 'branches', 'contact', 'parents'];
+const top = TOP.map((id) => links.find((l) => l.id === id)!);
+const rest_ = links.filter((l) => !TOP.includes(l.id));
 const cta = site.hero.cta_primary;
-const ctaHref = cta.href.startsWith('#') ? `${root}${cta.href}` : cta.href;
-// phones show the first word only
-const [first, ...more] = cta[lang].split(' ');
+// "#whatsapp" opens the club chat with the free-trial message, as on the home page
+const chat = cta.href === '#whatsapp';
+const ctaHref = chat
+  ? trialHref(lang)
+  : cta.href.startsWith('#') ? `${root}${cta.href}` : cta.href;
+const ctaAttrs = chat ? { target: '_blank', rel: 'noopener', 'data-ga': 'whatsapp_click', 'data-ga-placement': 'header' } : {};
 const SHORT = { he: 'עב', ru: 'RU', en: 'EN' };
 const logo = site.images.logo.src;
 ---
@@ -42,12 +49,14 @@ const logo = site.images.logo.src;
           : <a href={getRelativeLocaleUrl(l, rest)} hreflang={l} lang={l} title={NAMES[l]} data-set-lang={l} data-ga="language_switch" data-ga-to={l}>{SHORT[l]}</a>
       ))}
     </nav>
-    <a class="btn btn-wa hd-cta" href={ctaHref}><span>{first}{more.length > 0 && <span class="t-long">{` ${more.join(' ')}`}</span>}</span></a>
+    <a class="btn btn-wa hd-cta" href={ctaHref} {...ctaAttrs}><span class="t-short">{cta.short[lang]}</span><span class="t-long">{cta[lang]}</span></a>
     <details class="menu">
       <summary aria-label={t(lang, 'menu')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
       <nav class="menu-p" aria-label={t(lang, 'sections')}>
-        {links.map((l) => <a href={l.href} aria-current={l.current ? 'page' : undefined}>{l.label}</a>)}
-        <a class="btn btn-wa menu-cta" href={ctaHref}>{cta[lang]}</a>
+        <a class="btn btn-wa menu-cta" href={ctaHref} {...ctaAttrs}>{cta[lang]}</a>
+        {top.map((l) => <a class="menu-top" href={l.href} aria-current={l.current ? 'page' : undefined}>{l.label}</a>)}
+        <hr />
+        {rest_.map((l) => <a href={l.href} aria-current={l.current ? 'page' : undefined}>{l.label}</a>)}
       </nav>
     </details>
   </div>
@@ -55,6 +64,10 @@ const logo = site.images.logo.src;
 
 <script is:inline>
   (function () {
+    // the other language opens at the same section
+    document.querySelectorAll('.lang a').forEach(function (a) {
+      a.addEventListener('click', function () { a.href = a.href.split('#')[0] + location.hash; });
+    });
     var menu = document.querySelector('.menu');
     var close = function () { menu.open = false; };
     menu.addEventListener('click', function (e) { if (e.target.closest('a')) close(); });
@@ -194,11 +207,12 @@ const logo = site.images.logo.src;
   }
   .lang {
     display: flex;
+    gap: 4px;
   }
   .hd .lang a {
     display: grid;
     place-items: center;
-    min-inline-size: 30px;
+    min-inline-size: 44px;
     min-block-size: 44px;
     border-radius: 10px;
     color: var(--mute);
@@ -251,8 +265,9 @@ const logo = site.images.logo.src;
     inset-block-start: calc(100% + 8px);
     inset-inline: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 4px 16px;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    align-content: start;
+    gap: 2px 16px;
     max-block-size: calc(100svh - 104px);
     overflow: auto;
     overscroll-behavior: contain;
@@ -262,10 +277,21 @@ const logo = site.images.logo.src;
     background: var(--ink-2);
     font-size: 17px;
   }
+  .menu-p hr {
+    grid-column: 1 / -1;
+    inline-size: 100%;
+    margin-block: 6px;
+    border: 0;
+    border-block-start: 3px solid var(--gold);
+  }
+  .menu-p > a.menu-top {
+    font-weight: 800;
+    font-size: 19px;
+  }
   .menu-p > a:not(.btn) {
     display: flex;
     align-items: center;
-    min-block-size: 48px;
+    min-block-size: 44px;
     border-block-end: 1px solid var(--line);
   }
   .menu-p > a:hover:not(.btn) {
@@ -273,7 +299,7 @@ const logo = site.images.logo.src;
   }
   .hd .menu-cta {
     grid-column: 1 / -1;
-    margin-block-start: 10px;
+    margin-block-end: 6px;
     color: var(--ink);
   }
 
@@ -296,17 +322,6 @@ const logo = site.images.logo.src;
       overflow: hidden;
     }
   }
-  /* 400% zoom leaves 320px: the call to action moves into the menu */
-  @media (max-width: 359px) {
-    .hd .hd-cta {
-      display: none;
-    }
-  }
-  @media (max-width: 379px) {
-    html[lang='ru'] .hd .hd-cta {
-      display: none;
-    }
-  }
   @media (min-width: 760px) {
     .hd {
       gap: 20px;
@@ -319,6 +334,9 @@ const logo = site.images.logo.src;
       font-size: 15px;
       padding-inline: 1.2em;
     }
+    .hd .t-short {
+      display: none;
+    }
     .hd .t-long {
       display: inline;
     }
@@ -326,16 +344,37 @@ const logo = site.images.logo.src;
       display: none;
     }
   }
-  @media (max-width: 399px) {
-    html[lang='ru'] .hd .lang a {
-      min-inline-size: 28px;
+  /* phones drop the current language so the other two keep 44px targets beside the trial button */
+  @media (max-width: 599px) {
+    .hd .lang a[aria-current] {
+      display: none;
     }
-    html[lang='ru'] .hd .hd-cta {
+    .hd .hd-cta {
       font-size: 12.5px;
+      line-height: 1.15;
       padding-inline: 0.5em;
+      white-space: normal;
+      text-align: center;
     }
-    html[lang='ru'] .hd-r {
+    .hd-r {
       gap: 4px;
+    }
+  }
+  /* 320px (400% zoom) */
+  @media (max-width: 359px) {
+    .hd {
+      padding-inline-start: 7px;
+      gap: 4px;
+    }
+    .hd .hd-cta {
+      font-size: 12px;
+      padding-inline: 0.3em;
+    }
+    .hd .brand {
+      min-inline-size: 40px;
+    }
+    .hd .menu summary {
+      inline-size: 44px;
     }
   }
   @media (min-width: 1280px) {
@@ -344,9 +383,12 @@ const logo = site.images.logo.src;
     }
   }
   /* the full Russian label and five links only fit side by side on wide screens */
-  @media (min-width: 1280px) and (max-width: 1359px) {
+  @media (min-width: 1280px) and (max-width: 1439px) {
     .hd .t-long {
       display: none;
+    }
+    .hd .t-short {
+      display: inline;
     }
   }
   @media (prefers-reduced-motion: no-preference) {

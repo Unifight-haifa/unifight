@@ -23,11 +23,11 @@ export function checkTranslations(o, at) {
  */
 export function factLists({ site, history, tournaments }) {
   return [
-    ['site.json history.items', site.history.items, true],
-    ['site.json achievements.stats', site.achievements.stats, true],
-    ['site.json achievements.highlights', site.achievements.highlights, true],
-    ['site.json achievements.more_results', site.achievements.more_results, true],
-    ['site.json tournaments.organized', site.tournaments.organized, true],
+    ['site.json history.items', site.history.items, false],
+    ['site.json achievements.stats', site.achievements.stats, false],
+    ['site.json achievements.highlights', site.achievements.highlights, false],
+    ['site.json achievements.more_results', site.achievements.more_results, false],
+    ['site.json tournaments.organized', site.tournaments.organized, false],
     ['site.json camps.recent', site.camps.recent, true],
     ['site.json camps.history', site.camps.history, true],
     ['history.json items', history.items, false],

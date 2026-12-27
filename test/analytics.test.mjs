@@ -130,7 +130,8 @@ test('each page language gets its own banner, and the tracked elements are tagge
     const html = read(`${l}/index.html`);
     assert.ok(html.includes(`data-consent-choice="granted">${accept}<`), l);
     assert.ok(html.includes('data-consent-open'), `${l} footer link`);
-    for (const ev of ['whatsapp_click', 'phone_click', 'social_click', 'schedule_filter', 'map_open', 'language_switch']) {
+    assert.ok(read(`${l}/contact/index.html`).includes('data-ga="map_open"'), `${l} map_open`);
+    for (const ev of ['whatsapp_click', 'phone_click', 'social_click', 'schedule_filter', 'language_switch']) {
       assert.ok(html.includes(`data-ga="${ev}"`), `${l} ${ev}`);
     }
     assert.ok(read(`${l}/news/new-website/index.html`).includes('data-ga="news_share"'), l);

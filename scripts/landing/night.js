@@ -22,12 +22,15 @@
   document.documentElement.classList.add('js');
   const days = [...sec.querySelectorAll('.day')], tabs = [...sec.querySelectorAll('.tab')];
   const store = (k, v) => { try { v === undefined ? (v = localStorage.getItem(k)) : localStorage.setItem(k, v); } catch (e) {} return v; };
-  let grade = +(store('uf-grade') ?? -1), venue = store('uf-venue') || '', coach = store('uf-coach') || '';
+  let grade = +(store('uf-grade') ?? -1), coach = store('uf-coach') || '';
   const sel = sec.querySelector('[data-venue-sel]');
-  if (![...sel.options].some(o => o.value === venue)) venue = '';
+  // one hall is open from the start; '' is a visitor's own "all halls"
+  const first = sec.querySelector('.vb:not([data-venue=""])').dataset.venue;
+  let picked = store('uf-venue'), venue = picked ?? first;
+  if (venue && ![...sel.options].some(o => o.value === venue)) venue = first;
   // Saturday has no classes, so the week view opens on Sunday
-  const wd = new Date().getDay(), today = wd === 6 ? 0 : wd;
-  let shown = today;
+  const wd = new Date().getDay(), today = wd === 6 ? -1 : wd;
+  let shown = Math.max(today, 0), follow = true;
   const press = (sel, on) => sec.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', on(b)));
   const apply = () => {
     let total = 0;
@@ -41,6 +44,10 @@
       d.classList.toggle('empty', !n); d.classList.toggle('shown', i === shown); total += n;
       tabs[i].classList.toggle('none', !n);
     });
+    // a filter the default hall can't meet looks across all halls instead
+    if (!total && venue && picked == null) { venue = ''; return apply(); }
+    // a new filter moves off a day it left empty; a day the visitor tapped stays
+    if (follow && total && days[shown].classList.contains('empty')) { shown = days.findIndex(d => !d.classList.contains('empty')); return apply(); }
     tabs.forEach((t, i) => t.setAttribute('aria-pressed', i === shown));
     press('[data-grade]', b => +b.dataset.grade === grade);
     press('[data-coach]', b => b.dataset.coach === coach);
@@ -56,10 +63,11 @@
   sec.addEventListener('click', e => {
     const b = e.target.closest('button, .ses-wa');
     if (!b) return;
+    follow = b.dataset.tab === undefined;
     if (b.dataset.grade !== undefined) store('uf-grade', grade = +b.dataset.grade);
     else if (b.dataset.coach !== undefined) store('uf-coach', coach = b.dataset.coach);
     else if (b.dataset.tab !== undefined) shown = +b.dataset.tab;
-    else if (b.classList.contains('vb')) { store('uf-venue', venue = b.dataset.venue); viewed(); }
+    else if (b.classList.contains('vb')) { store('uf-venue', picked = venue = b.dataset.venue); viewed(); }
     else if (b.classList.contains('ses-wa')) {
       // prefill the class details in the visitor's language
       const s = b.closest('.ses'), L = document.documentElement.lang;
@@ -78,7 +86,7 @@
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { viewed(); io.disconnect(); } });
     io.observe(sec.querySelector('.week'));
   }
-  sel.addEventListener('change', () => { store('uf-venue', venue = sel.value); apply(); viewed(); });
+  sel.addEventListener('change', () => { follow = true; store('uf-venue', picked = venue = sel.value); apply(); viewed(); });
   apply();
 })();
 
@@ -131,4 +139,11 @@
     hero.style.setProperty('--mx', (e.clientX - r.left) / r.width - 0.5);
     hero.style.setProperty('--my', (e.clientY - r.top) / r.height - 0.5);
   });
+})();
+
+(() => {
+  // a link to a folded block opens it
+  const open = () => { const t = document.getElementById(location.hash.slice(1)); if (t?.tagName === 'DETAILS') t.open = true; };
+  addEventListener('hashchange', open);
+  open();
 })();

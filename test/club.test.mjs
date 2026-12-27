@@ -102,20 +102,18 @@ test('weekly .ics: Israel time zone, first class on or after today, folded lines
   assert.ok(body.replace(/\r\n /g, '').includes('LOCATION:Эйн-ха-Ям\\, ул. Йециат Эйропа\\, 17\\, Хайфа'));
 });
 
-test('every venue with classes has a weekly .ics per language, linked from its card', () => {
+test('every venue with classes has a weekly .ics per language, linked from its page', () => {
   const sessions = readdirSync(new URL('../content/schedule/', import.meta.url)).flatMap((f) => json(`../content/schedule/${f}`).sessions);
   const used = [...new Set(sessions.map((s) => s.venue))];
   assert.ok(used.length > 5);
   for (const [l] of LANGS) {
-    const landing = read(`${l}/index.html`);
     for (const v of used) {
       const out = read(`${l}/schedule/${v}.ics`);
       assert.match(out, /^BEGIN:VCALENDAR\r\n[\s\S]*END:VCALENDAR\r\n$/, v);
       assert.equal(out.match(/\r\nBEGIN:VEVENT\r\n/g).length, sessions.filter((s) => s.venue === v).length, `${l}/${v}`);
       assert.equal(out.match(/\r\nRRULE:FREQ=WEEKLY;BYDAY=(SU|MO|TU|WE|TH|FR)\r\n/g).length, out.match(/\r\nBEGIN:VEVENT\r\n/g).length, `${l}/${v}`);
       assert.ok(!/DTSTART(?!;TZID=Asia\/Jerusalem:\d{8}T\d{6}\r\n)[;:]/.test(out.replace(/BEGIN:VTIMEZONE[\s\S]*END:VTIMEZONE/, '')), `${l}/${v}`);
-      const card = landing.match(new RegExp(`<article class="venue rv" id="v-${v}"[\\s\\S]*?</article>`))[0];
-      assert.match(card, new RegExp(`<a href="/[^"]*${l}/schedule/${v}\\.ics">`), `${l}/${v}`);
+      assert.match(read(`${l}/venues/${v}/index.html`), new RegExp(`href="/[^"]*${l}/schedule/${v}\\.ics"`), `${l}/${v}`);
     }
   }
 });
@@ -157,7 +155,8 @@ test('sitemap, landing nav and "more" links reach the new pages', () => {
   for (const [l] of LANGS) for (const p of PAGES) assert.match(xml, new RegExp(`<loc>[^<]*/${l}/${p}</loc>`), `${l}/${p}`);
   const landing = read('he/index.html');
   for (const p of ['history/', 'achievements/', 'tournaments/', 'nivheret/', 'contact/', 'belts/', 'techniques/']) assert.ok(landing.includes(`href="${p}"`), p);
-  assert.equal(landing.match(/class="more-link"/g).length, 5);
+  // the home page keeps buttons for news and contacts; the rest is in the menu and footer
+  assert.equal(landing.match(/class="more-link"/g).length, 2);
 });
 
 test('achievement cards show a photo only when its photo_source says why it matches', () => {
@@ -187,7 +186,7 @@ test('first-training block: after the schedule, prefilled WhatsApp, open owner q
     const html = read(`${l}/index.html`);
     assert.equal(html.match(/id="first-class"/g).length, 1, l);
     assert.ok(html.indexOf('id="schedule"') < html.indexOf('id="first-class"'), l);
-    const block = html.slice(html.indexOf('id="first-class"'), html.indexOf('id="branches"'));
+    const block = html.slice(html.indexOf('id="first-class"'), html.indexOf('</main>'));
     assert.equal(block.match(/class="fs"/g).length, fc.steps.length, l);
     const href = block.match(/href="(https:\/\/wa\.me\/972547632054\?text=[^"]+)"[^>]*data-ga="whatsapp_click" data-ga-placement="first_class"/)?.[1];
     assert.equal(new URL(href).searchParams.get('text'), fc.cta.message[l], l);
@@ -306,11 +305,11 @@ test('dated lists in dist read newest first, undated last', () => {
     const home = read(`${l}/index.html`);
     const tours = read(`${l}/tournaments/index.html`);
     const checks = {
-      'home highlights': lists(home, 'id="achievements"', '</section>', /class="hl-y">(.*?)<\/span>/g),
-      'home tournaments': lists(home, 'id="tournaments"', '</section>', /class="tag">(.*?)<\/span>/g),
       'home camps': lists(home, 'id="camps"', '<div class="jsport">', /class="tag">(.*?)<\/span>/g),
       'home J-Sport camps': lists(home, '<div class="jsport">', '</section>', /class="js-w">(.*?)<\/span>/g),
-      achievements: lists(read(`${l}/achievements/index.html`), 'class="club-cards"', '</ul>', /class="club-card-meta"><bdi dir="ltr">(.*?)<\/bdi>/g),
+      // one list per level, each newest first
+      ...Object.fromEntries(['olympics', 'world', 'europe', 'israel'].map((lv) => [`achievements ${lv}`,
+        lists(read(`${l}/achievements/index.html`), `club-cards is-${lv}`, '</ul>', /class="club-card-meta"><bdi dir="ltr">(.*?)<\/bdi>/g)])),
       nivheret: lists(read(`${l}/nivheret/index.html`), 'class="club-results"', '</ul>', /<li><bdi dir="ltr">(.*?)<\/bdi>/g),
       'about events': lists(read(`${l}/about/index.html`), 'id="events"', '</ul>', /<a href="[^"]*"><bdi dir="ltr">(.*?)<\/bdi>/g),
       'tournament archive': lists(tours, 'id="archive"', '<script', /<time datetime="([^"]+)"/g),

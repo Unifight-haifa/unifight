@@ -15,10 +15,15 @@
   "en": "Judo for kids, teens and adults in Haifa and the area. From the very first fall to international podiums — with coaches who have walked that road themselves."
  },
  "cta_primary": {
-  "he": "הצטרפו ליוניפייט",
-  "ru": "Присоединяйтесь к Юнифайт",
-  "en": "Join Unifight",
-  "href": "#contact"
+  "he": "אימון ניסיון חינם",
+  "ru": "Пробная тренировка бесплатно",
+  "en": "Free trial class",
+  "short": {
+   "he": "ניסיון חינם",
+   "ru": "Пробная бесплатно",
+   "en": "Free trial"
+  },
+  "href": "#whatsapp"
  },
  "cta_secondary": {
   "he": "ללוח האימונים",

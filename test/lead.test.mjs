@@ -15,7 +15,7 @@ test('the lead form is on the landing in he, ru and en with its required fields'
     const html = read(`${l}/index.html`);
     assert.ok(html.includes(`<html lang="${l}" dir="${d}"`), l);
     const f = form(html);
-    for (const re of [/<input name="name" required/, /<input name="phone" type="tel" required/, /name="who" value="child" required/, /name="who" value="adult"/,
+    for (const re of [/<input name="name" required/, /<input name="phone" type="tel" /, /name="who" value="child" required/, /name="who" value="adult"/,
       /<input name="age" type="number" required/, /<select name="hall">/, /<textarea name="message"/, /<input type="checkbox" name="consent" value="yes" required>/]) {
       assert.match(f, re, `${l}: ${re}`);
     }
@@ -24,6 +24,9 @@ test('the lead form is on the landing in he, ru and en with its required fields'
     assert.match(f, new RegExp(`<a href="/[^"]*${l}/privacy/">`), `${l}: consent links the privacy page`);
     for (const k of ['data-tpl', 'data-after', 'data-bad-phone']) assert.match(f, new RegExp(` ${k}="[^"]+"`), `${l}: ${k} resolved to one language`);
     assert.match(f, /data-tpl="[^"]*\{hall\}/, l);
+    // a number is asked for only when someone can call back without WhatsApp
+    assert.equal(/name="phone" type="tel" required/.test(f), !!contact.lead_endpoint, l);
+    for (const k of ['data-err-empty', 'data-err-choose', 'data-err-age', 'data-err-consent']) assert.match(f, new RegExp(` ${k}="[^"]+"`), `${l}: ${k}`);
     assert.match(f, /data-after="[^"]*\{hall\}/, l);
   }
 });
@@ -66,14 +69,15 @@ test('schedule WhatsApp buttons name the hall even before night.js adds the clas
   }
 });
 
-test('venue cards open the form with their hall and show a group link only when one is set', () => {
+test('the home hall card opens WhatsApp with the hall, and a venue page shows a group link only when one is set', () => {
   for (const [l] of LANGS) {
     const html = read(`${l}/index.html`);
     for (const [k, v] of Object.entries(venues)) {
-      const card = html.match(new RegExp(`<article class="venue rv" id="v-${k}"[\\s\\S]*?</article>`))[0];
-      assert.ok(card.includes(`<a href="#lead" data-hall="${k}">`), `${l}: ${k}`);
+      const href = html.match(new RegExp(`data-vp="${k}"[\\s\\S]*?<a class="btn btn-wa" href="([^"]+)"`))[1];
+      assert.ok(new URL(href.replace(/&amp;/g, '&')).searchParams.get('text').endsWith(v[l]), `${l}: ${k}`);
+      assert.ok(html.includes(`href="#lead" data-hall="${k}"`), `${l}: ${k} form link`);
       if (v.whatsapp_group) assert.match(v.whatsapp_group, /^https:\/\/chat\.whatsapp\.com\/\w+$/, k);
-      assert.equal(card.includes('placement="venue_group"'), !!v.whatsapp_group, `${l}: ${k}`);
+      assert.equal(read(`${l}/venues/${k}/index.html`).includes('data-ga-placement="venue_group"'), !!v.whatsapp_group, `${l}: ${k}`);
     }
   }
 });
@@ -144,4 +148,16 @@ test('the club phone lives only in content/site/contact.json, not in code', () =
   assert.ok(files.length > 50);
   const hits = files.filter((f) => /972547632054|054-763-2054|972-54-763-2054/.test(readFileSync(new URL(f, root), 'utf8')));
   assert.deepEqual(hits, []);
+});
+
+test('the hero and header buttons open WhatsApp with the free-trial message', () => {
+  const msg = json('../content/site.json').kids.first_class.cta.message;
+  for (const [l] of LANGS) {
+    const html = read(`${l}/index.html`);
+    for (const re of [/<a class="btn btn-wa btn-lg" href="([^"]+)"[^>]*data-ga-placement="hero"/, /<a class="btn btn-wa hd-cta" href="([^"]+)"/]) {
+      const url = new URL(html.match(re)[1].replace(/&amp;/g, '&'));
+      assert.equal(url.host + url.pathname, 'wa.me/972547632054', l);
+      assert.equal(url.searchParams.get('text'), msg[l], l);
+    }
+  }
 });

@@ -23,25 +23,19 @@ const s = {
   he: {
     head: 'קודם המזרן בחיפה. אחר כך האולימפיאדה',
     level: 'סינון לפי רמה',
-    year: 'סינון לפי שנה',
     all: 'הכול',
-    none: 'אין הישגים שמתאימים לסינון.',
     levels: { olympics: 'אולימפיאדה', world: 'עולם', europe: 'אירופה', israel: 'ישראל' },
   },
   ru: {
     head: 'Сначала татами в Хайфе. Потом Олимпиада',
     level: 'Фильтр по уровню',
-    year: 'Фильтр по году',
     all: 'Все',
-    none: 'Нет достижений для выбранного фильтра.',
     levels: { olympics: 'Олимпиада', world: 'Мир', europe: 'Европа', israel: 'Израиль' },
   },
   en: {
     head: 'First the mat in Haifa. Then the Olympics',
     level: 'Filter by level',
-    year: 'Filter by year',
     all: 'All',
-    none: 'No achievements match this filter.',
     levels: { olympics: 'Olympics', world: 'World', europe: 'Europe', israel: 'Israel' },
   },
 }[lang];
@@ -50,7 +44,6 @@ const meta = site.pages.achievements;
 const a = site.achievements;
 const title = `${a.title[lang]} · ${t(lang, 'siteName')}`;
 const levels = LEVELS.filter((l) => achievements.some((c) => c.level === l)) as (keyof typeof s.levels)[];
-const years = [...new Set(achievements.flatMap((c) => c.years))].sort((x, y) => y - x);
 // highlights: "Name — event" titles: the name goes above the event, as on the landing cards
 const KANJI = { olympics: '五輪', world: '世界', europe: '欧州', israel: '一本' };
 const split = (x: string) => (x.includes(' — ') ? x.split(' — ', 2) : [null, x]);
@@ -76,56 +69,48 @@ const ld = {
     <div class="wrap">
     {/* chips stay hidden without JS, so every card shows */}
     <div class="kc-filters" data-filters hidden>
-    <div class="chips" role="group" aria-label={s.level} data-group="level">
-        <button type="button" class="chip" data-v="" aria-pressed="true">{s.all}</button>
+      <div class="chips" role="group" aria-label={s.level}>
+        <button type="button" class="chip" data-v="" aria-pressed="true">{s.all} · {achievements.length}</button>
         {levels.map((l) => <button type="button" class="chip" data-v={l} aria-pressed="false">{s.levels[l]} · {achievements.filter((c) => c.level === l).length}</button>)}
       </div>
-      <div class="chips" role="group" aria-label={s.year} data-group="year">
-        <button type="button" class="chip" data-v="" aria-pressed="true">{s.all}</button>
-        {years.map((y) => <button type="button" class="chip" data-v={y} aria-pressed="false"><bdi dir="ltr">{y}</bdi></button>)}
-      </div>
     </div>
-    <ul class="club-cards">
-      {achievements.map((c) => {
-        const [who, what] = 'person' in c ? split(c.title[lang]) : [null, c.title[lang]];
-        return (
-          <li class:list={['club-card', `lv-${c.level}`]} data-level={c.level} data-years={c.years.join(' ')}>
-            {c.photo ? (
-              <Image src={photo(c.photo)} alt={c.alt![lang]} widths={[400, 800]} sizes="(min-width: 700px) 420px, 90vw" />
-            ) : (
-              <div class="club-card-type" aria-hidden="true"><span class="kj" set:html={kanji(KANJI[c.level as keyof typeof KANJI])} /></div>
-            )}
-            <div class="club-card-b">
-              <p class="club-card-meta"><bdi dir="ltr">{c.year}</bdi> <span>{s.levels[c.level as keyof typeof s.levels]}</span></p>
-              {who && <p class="hl-who">{who}</p>}
-              <h2 set:html={bidi(lang, what!)} />
-              {c.detail && <p set:html={bidi(lang, c.detail[lang])} />}
-            </div>
-          </li>
-        );
-      })}
-    </ul>
-    <p class="kc-none" data-empty hidden>{s.none}</p>
+    {levels.map((l) => (
+      <section class="kc-level" data-level={l} aria-labelledby={`lv-${l}`}>
+        <h2 class="h2" id={`lv-${l}`}>{s.levels[l]}<span>{achievements.filter((c) => c.level === l).length}</span></h2>
+        <ul class:list={['club-cards', `is-${l}`]}>
+          {achievements.filter((c) => c.level === l).map((c) => {
+            const [who, what] = 'person' in c ? split(c.title[lang]) : [null, c.title[lang]];
+            return (
+              <li class:list={['club-card', `lv-${c.level}`]}>
+                {c.photo ? (
+                  <Image src={photo(c.photo)} alt={c.alt![lang]} widths={[400, 800]} sizes="(min-width: 700px) 420px, 90vw" />
+                ) : (
+                  <div class="club-card-type" aria-hidden="true"><span class="kj" set:html={kanji(KANJI[l])} /></div>
+                )}
+                <div class="club-card-b">
+                  <p class="club-card-meta"><bdi dir="ltr">{c.year}</bdi></p>
+                  {who && <p class="hl-who">{who}</p>}
+                  <h3 set:html={bidi(lang, what!)} />
+                  {c.detail && <p set:html={bidi(lang, c.detail[lang])} />}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
     </div>
   </div>
   <Fragment set:html={kanjiDefs(Object.values(KANJI))} />
   <script is:inline>
     (function () {
       var bar = document.querySelector('[data-filters]');
-      var f = { level: '', year: '' };
       bar.hidden = false;
       bar.addEventListener('click', function (e) {
         var b = e.target.closest('[data-v]');
         if (!b) return;
-        var g = b.parentNode;
-        f[g.dataset.group] = b.dataset.v;
-        g.querySelectorAll('[data-v]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-        var shown = 0;
-        document.querySelectorAll('.club-card').forEach(function (li) {
-          li.hidden = !!(f.level && li.dataset.level !== f.level) || !!(f.year && li.dataset.years.split(' ').indexOf(f.year) < 0);
-          if (!li.hidden) shown++;
-        });
-        document.querySelector('[data-empty]').hidden = shown > 0;
+        bar.querySelectorAll('[data-v]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        document.querySelectorAll('.kc-level').forEach(function (g) { g.hidden = !!b.dataset.v && g.dataset.level !== b.dataset.v; });
       });
     })();
   </script>
