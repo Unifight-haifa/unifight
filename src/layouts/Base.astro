@@ -13,7 +13,7 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
-  /** the landing: page brings its own main */
+  /** the landing: page brings its own main, and ends on its own sign-up instead of the closing band */
   bare?: boolean;
 }
 
@@ -39,7 +39,7 @@ const { lang, title, description, noindex, bare } = Astro.props;
     <a class="skip" href="#main">{t(lang, 'skipToContent')}</a>
     <Header lang={lang} home={bare} />
     {bare ? <slot /> : <main id="main"><slot /></main>}
-    <Footer lang={lang} />
+    <Footer lang={lang} band={!bare} />
     <Consent lang={lang} />
     <script is:inline>
       // only an explicit switch counts as a choice; page views never write

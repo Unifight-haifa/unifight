@@ -3,7 +3,7 @@ import kickers from '../../content/kickers.json';
 import type { Lang } from '../i18n/ui';
 import { kanji, kanjiDefs } from '../lib/kanji';
 
-// same markup as kicker() and head() in scripts/landing/build.py; defs={false} where the page already defines the glyphs
+// .wm and .kicker are styled in scripts/landing/night.css; defs={false} where the page already defines the glyphs
 interface Props { lang: Lang; word: string; label?: boolean; defs?: boolean }
 const { lang, word, label = true, defs = true } = Astro.props;
 const text = kickers[word as keyof typeof kickers]?.[lang];

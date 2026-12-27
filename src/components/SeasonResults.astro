@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import type { Lang } from '../i18n/ui';
+import { fmtDate, MEDAL, postPath, type Post } from '../lib/news';
+
+interface Props {
+  lang: Lang;
+  /** championship reports, the ones that count medals */
+  posts: Post[];
+}
+const { lang, posts } = Astro.props;
+const medals = ['gold', 'silver', 'bronze'] as const;
+---
+<div class="res">
+  <ol class="res-list">
+    {posts.map((p) => {
+      const d = p.lang[lang].data;
+      return (
+        <li>
+          <a class="res-row" href={postPath(lang, p.slug)}>
+            <span class="res-rank">{d.hero ? <bdi dir="ltr">{d.hero.rank}</bdi> : <span class="res-dots" aria-hidden="true"><i /><i /><i /></span>}</span>
+            <span class="res-txt">
+              <b>{d.title}</b>
+              <span>{[fmtDate(d.date, lang), ...medals.filter((m) => d.medals![m]).map((m) => `${MEDAL[m][lang]} ${d.medals![m]}`)].join(' · ')}</span>
+            </span>
+            <span class="res-go" aria-hidden="true">{lang === 'he' ? '←' : '→'}</span>
+          </a>
+        </li>
+      );
+    })}
+  </ol>
+  <div class="res-pics">
+    {posts.map((p) => {
+      const d = p.lang[lang].data;
+      return <Image src={d.cover} alt={d.cover_alt ?? d.title} widths={[400, 800, 1200]} sizes="(min-width: 900px) 560px, 90vw" />;
+    })}
+  </div>
+</div>

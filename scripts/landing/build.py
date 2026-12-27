@@ -117,36 +117,48 @@ def attr(name, o):
 def img(name, cls="", eager=False, alt=None, sizes=None):
     """alt: {he, ru, en}, or "" for decorative; photos default to content's photos.alt."""
     p = name if "/" in name else f"img-night/{name}"
+    gal = p.startswith("gallery/")
+    root = ASSETS if gal else PUB
     if p not in USED:
         USED.append(p)
-    w, h = Image.open(PUB / p).size
+    w, h = Image.open(root / p).size
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
-    a = PHOTO_ALT.get(Path(name).name, "") if alt is None else alt
+    a = (GAL[p[8:]] if gal else PHOTO_ALT.get(Path(name).name, "")) if alt is None else alt
     a = f'alt="{html.escape(a)}"' if isinstance(a, str) else attr("alt", a)
-    return (f'<img class="{cls}" src="{PFX}{p}" srcset="{srcset(p, w, h)}" sizes="{sizes or SIZES.get(cls, "100vw")}" '
+    src = webp(p, w, h, root)[-1][0] if gal else p
+    return (f'<img class="{cls}" src="{PFX}{src}" srcset="{srcset(p, w, h, root)}" sizes="{sizes or SIZES.get(cls, "100vw")}" '
             f'width="{w}" height="{h}" {a} {load} decoding="async">')
 
 
 # widest each class renders (measured at 390 and 1440 px); the browser picks a copy from it
-HALF = "(max-width: 700px) 42vw, 280px"
-SIZES = {"ava-i": "68px", "portrait": "320px", "pic": "(max-width: 700px) 90vw, 480px", "tour-img": "(max-width: 700px) 90vw, 360px"}
+HALF = "(max-width: 700px) 45vw, 320px"
+CARD = "(max-width: 700px) 90vw, 420px"
+SIZES = {"ava-i": "68px", "portrait": "320px", "pic": "(max-width: 700px) 90vw, 640px", "tour-img": CARD}
+ASSETS = R / "src/assets"
+GAL = {p["file"]: p["alt"] for a in load("gallery.json") for p in a["photos"]}
 
 
-def srcset(p, w, h):
-    return ", ".join(f"{PFX}{v} {vw}w" for v, vw in webp(p, w, h))
+def srcset(p, w, h, root=PUB):
+    return ", ".join(f"{PFX}{v} {vw}w" for v, vw in webp(p, w, h, root))
 
 
-def webp(p, w, h):
+def webp(p, w, h, root=PUB):
     """WebP copies at 320, 640 and full width under public/_img/ (gitignored, made on each gen)."""
     out = []
     for vw in [x for x in (320, 640) if x < w] + [w]:
         rel = f"_img/{Path(p).with_suffix('')}-{vw}.webp"
         dst = PUB / rel
-        if not dst.exists() or dst.stat().st_mtime < (PUB / p).stat().st_mtime:
+        if not dst.exists() or dst.stat().st_mtime < (root / p).stat().st_mtime:
             dst.parent.mkdir(parents=True, exist_ok=True)
-            Image.open(PUB / p).convert("RGB").resize((vw, round(h * vw / w)), Image.LANCZOS).save(dst, "WEBP", quality=78)
+            Image.open(root / p).convert("RGB").resize((vw, round(h * vw / w)), Image.LANCZOS).save(dst, "WEBP", quality=78)
         out.append((rel, vw))
     return out
+
+
+def ratio(name):
+    """--ar lets a flex row give photos of different shapes one height without cropping any."""
+    w, h = Image.open(PUB / "img-night" / name).size
+    return f"--ar:{w / h:.3f}"
 
 
 def slot(name, cls="", eager=False):
@@ -174,19 +186,20 @@ def wa(label, placement, extra="", msg=None):
             f'<a class="wa-num" href="tel:{TEL}" {ga("phone_click", placement=placement)}>{ltr(WA_NUM)}</a></div>')
 
 
-# section label: the kanji, how it is read and what it means
-KICKERS = load("kickers.json")
+HOME = C["home"]
 
 
-def kicker(kanji):
-    return f'<span class="kicker"><span class="kj" aria-hidden="true">{kanji}</span>{t(KICKERS[kanji])}</span>'
+def stick(o, cls=""):
+    return f'<p class="stick {cls}">{t(o)}</p>'
 
 
-def head(kanji, title, intro=None):
+def head(sticker, title, intro=None):
     p = f'<p class="lead">{t(intro)}</p>' if intro else ""
-    wm = f'<div class="wm wm{len(kanji)} kj" aria-hidden="true"><span>{kanji}</span></div>' if kanji else ""
-    return (f'{wm}<div class="sh rv">{kicker(kanji) if kanji else ""}'
-            f'<h2 class="h2">{t(title)}</h2>{p}</div>')
+    return f'<div class="sh rv">{stick(sticker) if sticker else ""}<h2 class="h2">{t(title)}</h2>{p}</div>'
+
+
+def filled(o, **kw):
+    return {l: o[l].format(**kw) for l in LANGS}
 
 
 def more_link(sec, href):
@@ -217,40 +230,91 @@ webp(IMAGES["logo"]["src"], 256, 256)  # the copy Header.astro and Footer.astro 
 
 
 A11Y = {
-    "gallery": {"he": "גלריית תמונות", "ru": "Фотогалерея", "en": "Photo gallery"},
-    "pause": {"he": "עצירת אנימציות", "ru": "Остановить анимацию", "en": "Pause animations"},
     "film_pause": {"he": "עצירת הסרטון", "ru": "Остановить видео", "en": "Pause video"},
     "coach_video": {"he": "סרטון היכרות", "ru": "Видеопрофиль", "en": "Video profile"},
 }
 
 
+PAUSE = {"he": "עצירת אנימציות", "ru": "Остановить анимацию", "en": "Pause animations"}
+
+
+def still_btn(cls=""):
+    """night.js toggles every loop on the page; CSS shows it only where something loops."""
+    return f'<button type="button" class="still-btn {cls}" aria-pressed="false" {attr("aria-label", PAUSE)}></button>'
+
+
+def ga_video(vid, placement):
+    v = VIDEOS[vid]  # KeyError: list the upload in content/videos.json first
+    return (f'href="https://youtu.be/{vid}" data-video="{vid}" data-kind="{v["kind"]}" {attr("data-title", v["title"])} '
+            f'{ga("video_play", video_id=vid, placement=placement)}')
+
+
 def yt(vid, cls, label, placement):
     """A youtu.be link that the page's VideoModal plays in place; nothing from YouTube loads until the click."""
-    v = VIDEOS[vid]  # KeyError: list the upload in content/videos.json first
-    return (f'<a class="{cls}" href="https://youtu.be/{vid}" data-video="{vid}" data-kind="{v["kind"]}" {attr("data-title", v["title"])} '
-            f'{ga("video_play", video_id=vid, placement=placement)}><span class="v-tri" aria-hidden="true"></span>{t(label)}</a>')
+    return f'<a class="{cls}" {ga_video(vid, placement)}><span class="v-tri" aria-hidden="true"></span>{t(label)}</a>'
+
+
+def mmss(vid):
+    return f'{VIDEOS[vid]["duration"] // 60}:{VIDEOS[vid]["duration"] % 60:02d}'
 
 
 def hero_sec():
-    h = hero["headline"]
+    h, hh, film_id = hero["headline"], HOME["hero"], C["film"]["video"]
     h1 = ""
     for l in LANGS:
         a, b = h[l].split(". ", 1)
-        h1 += f'<span data-l="{l}">{one(l, a + ".")} <span class="g">{one(l, b)}</span></span>'
+        head_, last = b.rsplit(" ", 1) if " " in b else ("", b)
+        h1 += f'<span data-l="{l}">{one(l, a + ".")} {one(l, head_)} <mark>{one(l, last)}</mark></span>'
+    hand = lambda o, cls: f'<p class="hw {cls}" aria-hidden="true">{t(o)}</p>' if o else ""
+    pics = "".join(
+        f'<figure class="shot c{i} px" style="--k:{k}px">{img("gallery/" + p["photo"], sizes=HALF, eager=True)}{hand(p.get("hand"), "")}</figure>'
+        for i, (p, k) in enumerate(zip(hh["photos"], (30, 44)), 2))
+    ring = {l: f'{club["name"][l]} · {HOME["join_title"][l]} · ' for l in LANGS}
+    ringt = "".join(f'<text data-l="{l}" direction="ltr"><textPath href="#ring" textLength="350">{esc(ring[l])}</textPath></text>' for l in LANGS)
+    words = {l: C["taglines"][1][l].rstrip(".").split(". ") for l in LANGS}
+    # drawn by CSS: this strip is ornament, the tagline is real text in the proverb band below
+    word = lambda i: "".join(f'<span data-l="{l}" data-w="{html.escape(words[l][i])}."></span>' for l in LANGS)
+    group = "".join(f'<span class="mq-w">{word(i)}</span>' for i in range(len(words["ru"]))) + '<i class="mq-dot"></i>'
     return f'''
 <section class="hero" id="top">
- <div class="hero-media">{slot("hero", eager=True)}</div>
- <svg class="enso" viewBox="0 0 400 400" aria-hidden="true"><filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="13"/></filter><g filter="url(#ink)"><circle cx="200" cy="200" r="178" stroke-width="13" pathLength="100" stroke-dasharray="82 18"/><circle cx="203" cy="198" r="172" stroke-width="7" pathLength="100" stroke-dasharray="91 9"/><circle cx="198" cy="203" r="184" stroke-width="3" pathLength="100" stroke-dasharray="87 13"/></g></svg>
- <div class="hero-kanji kj" aria-hidden="true"><span>柔道</span></div>
- <div class="wrap hero-c">
-  <span class="kicker">{t(hero["eyebrow"])}</span>
-  <h1 class="h1">{h1}</h1>
-  <p class="hero-p">{t(hero["subline"])}</p>
-  <div class="cta-row">
-   <a class="btn btn-wa btn-lg" href="{html.escape(hero["cta_primary"]["href"])}">{t(hero["cta_primary"])} {ARROW}</a>
-   <a class="btn btn-ghost btn-lg" href="{html.escape(hero["cta_secondary"]["href"])}">{t(hero["cta_secondary"])}</a>
+ <div class="wrap hero-g">
+  <div class="hero-c">
+   {stick(hero["eyebrow"])}
+   <h1 class="h1">{h1}</h1>
+   <p class="hero-p">{t(hero["subline"])}</p>
+   <div class="cta-row">
+    <a class="btn btn-wa btn-lg" href="{html.escape(hero["cta_primary"]["href"])}">{t(hero["cta_primary"])} {ARROW}</a>
+    <a class="btn btn-ghost btn-lg hero-film" {ga_video(film_id, "hero")}><span class="play" aria-hidden="true"><span class="v-tri"></span></span><span>{t(C["film"]["title"])} · {ltr(mmss(film_id))}</span></a>
+    <a class="btn btn-ghost btn-lg" href="{html.escape(hero["cta_secondary"]["href"])}">{t(hero["cta_secondary"])}</a>
+   </div>
+   <p class="hw hero-hw">{t(hh["hand"])}</p>
+   <p class="hero-disc">{t(club["disciplines"])}</p>
   </div>
-  <p class="hero-disc">{t(club["disciplines"])}</p>
+  <div class="collage">
+   <figure class="shot c1 px" style="--k:-16px">{slot("hero", eager=True)}{hand(hh["main_hand"], "")}</figure>
+   {pics}
+   <div class="badge px" style="--k:60px" aria-hidden="true"><div class="bob"><svg class="spin" viewBox="0 0 150 150"><circle cx="75" cy="75" r="75"/><defs><path id="ring" d="M75,75 m-56,0 a56,56 0 1,1 112,0 a56,56 0 1,1 -112,0"/></defs>{ringt}</svg><b>{t(HOME["badge"])}</b></div></div>
+  </div>
+ </div>
+ <div class="mq" aria-hidden="true"><div class="mq-t"><div class="mq-g">{group}</div><div class="mq-g">{group}</div></div></div>
+ {still_btn("mq-still")}
+</section>'''
+
+
+def stories():
+    st = HOME["stories"]
+    items = ""
+    for i in st["items"]:
+        w, h = Image.open(ASSETS / "gallery" / i["photo"]).size
+        thumb = webp("gallery/" + i["photo"], w, h, ASSETS)[0][0]
+        # a CSS background: the ring is decoration beside its label
+        items += (f'<li><a class="story" href="gallery/#album-{i["album"]}"><span class="ring"><span style="background-image:url({PFX}{thumb});background-position:{html.escape(i["pos"])}"></span></span>'
+                  f'<span>{t(i["label"])}</span></a></li>')
+    return f'''
+<section class="stories" aria-labelledby="stories-t">
+ <div class="wrap st-row">
+  <div class="st-h"><h2 id="stories-t">{t(st["title"])}</h2><p>{t(st["sub"])}</p></div>
+  <ul>{items}</ul>
  </div>
 </section>'''
 
@@ -263,39 +327,66 @@ def proverb():
             f'<div><p class="prov-t">{t(C["taglines"][1])}</p><p class="prov-m">{t(PROVERB)}</p></div></div></div>')
 
 
+def season():
+    s = HOME["season"]
+    # src/pages/[lang]/index.astro puts the latest championship posts at the marker
+    return f'''
+<section class="sec season" id="season">
+ <div class="wrap">
+  {head(s["sticker"], s["title"])}
+  <!--SEASON-->
+ </div>
+</section>'''
+
+
 def film():
-    f, src = C["film"], f"{PFX}videos/club-teaser"
+    f, v, src = C["film"], HOME["video"], f"{PFX}videos/club-teaser"
+    cards = ""
+    for vid in v["ids"]:
+        meta = VIDEOS[vid]
+        w, h = Image.open(PUB / "videos" / meta["thumb"]).size
+        cards += (f'<a class="vid rv" {ga_video(vid, "landing_video")}><span class="vid-th"><img src="{PFX}videos/{meta["thumb"]}" width="{w}" height="{h}" {attr("alt", meta["title"])} loading="lazy" decoding="async">'
+                  f'<span class="play" aria-hidden="true"><span class="v-tri"></span></span><span class="vid-d">{ltr(mmss(vid))}</span></span><span class="vid-t">{t(meta["title"])}</span></a>')
+    nav = nav_label("video")
     # night.js plays the loop only while in view; under reduced motion or Save-Data the poster stays
     return f'''
 <section class="sec film" id="film">
  <div class="wrap">
-  <div class="sh rv">{kicker("技")}<h2 class="h2">{t(f["title"])}</h2><p class="lead">{t(f["intro"])}</p></div>
-  <div class="film-box rv">
-   <video class="film-v" muted playsinline loop preload="none" poster="{src}.jpg" width="960" height="540" aria-hidden="true"><source src="{src}.webm" type="video/webm; codecs=av01.0.04M.08"><source src="{src}.mp4" type="video/mp4"></video>
-   {yt(f["video"], "btn btn-wa btn-lg film-cta", f["cta"], "landing_film")}
-   <button type="button" class="film-pause" aria-pressed="false" {attr("aria-label", A11Y["film_pause"])}></button>
+  <div class="sh-row">
+   {head({l: nav[l] for l in LANGS}, v["title"], f["intro"])}
+   <a class="btn btn-ghost sec-go" href="video/">{t(filled(v["all"], n=len(VIDEOS)))} {ARROW}</a>
+  </div>
+  <div class="vids">
+   <div class="vids-main rv">
+    <div class="film-box">
+     <video class="film-v" muted playsinline loop preload="none" poster="{src}.jpg" width="960" height="540" aria-hidden="true"><source src="{src}.webm" type="video/webm; codecs=av01.0.04M.08"><source src="{src}.mp4" type="video/mp4"></video>
+     {yt(f["video"], "btn btn-wa btn-lg film-cta", f["cta"], "landing_film")}
+     <button type="button" class="film-pause" aria-pressed="false" {attr("aria-label", A11Y["film_pause"])}></button>
+    </div>
+    <p class="vid-t">{t(VIDEOS[f["video"]]["title"])}</p>
+   </div>
+   <div class="vids-side">{cards}</div>
   </div>
  </div>
 </section>'''
 
 
-
-
-ICON_K = {"bow": "礼", "belt": "帯", "fall": "受", "balance": "体", "handshake": "友", "rise": "起"}
+BEN_TONES = ("yel", "wht", "blu", "wht", "yel", "ink")
 
 
 def parents():
     bens = "".join(
-        f'<article class="ben rv"><span class="ben-k kj" aria-hidden="true">{ICON_K[b["icon_hint"]]}</span>'
+        f'<article class="ben {BEN_TONES[i % len(BEN_TONES)]} rv"><span class="ben-n" aria-hidden="true">{i + 1:02d}</span>'
         f'<h3 class="h3">{t(b["title"])}</h3><p>{t(b["text"])}</p></article>'
-        for b in kids["benefits"])
-    mos = "".join(f'<figure class="mo mo{i}">{img(n, "pic", sizes=HALF)}</figure>' for i, n in enumerate(["kids-coach.jpg", "rope-climb.jpg", "belt-class.jpg", "kids-belt-cheer.jpg"]))
+        for i, b in enumerate(kids["benefits"]))
+    mos = "".join(f'<figure class="shot" style="{ratio(n)}">{img(n, "pic", sizes=HALF)}</figure>' for n in ["kids-coach.jpg", "rope-climb.jpg", "belt-class.jpg", "kids-belt-cheer.jpg"])
     st = C["success_triangle"]
+    nav = nav_label("parents")
     return f'''
-<section class="sec tatami" id="parents">
+<section class="sec bone" id="parents">
  <div class="wrap">
-  {head("礼", kids["title"], kids["intro"])}
-  <div class="mosaic rv">{mos}</div>
+  {head({l: nav[l] for l in LANGS}, kids["title"], kids["intro"])}
+  <div class="jrow rv">{mos}</div>
   <div class="bens">{bens}</div>
   <p class="st-intro rv">{t(st["intro"])}</p>
   {TRIANGLE.replace("%BASE%", PFX)}
@@ -313,6 +404,21 @@ RAIL_UI = {
     "approach": {"he": "הגישה המקצועית והחינוכית", "ru": "Подход к тренировкам и воспитанию", "en": "Coaching approach"},
     "close": {"he": "סגירה", "ru": "Закрыть", "en": "Close"},
 }
+
+
+AVA_ZOOM = 2.0  # keep in step with .ava img scale() in night.css
+
+
+def ava(c):
+    # zoom origin that lands photo.face (centre of the face, as fractions of the portrait) in the circle's centre
+    ph, z = c["photo"], AVA_ZOOM
+    fx, fy = ph.get("face", (0.5, 0.2))
+    w, h = Image.open(PUB / ph["src"]).size
+    # where the face sits in the square before zooming: cover fits the shorter side, top-aligned and centred
+    fx, fy = (fx, fy * h / w) if h >= w else (0.5 + (fx - 0.5) * w / h, fy)
+    ox, oy = (min(max((0.5 - z * f) / (1 - z), 0), 1) * 100 for f in (fx, fy))
+    cc = f'--cc:{c["color"]};' if "color" in c else ""
+    return f'<span class="ava" style="{cc}--fo:{ox:.1f}% {oy:.1f}%" aria-hidden="true">{img(ph["src"], "ava-i", alt="")}</span>'
 
 
 def initials(n):
@@ -353,34 +459,36 @@ def coach_video(c):
 
 
 def coaches():
-    co = CO
-    ks = ["師", "道", "技"]
+    co, hc = CO, HOME["coaches"]
 
     def grp(g):
         return [c for c in COACHES if c["group"] == g]
 
-    def photo(c, k):
+    def photo(c):
         ph = c["photo"]
         if isinstance(ph, dict) and ph.get("src"):
-            return f'<div class="coach-ph has-img">{img(ph["src"], "portrait", alt=ph["alt"])}</div>'
-        return f'<div class="coach-ph"><span class="kj" aria-hidden="true">{k}</span></div>'
+            return f'<div class="coach-ph">{img(ph["src"], "portrait", alt=ph["alt"])}</div>'
+        return f'<div class="coach-ph"><span class="mono" aria-hidden="true">{t(initials(c["name"]))}</span></div>'
     cards = "".join(f'''
-   <article class="coach rv"><span class="coach-bg kj" aria-hidden="true">{k}</span>
-    {photo(c, k)}
-    <div class="coach-b"><h3 class="h3 coach-n">{t(c["name"])}</h3><p class="role">{t(c["role"])}</p>{coach_video(c)}
+   <article class="coach rv">
+    {photo(c)}
+    <div class="coach-b"><p class="role">{t(c["role"])}</p><h3 class="h3 coach-n">{t(c["name"])}</h3>{coach_video(c)}
     <p class="bio">{t(c["bio"])}</p>{coach_more(c, c["role"])}<p class="dan">{t(c["dan_rank"])}</p></div></article>'''
-                    for c, k in zip(grp("main"), ks))
+                    for c in grp("main"))
     groups = [("lead", RAIL_UI["lead"], grp("lead"))] + [(r["group"], r["title"], grp(r["group"])) for r in co["roster"]]
     rail = "".join(rail_card(n, k, lab) for k, lab, ns in groups for n in ns)
     chips = (f'<button type="button" class="chip" data-grp="" aria-pressed="true">{t(RAIL_UI["all"])}</button>'
              + "".join(f'<button type="button" class="chip" data-grp="{k}" aria-pressed="false">{t(lab)}</button>' for k, lab, _ in groups))
     tp = co["team_photo"]
+    faces = "".join(ava(c) for c in COACHES if c.get("photo", {}).get("src"))
     return f'''
-<section class="sec" id="coaches">
+<section class="sec bone" id="coaches">
  <div class="wrap">
-  {head("師", co["title"], co["intro"])}
-  <figure class="team rv">{img(tp["src"], "team-img", alt=tp["alt"])}</figure>
-  <p class="founded rv">{t(co["founded_note"])}</p>
+  <div class="sq-top rv">
+   <figure class="sq-ph shot">{img(tp["src"], "pic", alt=tp["alt"])}<p class="hw" aria-hidden="true">{t(hc["hand"])}</p></figure>
+   <div class="sh">{stick(co["title"], "ink")}<h2 class="h2">{t(hc["title"])}</h2><p class="lead">{t(co["intro"])}</p><p class="founded">{t(co["founded_note"])}</p>
+    <div class="avas">{faces}</div><p class="avas-n">{t(filled(hc["count"], n=len(COACHES)))}</p></div>
+  </div>
   <div class="c-grid">{cards}</div>
   <div class="rail-wrap" id="team-rail">
    <div class="rail-top"><h3 class="h3 grp" id="rail-t">{t(RAIL_UI["title"])}</h3>
@@ -388,6 +496,7 @@ def coaches():
    <div class="chips" role="group" aria-labelledby="rail-t">{chips}</div>
    <ul class="rail" tabindex="0" aria-labelledby="rail-t">{rail}</ul>
   </div>
+  <p class="sec-go"><a class="btn btn-dark" href="about/">{t(hc["all"])} {ARROW}</a></p>
  </div>
 </section>'''
 
@@ -400,13 +509,12 @@ def achievements():
         sp = split_dash(h["title"])
         title = (f'<span class="hl-who">{t(sp[0])}</span><h3 class="h3 hl-t">{t(sp[1])}</h3>' if sp
                  else f'<h3 class="h3 hl-t">{t(h["title"])}</h3>')
-        mark = '<span class="hl-k kj" aria-hidden="true">五輪</span>' if h["kind"] == "olympic" else ""
-        hls += f'<article class="hl hl-{h["kind"]} rv">{mark}<span class="hl-y">{ltr(h["year"])}</span>{title}<p>{t(h["detail"])}</p></article>'
+        hls += f'<article class="hl hl-{h["kind"]} rv"><span class="hl-y">{ltr(h["year"])}</span>{title}<p>{t(h["detail"])}</p></article>'
+    nav = nav_label("achievements")
     return f'''
 <section class="sec ach" id="achievements">
- <div class="ach-bg">{img("medals-team.jpg")}</div>
  <div class="wrap">
-  {head("一本", a["title"], a["intro"])}
+  {head({l: nav[l] for l in LANGS}, a["title"], a["intro"])}
   <div class="stats">{stats}</div>
   <div class="hl-grid">{hls}</div>
   {more_link(a, "achievements/")}
@@ -417,13 +525,14 @@ def achievements():
 def history():
     hi = C["history"]
     items = "".join(f'<li class="tl-i rv"><span class="tl-y">{ltr(i["year"])}</span><h3 class="h3 tl-t">{t(i["title"])}</h3><p>{t(i["text"])}</p></li>' for i in hi["items"][:3])
+    pics = "".join(f'<figure class="shot" style="{ratio(n)}">{img(n, "pic", sizes=HALF)}</figure>' for n in ("camp-group.jpg", "tour-north-hall.jpg"))
     return f'''
-<section class="sec tatami" id="history">
+<section class="sec bone" id="history">
  <div class="wrap">
-  {head("歴史", hi["title"], hi["intro"])}
+  {head(None, hi["title"], hi["intro"])}
   <p class="lineage">{t(hi["lineage_note"])}</p>
   <div class="hist">
-   <div class="hist-pics">{img("camp-group.jpg", "pic")}{img("tour-north-hall.jpg", "pic")}</div>
+   <div class="hist-pics">{pics}</div>
    <ol class="tl">{items}</ol>
   </div>
   {more_link(hi, "history/")}
@@ -437,15 +546,14 @@ def tournaments():
     cards = ""
     for o in newest(to["organized"]):
         part = f'<span class="tour-num">{num(o["participants"])}</span>' if o["participants"] else ""
-        cards += (f'<article class="tour rv">{img(bg[o["id"]], "tour-img")}<span class="tag">{ltr(o["year"])}</span>{part}'
+        cards += (f'<article class="tour rv">{img(bg[o["id"]], "tour-img")}<div class="tour-tags"><span class="tag">{ltr(o["year"])}</span>{part}</div>'
                   f'<h3 class="h3 tour-t">{t(o["name"])}</h3><p class="tour-pl">{t(o["place"])}</p><p>{t(o["text"])}</p></article>')
     return f'''
-<section class="sec" id="tournaments">
+<section class="sec blue" id="tournaments">
  <div class="wrap">
-  {head("試合", to["title"], to["intro"])}
+  {head(None, to["title"], to["intro"])}
   <div class="t-grid">{cards}</div>
-  <article class="sumo rv"><div class="sumo-k kj" aria-hidden="true"><span>相撲</span></div>
-   <div class="sumo-b"><h3 class="h3 sumo-t">{t(to["sumo"]["title"])}</h3><p>{t(to["sumo"]["text"])}</p></div></article>
+  <article class="sumo rv"><h3 class="h3 sumo-t">{t(to["sumo"]["title"])}</h3><p>{t(to["sumo"]["text"])}</p></article>
   {more_link(to, "tournaments/")}
  </div>
 </section>'''
@@ -457,7 +565,7 @@ def news():
     return f'''
 <section class="sec" id="news">
  <div class="wrap">
-  {head("", {l: n[l] for l in LANGS})}
+  {head({l: n[l] for l in LANGS}, HOME["news_title"])}
   <!--NEWS-->
  </div>
 </section>'''
@@ -467,27 +575,48 @@ def camps():
     ca = C["camps"]
     cards = ""
     for c in newest(ca["recent"], "when"):
-        ph = "".join(img(p, "pic") for p in c["photos"])
-        cards += (f'<article class="camp rv"><div class="camp-mo n{len(c["photos"])}">{ph}</div>'
-                  f'<div class="camp-b"><span class="tag">{t(c["when"])}</span><h3 class="h3">{t(c["title"])}</h3><p>{t(c["text"])}</p></div></article>')
+        first, *rest = c["photos"]
+        more = "".join(f'<figure class="shot" style="{ratio(p)}">{img(p, "pic", sizes=HALF)}</figure>' for p in rest)
+        cards += (f'<article class="camp rv"><div class="camp-mo"><figure class="shot">{img(first, "pic")}</figure><div class="jrow">{more}</div></div>'
+                  f'<div class="camp-b"><span class="tag">{t(c["when"])}</span><h3 class="h2">{t(c["title"])}</h3><p>{t(c["text"])}</p></div></article>')
     js = "".join(f'<li class="js-i rv"><span class="js-w">{t(h["when"])}</span><h4 class="h4">{t(h["place"])}</h4><p>{t(h["text"])}</p></li>' for h in newest(ca["history"], "when"))
+    soon = t(ca["upcoming"])
     return f'''
-<section class="sec tatami" id="camps">
- <div class="wrap">
-  {head("合宿", ca["title"], ca["intro"])}
-  <div class="camp-grid">{cards}</div>
-  <p class="more-ph">{t(ca["upcoming"])}</p>
-  <div class="jsport">
-   <h3 class="h3 js-h">{t(ca["history_title"])}</h3>
-   <p class="lead">{t(ca["history_intro"])}</p>
-   <ol class="js-grid">{js}</ol>
+<section class="camps" id="camps">
+ <div class="sec">
+  <div class="wrap camp-list">
+   {head(None, ca["title"])}{cards}{f'<p class="more-ph">{soon}</p>' if soon else ""}
+  </div>
+ </div>
+ <div class="jsport">
+  <div class="sec yellow">
+   <div class="wrap">
+    <h3 class="h2">{t(ca["history_title"])}</h3>
+    <p class="lead">{t(ca["history_intro"])}</p>
+    <ol class="js-grid">{js}</ol>
+   </div>
   </div>
  </div>
 </section>'''
 
 
+def life():
+    """The blue band near the top; the camps themselves are told further down, at #camps."""
+    ca, hc = C["camps"], HOME["camps"]
+    pol = "".join(f'<li><figure>{img("gallery/" + p["photo"], sizes="360px")}<figcaption class="hw">{t(p["hand"])}</figcaption></figure></li>' for p in hc["polaroids"])
+    chips = "".join(f'<li>{t({l: c["title"][l] + " · " + c["when"][l] for l in LANGS})}</li>' for c in newest(ca["recent"], "when"))
+    return f'''
+<section class="sec blue life" id="life">
+ <div class="wrap sh-row">
+  <div class="sh rv">{stick(ca["title"])}<h2 class="h2">{t(hc["title"])}</h2></div>
+  <p class="lead">{t(ca["intro"])}</p>
+ </div>
+ <div class="pols" role="group" tabindex="0" {attr("aria-label", ca["title"])}><div class="pols-t"><ul>{pol}</ul><ul aria-hidden="true">{pol}</ul></div></div>
+ <div class="wrap life-row"><ul class="life-chips">{chips}</ul><a class="btn btn-dark" href="#camps">{t(hc["all"])} {ARROW}</a>{still_btn()}</div>
+</section>'''
+
+
 SCHED_UI = C["ui"]["schedule"]
-AVA_ZOOM = 2.0  # keep in step with .ava img scale() in night.css
 DAY_SHORT = {"he": ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳"], "ru": ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт"], "en": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri"]}
 VENUE_COLOR = {"ein-hayam": "#5aa9e6", "ironi-alef": "#e0414a", "leo-baeck-hadar": "#4fbf7f", "dror-school": "#a47be0",
                "ben-gurion-haifa": "#e6a23c", "reali-ahuza": "#3cc8c8", "ramot-haifa": "#d65db1", "barkai": "#8bc34a",
@@ -527,21 +656,21 @@ def grade_label(g):
     return {"he": f"כיתות {L[a]}–{L[b]}", "ru": f"{a}–{b} класс", "en": f"Grades {a}–{b}"}
 
 
+def venue_panel(k, coach_ids):
+    """The card that heads the week when one hall is picked."""
+    v = VENUES[k]
+    who = "".join(f'<span class="vp-coach">{ava(c)}<span><small>{t(SCHED_UI["coach_q"])}</small>{t(c["name"])}</span></span>'
+                  for c in COACHES if c["id"] in coach_ids)
+    return (f'<div class="vp" data-vp="{k}" hidden><div class="vp-h"><div><h3 class="h3">{t({l: v[l] for l in LANGS})}</h3><p class="v-addr">{t(v["address"])}</p></div>{who}</div>'
+            f'<div class="vp-act"><a class="btn btn-wa" href="#lead" data-hall="{k}">{t(HOME["schedule"]["want"])}</a>'
+            f'<a class="btn btn-ghost" href="venues/{k}/">{t(HOME["schedule"]["map"])}</a>{cal(k, "btn btn-ghost")}</div></div>')
+
+
 def schedule():
     sc, U = C["schedule"], SCHED_UI
     coaches = {c["id"]: c for c in COACHES if c["id"] in SCHEDS}
     first = {cid: {l: c["name"][l].split()[0] for l in LANGS} for cid, c in coaches.items()}
     order = list(SCHEDS)
-
-    def ava(c):
-        # zoom origin that lands photo.face (centre of the face, as fractions of the portrait) in the circle's centre
-        ph, z = c["photo"], AVA_ZOOM
-        fx, fy = ph.get("face", (0.5, 0.2))
-        w, h = Image.open(PUB / ph["src"]).size
-        # where the face sits in the square before zooming: cover fits the shorter side, top-aligned and centred
-        fx, fy = (fx, fy * h / w) if h >= w else (0.5 + (fx - 0.5) * w / h, fy)
-        ox, oy = (min(max((0.5 - z * f) / (1 - z), 0), 1) * 100 for f in (fx, fy))
-        return f'<span class="ava" style="--cc:{c["color"]};--fo:{ox:.1f}% {oy:.1f}%" aria-hidden="true">{img(ph["src"], "ava-i", alt="")}</span>'
 
     def row(cid, i, s):
         sd, c = SCHEDS[cid], coaches[cid]
@@ -565,6 +694,17 @@ def schedule():
                 f'<span class="ses-coach vh">{t(c["name"])}</span>'
                 f'<a class="ses-wa" {href} target="_blank" rel="noopener" {attr("aria-label", U["join"])} {ga("whatsapp_click", placement="schedule", venue=html.escape(s["venue"]))}>{WA_SVG}</a></li>')
 
+    at = {}
+    for cid, sd in SCHEDS.items():
+        for x in sd["sessions"]:
+            at.setdefault(x["venue"], []).append(cid)
+    halls = sorted(at, key=lambda k: -len(at[k]))
+    pill = lambda k, label, n: f'<button type="button" class="vb" data-venue="{k}" aria-pressed="{str(not k).lower()}">{t(label)}<b>{n}</b></button>'
+    pills = pill("", U["all"], sum(map(len, at.values()))) + "".join(pill(k, {l: VENUES[k][l] for l in LANGS}, len(at[k])) for k in halls)
+    panels = "".join(venue_panel(k, set(at[k])) for k in halls)
+    hs = HOME["schedule"]
+    nav = nav_label("schedule")
+    sticker = {l: f'{nav[l]} · {U["heading"][l]}' for l in LANGS}
     days = ""
     for d in range(6):
         groups = {}
@@ -574,8 +714,9 @@ def schedule():
         vgs = "".join(f'<section class="vg"><h5 class="vg-h">{t({l: VENUES[k][l] for l in LANGS})}<span class="vg-city">{t(city(VENUES[k]))}</span><a class="vg-go" href="#lead" data-hall="{k}">{t(BR_UI["form"])}</a><a class="vg-go" href="#v-{k}">{t(BR_UI["route"])}</a></h5>'
                       f'<ul class="ses-list">{"".join(rows)}</ul></section>' for k, rows in groups.items())
         name = {l: SC["days"][l][d] for l in LANGS}
-        days += (f'<section class="day" data-day="{d}"><h4 class="day-h">{t(name)}<span class="day-today">{t(U["today"])}</span></h4>'
-                 f'<ul class="ses-list ses-xl"><!--SES_X {d}--></ul><div class="vgs">{vgs}</div><p class="day-none">{t(U["none_day"])}</p></section>')
+        short = {l: DAY_SHORT[l][d] for l in LANGS}
+        days += (f'<section class="day" data-day="{d}"><h4 class="day-h"><span class="day-abbr" aria-hidden="true">{t(short)}</span><span>{t(name)}</span><span class="day-today">{t(U["today"])}</span></h4>'
+                 f'<div class="day-b"><ul class="ses-list ses-xl"><!--SES_X {d}--></ul><div class="vgs">{vgs}</div><p class="day-none">{t(U["none_day"])}</p></div></section>')
     tabs = "".join(f'<button type="button" class="tab" data-tab="{d}" aria-pressed="false">{t({l: DAY_SHORT[l][d] for l in LANGS})}</button>' for d in range(6))
     grades = [(-1, U["all"])] + [(0, {"he": "גן", "ru": "Сад", "en": "KG"})] + [
         (g, {"he": SC["grade_letters_he"][g] + ("+" if g == 8 else ""), "ru": f"{g}{'+' if g == 8 else ''}", "en": f"{g}{'+' if g == 8 else ''}"}) for g in range(1, 9)] + [
@@ -591,20 +732,31 @@ def schedule():
     msg = "".join(f'<span data-l="{l}" class="wa-msg" hidden>{esc(U["wa_msg"][l])}</span>' for l in LANGS)
     return f'''
 <section class="sec sched-sec" id="schedule">
- <div class="sched-bg">{slot("schedule_bg")}</div>
  <div class="wrap">
-  {head("稽古", sc["title"])}
-  <div class="sc-head rv"><h3 class="h3 grp">{t(U["heading"])}</h3><p class="sc-slogan">{t(SC["slogan"])}</p></div>
+  <div class="sh-row">
+   <div class="sh rv">{stick(sticker)}<h2 class="h2">{t(hs["title"])}</h2></div>
+   <p class="lead">{t(filled(hs["lead"], n=len(halls)))}</p>
+  </div>
+  <p class="sc-slogan">{t(SC["slogan"])}</p>
   <div class="sc-filters">
    <div class="fl"><p class="fl-q" id="fl-grade">{t(U["grade_q"])}</p><div class="chips" role="group" aria-labelledby="fl-grade">{gchips}</div></div>
    <div class="fl"><p class="fl-q" id="fl-coach">{t(U["coach_q"])}</p><div class="chips" role="group" aria-labelledby="fl-coach">{cchips}</div></div>
-   <div class="fl"><p class="fl-q" id="fl-venue">{t(U["venue_q"])}</p><select class="fl-sel" data-venue-sel aria-labelledby="fl-venue">{vopts}</select></div>
   </div>
   <p class="sc-count vh" aria-live="polite">{t(U["count"])}<b></b></p>
   <!--SCHED_CHANGES-->
-  <div class="tabs" role="group" {attr("aria-label", U["days"])}>{tabs}</div>
-  <div class="week" id="week">{days}</div>
-  <div class="sc-none">{t(U["none_all"])}{wa(C["kids"]["first_class"]["cta"], "schedule_none")}</div>
+  <div class="finder">
+   <div class="halls">
+    <p class="fl-q" id="fl-venue">{t(U["venue_q"])}</p>
+    <div class="vbs" role="group" aria-labelledby="fl-venue">{pills}</div>
+    <select class="fl-sel" data-venue-sel aria-labelledby="fl-venue">{vopts}</select>
+   </div>
+   <div class="board">
+    {panels}
+    <div class="tabs" role="group" {attr("aria-label", U["days"])}>{tabs}</div>
+    <div class="week" id="week">{days}</div>
+    <div class="sc-none">{t(U["none_all"])}{wa(C["kids"]["first_class"]["cta"], "schedule_none")}</div>
+   </div>
+  </div>
   <p class="niv">{t(sc["nivheret_note"])}</p>
   <p class="sc-vals">{vals}</p>
   <p class="sc-others">{t(U["others"])}</p>
@@ -617,20 +769,20 @@ def first_class():
     def step(i, s):
         h = t(s["title"])
         h = f'<a href="{s["href"]}">{h}</a>' if s.get("href") else h
-        return f'<li class="fs"><span class="fs-n" aria-hidden="true">{i}</span><h3 class="h4">{h}</h3><p>{t(s["text"])}</p></li>'
+        return f'<li class="fs"><span class="fs-n" aria-hidden="true">{i:02d}</span><h3 class="h4">{h}</h3><p>{t(s["text"])}</p></li>'
     steps = "".join(step(i, s) for i, s in enumerate(fc["steps"], 1))
     bring = "".join(f'<li>{t(x)}</li>' for x in fc["bring"])
     expect = "".join(f'<li>{t(x)}</li>' for x in fc["expect"])
     # price and judogi stay placeholders (t() drops them) until the owner confirms
     notes = "".join(f'<p class="fc-note">{n}</p>' for n in map(t, [fc["price"], fc["judogi"], *fc["open_questions"]]) if n)
+    pics = "".join(f'<figure class="shot" style="{ratio(n)}">{img(n, "pic", sizes=HALF)}</figure>' for n in ("result-jfp-mascot.jpg", "result-kids-certificates.jpg"))
     return f'''
-<section class="sec" id="first-class">
+<section class="sec yellow join-sec" id="first-class">
  <div class="wrap">
-  <div class="sh rv">{kicker("始")}<h2 class="h2">{t(fc["title"])}</h2><p class="lead">{t(fc["who"])}</p></div>
+  <div class="sh rv">{stick(fc["title"], "ink")}<h2 class="h2 giant">{t(HOME["join_title"])}</h2><p class="lead">{t(fc["who"])}</p></div>
   <ol class="fsteps rv">{steps}</ol>
   <div class="fc rv">
    <div class="fc-main">
-    <span class="fc-k kj" aria-hidden="true">始</span>
     <div class="fc-cols">
      <div><h3 class="h4">{t(fc["bring_title"])}</h3><ul class="dl">{bring}</ul></div>
      <div><h3 class="h4">{t(fc["expect_title"])}</h3><ol class="nl">{expect}</ol></div>
@@ -638,7 +790,7 @@ def first_class():
     {notes}
     {wa(fc["cta"], "first_class", msg=fc["cta"]["message"])}
    </div>
-   <div class="fc-pics">{img("result-jfp-mascot.jpg", "pic", sizes=HALF)}{img("result-kids-certificates.jpg", "pic", sizes=HALF)}</div>
+   <div class="jrow">{pics}</div>
   </div>
  </div>
 </section>'''
@@ -693,9 +845,10 @@ def hall_group(k, v):
     return f'<a href="{html.escape(g)}" target="_blank" rel="noopener" {ga("whatsapp_click", placement="venue_group", venue=k)}>{t(BR_UI["group"])}</a>' if g else ""
 
 
-def cal(k):
+def cal(k, cls=""):
     # src/pages/[lang]/schedule/[venue].ics.ts: the venue's weekly classes
-    return f'<a {attr("href", {l: f"{PFX}{l}/schedule/{k}.ics" for l in LANGS})}>{t(BR_UI["cal"])}</a>'
+    c = f'class="{cls}" ' if cls else ""
+    return f'<a {c}{attr("href", {l: f"{PFX}{l}/schedule/{k}.ics" for l in LANGS})}>{t(BR_UI["cal"])}</a>'
 
 
 def branches():
@@ -712,9 +865,9 @@ def branches():
         v += '</div>'
     nb = "".join(f'<li>{t(n["name"])}</li>' for n in b["neighbourhoods"])
     return f'''
-<section class="sec tatami" id="branches">
+<section class="sec" id="branches">
  <div class="wrap">
-  {head("道場", b["title"], b["intro"])}
+  {head(None, b["title"], b["intro"])}
   {v}
   <!--VENUE_MAP-->
   <ul class="hoods rv">{nb}</ul>
@@ -735,10 +888,8 @@ def contact():
             soc += f'<a class="soc" href="{html.escape(s["url"])}" target="_blank" rel="noopener" {ga("social_click", network=s["id"])}>{lab} {ARROW}</a>'
     return f'''
 <section class="sec contact" id="contact">
- <div class="ct-bg">{slot("contact_bg")}</div>
- <span class="ct-k kj" aria-hidden="true">礼</span>
  <div class="wrap">
-  <div class="sh rv">{kicker("連絡")}<h2 class="h2 ct-h">{t(co["title"])}</h2><p class="lead">{t(co["text"])}</p></div>
+  {head(None, co["title"], co["text"])}
   <div class="ct-grid">
    <div class="ct-card rv">
     {wa(co["whatsapp_cta"]["label"], "contact", "wa-big")}
@@ -746,7 +897,7 @@ def contact():
     <p class="mail"><a href="mailto:{html.escape(co["email"]["value"])}">{ltr(co["email"]["value"])}</a></p>
     <div class="socs">{soc}</div>
    </div>
-   <div class="ct-pic rv">{slot("contact_pic", "pic")}</div>
+   <figure class="ct-pic shot rv">{slot("contact_pic", "pic")}</figure>
   </div>
   {lead_form()}
   {more_link(co, "contact/")}
@@ -781,7 +932,7 @@ JS = (HERE / "night.js").read_text()
 def render(site):
     global SITE, PFX
     SITE, PFX = site, ("%BASE%" if site else "")  # the site build swaps in its base path
-    body = kanji('<main id="main">' + hero_sec() + proverb() + film() + news() + parents() + coaches() + achievements() + history() + tournaments() + camps() + schedule() + first_class() + branches() + contact() + "\n</main>", "mincho")
+    body = kanji('<main id="main" class="kom">' + hero_sec() + stories() + life() + season() + coaches() + news() + schedule() + film() + first_class() + proverb() + parents() + camps() + achievements() + history() + tournaments() + branches() + contact() + "\n</main>", "mincho")
     return body + kanji_defs(body)
 
 
