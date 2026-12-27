@@ -939,6 +939,16 @@ def render(site):
 body = render(True)
 
 (R / "src/generated").mkdir(parents=True, exist_ok=True)
+
+
+def portrait(src):
+    w, h = Image.open(PUB / src).size
+    return {"src": src, "srcset": srcset(src, w, h), "w": w, "h": h}
+
+
+# /about/ draws the same portraits, from the WebP copies made here
+shots = {c["id"]: portrait(c["photo"]["src"]) for c in COACHES if c.get("photo", {}).get("src")}
+(R / "src/generated/coach-img.json").write_text(json.dumps(shots | {"team": portrait(CO["team_photo"]["src"])}))
 (R / "src/generated/landing.html").write_text(body)
 # drop the in-place language switcher: on the site each language is its own URL
 site_js, n = re.subn(r"  // the real site has one URL.*?\n  }\n", "", JS, count=1, flags=re.S)
