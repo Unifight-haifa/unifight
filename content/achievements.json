@@ -202,6 +202,28 @@
    "confidence": "owner"
   },
   {
+   "id": "juniors-2026-second",
+   "level": "israel",
+   "years": [
+    2026
+   ],
+   "year": "2026",
+   "title": {
+    "he": "מקום שני באליפות ישראל עד גיל 21",
+    "ru": "Второе место на чемпионате Израиля до 21 года",
+    "en": "Second place at the Israeli U21 Championship"
+   },
+   "detail": {
+    "he": "נובמבר 2026, רעננה: 5 מדליות, מתוכן 2 זהב, ומקום שני בדירוג האגודות.",
+    "ru": "Ноябрь 2026, Раанана: 5 медалей, из них 2 золотые, и второе место в рейтинге клубов.",
+    "en": "November 2026, Raanana: 5 medals, 2 of them gold, and second place in the club rankings."
+   },
+   "sources": [
+    "src/content/news/2026-11-27-juniors-championship (published by the club)"
+   ],
+   "confidence": "owner"
+  },
+  {
    "id": "youth-2026",
    "level": "israel",
    "years": [

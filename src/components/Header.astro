@@ -13,11 +13,18 @@ const { lang, home } = Astro.props;
 // path after /<base>/<lang>/; slugs are identical across locales
 const rest = Astro.url.pathname.slice(import.meta.env.BASE_URL.length).split('/').slice(1).join('/');
 const root = home ? '' : getRelativeLocaleUrl(lang);
+// pages that no menu entry links by name, marked under the section they belong to
+const HERE: Record<string, string> = { venues: 'schedule', contact: 'contact', map: 'branches' };
+const page = rest.split('/')[0];
 const links = site.nav.map((n) => {
-  const to = 'href' in n ? n.href : `#${n.id}`;
-  return { id: n.id, label: n[lang], href: `${root}${to}`, current: !home && rest.startsWith(to) };
+  // away from home, "Contacts" means the contact page
+  const to = 'href' in n ? n.href : n.id === 'contact' && !home ? 'contact/' : `#${n.id}`;
+  return { id: n.id, label: n[lang], href: `${root}${to}`, current: !home && (HERE[page] ? n.id === HERE[page] : to === `${page}/`) };
 });
 const primary = ['coaches', 'schedule', 'parents', 'news', 'camps'].map((id) => links.find((l) => l.id === id)!);
+// the page being read joins the bar when it isn't one of the five
+const here = links.find((l) => l.current && !primary.includes(l));
+if (here) primary.push(here);
 // the menu leads with what a newcomer looks for; everything else follows
 const TOP = ['schedule', 'branches', 'contact', 'parents'];
 const top = TOP.map((id) => links.find((l) => l.id === id)!);
@@ -45,7 +52,7 @@ const logo = site.images.logo.src;
     <nav class="lang" aria-label={t(lang, 'langLabel')}>
       {LANGS.map((l) => (
         l === lang
-          ? <a href={getRelativeLocaleUrl(l, rest)} aria-current="page" hreflang={l} lang={l} title={NAMES[l]}>{SHORT[l]}</a>
+          ? <span aria-current="true" lang={l} title={NAMES[l]}>{SHORT[l]}</span>
           : <a href={getRelativeLocaleUrl(l, rest)} hreflang={l} lang={l} title={NAMES[l]} data-set-lang={l} data-ga="language_switch" data-ga-to={l}>{SHORT[l]}</a>
       ))}
     </nav>
@@ -209,7 +216,7 @@ const logo = site.images.logo.src;
     display: flex;
     gap: 4px;
   }
-  .hd .lang a {
+  .hd .lang :is(a, span) {
     display: grid;
     place-items: center;
     min-inline-size: 44px;
@@ -220,7 +227,7 @@ const logo = site.images.logo.src;
     font-weight: 700;
     letter-spacing: 0.04em;
   }
-  .hd .lang a[aria-current] {
+  .hd .lang [aria-current] {
     color: var(--paper);
     background: var(--ink-3);
   }
@@ -256,7 +263,8 @@ const logo = site.images.logo.src;
     fill: none;
   }
   .menu summary:hover,
-  .menu[open] summary {
+  .menu[open] summary,
+  .menu:has([aria-current]) summary {
     border-color: var(--gold);
     color: var(--gold);
   }
@@ -344,10 +352,14 @@ const logo = site.images.logo.src;
       display: none;
     }
   }
-  /* phones drop the current language so the other two keep 44px targets beside the trial button */
+  /* phones show only the other two languages; screen readers still hear the current one */
   @media (max-width: 599px) {
-    .hd .lang a[aria-current] {
-      display: none;
+    .hd .lang span[aria-current] {
+      position: absolute;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      min-inline-size: 0;
+      overflow: hidden;
     }
     .hd .hd-cta {
       font-size: 12.5px;
@@ -388,6 +400,18 @@ const logo = site.images.logo.src;
       display: none;
     }
     .hd .t-short {
+      display: inline;
+    }
+  }
+  /* a sixth link, the current page, needs the room the long label takes */
+  @media (min-width: 1280px) {
+    .hd:has(.hd-nav a:nth-child(6)) .hd-nav {
+      column-gap: 18px;
+    }
+    .hd:has(.hd-nav a:nth-child(6)) .t-long {
+      display: none;
+    }
+    .hd:has(.hd-nav a:nth-child(6)) .t-short {
       display: inline;
     }
   }

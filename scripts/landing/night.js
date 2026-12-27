@@ -44,6 +44,23 @@
       d.classList.toggle('empty', !n); d.classList.toggle('shown', i === shown); total += n;
       tabs[i].classList.toggle('none', !n);
     });
+    // each hall and coach counts what the other filters leave, so a dead combination can't be picked
+    const halls = {}, coaches = {};
+    let any = 0;
+    sec.querySelectorAll('.day .ses:not([hidden])').forEach(s => {
+      const [a, b] = s.dataset.g ? s.dataset.g.split('-').map(Number) : [NaN, NaN];
+      if (!(grade < 0 || (a <= grade && grade <= b))) return;
+      if (!coach || s.dataset.c === coach) { halls[s.dataset.v] = (halls[s.dataset.v] || 0) + 1; any++; }
+      // a hall nobody picked gives way, so it must not rule out a coach
+      if (!venue || picked == null || s.dataset.v === venue) coaches[s.dataset.c] = 1;
+    });
+    sec.querySelectorAll('.vb').forEach(b => {
+      const k = b.dataset.venue, n = k ? halls[k] || 0 : any;
+      b.querySelector('b').textContent = n;
+      b.disabled = !!k && !n && k !== venue;
+    });
+    [...sel.options].forEach(o => o.disabled = !!o.value && !halls[o.value] && o.value !== venue);
+    sec.querySelectorAll('[data-coach]').forEach(b => { const k = b.dataset.coach; b.disabled = !!k && !coaches[k] && k !== coach; });
     // a filter the default hall can't meet looks across all halls instead
     if (!total && venue && picked == null) { venue = ''; return apply(); }
     // a new filter moves off a day it left empty; a day the visitor tapped stays
@@ -64,7 +81,8 @@
     const b = e.target.closest('button, .ses-wa');
     if (!b) return;
     follow = b.dataset.tab === undefined;
-    if (b.dataset.grade !== undefined) store('uf-grade', grade = +b.dataset.grade);
+    if (b.dataset.reset !== undefined) { store('uf-grade', grade = -1); store('uf-coach', coach = ''); store('uf-venue', picked = venue = ''); }
+    else if (b.dataset.grade !== undefined) store('uf-grade', grade = +b.dataset.grade);
     else if (b.dataset.coach !== undefined) store('uf-coach', coach = b.dataset.coach);
     else if (b.dataset.tab !== undefined) shown = +b.dataset.tab;
     else if (b.classList.contains('vb')) { store('uf-venue', picked = venue = b.dataset.venue); viewed(); }
@@ -139,11 +157,4 @@
     hero.style.setProperty('--mx', (e.clientX - r.left) / r.width - 0.5);
     hero.style.setProperty('--my', (e.clientY - r.top) / r.height - 0.5);
   });
-})();
-
-(() => {
-  // a link to a folded block opens it
-  const open = () => { const t = document.getElementById(location.hash.slice(1)); if (t?.tagName === 'DETAILS') t.open = true; };
-  addEventListener('hashchange', open);
-  open();
 })();

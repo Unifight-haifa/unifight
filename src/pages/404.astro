@@ -62,13 +62,14 @@ const nav = (id: string) => site.nav.find((n) => n.id === id)!;
     position: relative;
     display: inline-block;
     margin: 0;
+    margin-block-start: 16px;
     font: 900 clamp(96px, 26vw, 380px)/1 var(--disp);
     color: transparent;
     -webkit-text-stroke: 2px var(--gold);
   }
   .nf-num span {
     position: absolute;
-    inset-block-start: 8%;
+    inset-block-end: calc(100% - 8px);
     inset-inline-end: 0;
     padding: 10px 16px;
     border-radius: 14px;

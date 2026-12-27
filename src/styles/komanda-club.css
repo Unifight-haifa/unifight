@@ -4,7 +4,7 @@ body.inner > main:has(> .kc) { max-inline-size: none; margin: 0; padding: 0; }
 
 .kc-hero { position: relative; isolation: isolate; padding-block: clamp(116px, 12vw, 150px) 72px; overflow: hidden; }
 .kc-hero.blue { background: var(--red); color: #fff; --paper-2: #fff; }
-.kc-hero.blue .wm { inset-block: auto 24px; color: rgba(255, 255, 255, .3); }
+.kc-hero.blue .wm { inset-block: auto 24px; color: rgba(255, 255, 255, .12); }
 /* the outline kanji would show through the right column */
 .kc-hero:has(.shot, .kr-reach) .wm { display: none; }
 @media (max-width: 599px) { .kc-hero .wm { display: none; } }
@@ -38,7 +38,9 @@ body.inner > main:has(> .kc) { max-inline-size: none; margin: 0; padding: 0; }
   .kc .coach img { max-inline-size: 190px; align-self: center; }
   .is-small .coach { padding: 8px 8px 14px; box-shadow: 4px 4px 0 var(--ink); }
   .is-small .coach-n { font-size: 13px; }
-  .is-small .coach:has(.bio) { grid-column: 1 / -1; }
+  /* a card with a bio is one row, photo beside it; dense flow closes the gaps between the others */
+  .kc .c-grid { grid-auto-flow: dense; }
+  .kc .coach:has(.bio) { grid-column: 1 / -1; display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: start; gap: 12px; }
 }
 
 /* the amuta */
@@ -106,8 +108,6 @@ html[lang=he] .kc dt { letter-spacing: 0; }
 .club-card .hl-who { margin: 0 0 -6px; }
 .club-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--mute); font-size: 13px; font-weight: 700; }
 .club-card-meta bdi { padding: 4px 10px; border-radius: 8px; background: var(--red); color: #fff; font-weight: 800; }
-/* cards without a verified photo get a kanji accent instead of a stand-in picture */
-.club-card-type { position: absolute; inset-block-start: 0; inset-inline-end: 12px; font-size: 56px; line-height: 1.2; color: rgba(255, 255, 255, .07); pointer-events: none; }
 .kc .club-cards.is-olympics { columns: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; }
 .kc .lv-olympics { margin: 0; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 20px 28px; padding: 18px; background: var(--gold); color: var(--ink); border: 0; border-radius: 32px; }
 .lv-olympics img { flex: 0 1 200px; inline-size: 200px; }
@@ -115,7 +115,6 @@ html[lang=he] .kc dt { letter-spacing: 0; }
 .lv-olympics bdi { font-size: 15px; }
 .lv-olympics h3 { font: 900 clamp(20px, 2.4vw, 30px)/1.2 var(--disp); text-transform: uppercase; }
 .lv-olympics .club-card-b > p:last-child, .lv-olympics .hl-who, .lv-olympics .club-card-meta { color: var(--ink); }
-.lv-olympics .club-card-type { color: rgba(10, 10, 12, .35); }
 
 /* translate only, as on the home page: text is readable at every frame */
 @media (prefers-reduced-motion: no-preference) {

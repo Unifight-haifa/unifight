@@ -9,7 +9,7 @@ import JsonLd from '../../../components/JsonLd.astro';
 import PageHead from '../../../components/PageHead.astro';
 import { t, type Lang } from '../../../i18n/ui';
 import { achievements, photo } from '../../../lib/club';
-import { kanji, kanjiDefs } from '../../../lib/kanji';
+import { kanjiDefs } from '../../../lib/kanji';
 import { LEVELS, bidi } from '../../../lib/club-check.mjs';
 import '../../../styles/landing.css';
 import '../../../styles/komanda-club.css';
@@ -45,7 +45,6 @@ const a = site.achievements;
 const title = `${a.title[lang]} · ${t(lang, 'siteName')}`;
 const levels = LEVELS.filter((l) => achievements.some((c) => c.level === l)) as (keyof typeof s.levels)[];
 // highlights: "Name — event" titles: the name goes above the event, as on the landing cards
-const KANJI = { olympics: '五輪', world: '世界', europe: '欧州', israel: '一本' };
 const split = (x: string) => (x.includes(' — ') ? x.split(' — ', 2) : [null, x]);
 const ld = {
   '@context': 'https://schema.org',
@@ -82,11 +81,7 @@ const ld = {
             const [who, what] = 'person' in c ? split(c.title[lang]) : [null, c.title[lang]];
             return (
               <li class:list={['club-card', `lv-${c.level}`]}>
-                {c.photo ? (
-                  <Image src={photo(c.photo)} alt={c.alt![lang]} widths={[400, 800]} sizes="(min-width: 700px) 420px, 90vw" />
-                ) : (
-                  <div class="club-card-type" aria-hidden="true"><span class="kj" set:html={kanji(KANJI[l])} /></div>
-                )}
+                {c.photo && <Image src={photo(c.photo)} alt={c.alt![lang]} widths={[400, 800]} sizes="(min-width: 700px) 420px, 90vw" />}
                 <div class="club-card-b">
                   <p class="club-card-meta"><bdi dir="ltr">{c.year}</bdi></p>
                   {who && <p class="hl-who">{who}</p>}
@@ -101,7 +96,7 @@ const ld = {
     ))}
     </div>
   </div>
-  <Fragment set:html={kanjiDefs(Object.values(KANJI))} />
+  <Fragment set:html={kanjiDefs(['一本'])} />
   <script is:inline>
     (function () {
       var bar = document.querySelector('[data-filters]');

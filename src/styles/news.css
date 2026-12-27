@@ -97,7 +97,8 @@ html[lang=he] :is(.rh-head, .post .news-h) { letter-spacing: 0; line-height: 1.1
 .rh-frame img:hover { rotate: 0deg; scale: 1.02; }
 .rh-rank { position: absolute; inset-block-start: -34px; inset-inline-end: 12px; display: grid; place-items: center; margin: 0; inline-size: clamp(84px, 11vw, 140px); aspect-ratio: 1; border-radius: 50%; background: var(--gold); color: var(--ink); font: 900 clamp(26px, 3.4vw, 42px)/1 var(--disp); rotate: 8deg; pointer-events: none; }
 
-.post > .news-video, .post > .news-body, .post > .news-end { max-inline-size: 760px; }
+.post > .news-video, .post > .news-end { max-inline-size: 760px; }
+.post > .news-body { max-inline-size: 66ch; }
 .post > .news-video { margin-block-start: 48px; }
 
 /* medals: a bone band with the count in the heading, then tilted cards per medal */
@@ -129,6 +130,8 @@ html[lang=he] .pd-h { letter-spacing: 0; }
 /* story column */
 .post > .news-body { margin-block-start: 72px; color: var(--paper-2); font-size: 19px; line-height: 1.7; overflow-wrap: break-word; }
 .news-body :where(p, ul, ol) { margin-block: 0 1.1em; }
+/* no lone word on a last line */
+.news-body p, .np p { text-wrap: pretty; }
 .news-body h2 { margin-block: 1.8em .8em; color: var(--paper); font: 900 clamp(min(21px, 5.6vw), 2.4vw, 30px)/1.2 var(--disp); text-transform: uppercase; overflow-wrap: break-word; text-wrap: balance; }
 /* phones are too narrow for long display words without hyphenation */
 @media (max-width: 599.98px) { .news-body h2, .rh-head, .post .news-h, .np .news-card:first-child .h3 { hyphens: auto; } }

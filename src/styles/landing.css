@@ -101,6 +101,7 @@ bdi[dir=ltr]{white-space:nowrap}
 .fl-q{font-size:14px;color:var(--mute);margin-block-end:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:8px;min-block-size:44px;min-inline-size:44px;padding:0 14px;border:1px solid var(--line);background:rgba(20,20,26,.9);color:var(--paper);font:500 15px/1 var(--body);cursor:pointer;border-radius:var(--r)}
+.chip:disabled,.vb:disabled{opacity:.4;cursor:default}
 .chip[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
 .fl-sel{min-block-size:44px;max-inline-size:100%;padding:0 14px;border:1px solid var(--line);background:rgba(20,20,26,.9);color:var(--paper);font:500 15px/1 var(--body);border-radius:var(--r)}
 /* portraits are full-length, so the avatar zooms in on the face */
@@ -330,7 +331,8 @@ html[lang=he] .badge text{letter-spacing:0;font-size:14px}
 .res-txt span{font-size:15px;font-weight:600;opacity:.82}
 .res-list:not(:has(.res-row:hover,.res-row:focus-visible)) li:first-child .res-row,.res-row:is(:hover,:focus-visible){background:var(--gold);border-color:var(--gold);color:var(--ink)}
 .res-pics{flex:1 1 380px;min-inline-size:min(100%,280px);display:grid}
-.res-pics img{grid-area:1/1;align-self:start;inline-size:100%;block-size:auto;border:7px solid #f6f4ee;border-radius:22px;rotate:1.5deg;box-shadow:0 24px 50px rgba(0,0,0,.5);visibility:hidden}
+/* one box for every cover, so a tall one can't stretch the block; contain never crops */
+.res-pics img{grid-area:1/1;align-self:start;inline-size:100%;block-size:auto;aspect-ratio:4/3;object-fit:contain;background:var(--ink-2);border:7px solid #f6f4ee;border-radius:22px;rotate:1.5deg;box-shadow:0 24px 50px rgba(0,0,0,.5);visibility:hidden}
 .res:not(:has(.res-row:hover,.res-row:focus-visible)) .res-pics img:first-child,
 .res:has(li:nth-child(1) .res-row:is(:hover,:focus-visible)) .res-pics img:nth-child(1),
 .res:has(li:nth-child(2) .res-row:is(:hover,:focus-visible)) .res-pics img:nth-child(2),
@@ -350,7 +352,8 @@ html[lang=he] .badge text{letter-spacing:0;font-size:14px}
 .coach{display:flex;flex-direction:column;gap:14px;padding:14px 14px 20px;background:#fff;border:2px solid var(--ink);border-radius:24px;box-shadow:6px 6px 0 var(--ink)}
 .coach-ph{display:grid;place-items:center;min-block-size:120px}
 .coach-ph .portrait{block-size:auto;border-radius:14px}
-.coach-b{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding-inline:4px}
+.coach-b{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.kom #coaches .c-grid{align-items:stretch}
 /* the bio popover centres itself with margin:auto */
 .coach-b>:not(.bio-pop){margin:0}
 .coach-n{font-family:var(--disp);font-weight:900;font-size:19px}
@@ -490,8 +493,11 @@ html[lang=he] .role{letter-spacing:0}
 /* first training */
 .kom .giant{font-size:clamp(40px,9vw,128px);line-height:.96;margin:0}
 .join-sec .lead{font-weight:600}
-/* one primary here: the form sends by the longer road, so its button is the quiet one */
-.kom .join-g .lf .btn-wa{background:transparent;color:var(--paper);border:2px solid var(--paper)}
+/* one primary here, the form's send; the quick chat above it stays quiet */
+.kom .join-g .lf .btn-wa{background:var(--gold);color:var(--ink)}
+.kom .yellow .wa-big .btn-wa{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.kom .join-g .lf .btn-ghost{color:var(--paper);border-color:var(--paper)}
+.kom .join-g .lf .lf-again{margin-block-start:14px}
 .fsteps{list-style:none;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 .fs{display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:24px;background:var(--ink);color:var(--paper)}
 .fs-n{font:900 30px/1 var(--disp);color:var(--gold)}
@@ -595,6 +601,13 @@ html[lang=he] .role{letter-spacing:0}
   .fs{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;gap:4px 14px;padding:16px}
   .fs-n{grid-row:span 2}
 }
+
+/* the trial button takes its own row, the two quieter ones share the next */
+.hero .cta-row>.btn-wa{flex:0 0 100%;max-inline-size:32rem;justify-content:center}
+/* the third story is cut on the narrowest phones, which says the row scrolls */
+@media (max-width:359px){.kom .ring{inline-size:92px;block-size:92px}}
+/* home on phones: the avatar strip repeats the team photo and the two snapshots are decoration */
+@media (max-width:599px){.kom #coaches .avas,.join-sec .fc .jrow{display:none}}
 
 /* narrow screens */
 @media (max-width:719px){

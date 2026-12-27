@@ -31,6 +31,8 @@
     if (a) el.hall.value = a.dataset.hall;
   });
   // a line whose optional value is empty is left out
+  // the fields keep what was typed
+  done.querySelector('.lf-again').addEventListener('click', () => { done.hidden = true; f.hidden = false; el.name.focus(); });
   const fill = (tpl, v) => tpl.split('\n').filter(l => !(l.includes('{phone}') && !v.phone)).join('\n').replace(/\{(\w+)\}/g, (_, k) => v[k]).trim();
   const wa = text => f.dataset.wa + '?text=' + encodeURIComponent(text);
   f.addEventListener('submit', e => {
