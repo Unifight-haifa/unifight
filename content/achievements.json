@@ -158,6 +158,50 @@
    ]
   },
   {
+   "id": "seniors-2026-first",
+   "level": "israel",
+   "years": [
+    2026
+   ],
+   "year": "2026",
+   "title": {
+    "he": "מקום ראשון באליפות ישראל לבוגרים",
+    "ru": "Первое место на чемпионате Израиля среди взрослых",
+    "en": "First place at the Israeli Senior Championship"
+   },
+   "detail": {
+    "he": "דצמבר 2026: לראשונה בתולדות המועדון מקום ראשון בדירוג האגודות; 7 מדליות, מתוכן 3 זהב.",
+    "ru": "Декабрь 2026: впервые в истории клуба первое место в рейтинге клубов; 7 медалей, из них 3 золотые.",
+    "en": "December 2026: first place in the club rankings for the first time in club history; 7 medals, 3 of them gold."
+   },
+   "sources": [
+    "src/content/news/2026-12-25-senior-championship (published by the club)"
+   ],
+   "confidence": "owner"
+  },
+  {
+   "id": "cadets-2026-first",
+   "level": "israel",
+   "years": [
+    2026
+   ],
+   "year": "2026",
+   "title": {
+    "he": "מקום ראשון באליפות ישראל לקדטים",
+    "ru": "Первое место на чемпионате Израиля среди кадетов",
+    "en": "First place at the Israeli Cadet Championship"
+   },
+   "detail": {
+    "he": "דצמבר 2026, רעננה: 8 מדליות ומקום ראשון בדירוג האגודות.",
+    "ru": "Декабрь 2026, Раанана: 8 медалей и первое место в рейтинге клубов.",
+    "en": "December 2026, Raanana: 8 medals and first place in the club rankings."
+   },
+   "sources": [
+    "src/content/news/2026-12-09-cadets-championship (published by the club)"
+   ],
+   "confidence": "owner"
+  },
+  {
    "id": "youth-2026",
    "level": "israel",
    "years": [

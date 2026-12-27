@@ -5,19 +5,40 @@
   const L = document.documentElement.lang, el = f.elements, done = document.getElementById('lead-done');
   const tel = () => el.phone.value.replace(/[\s().-]/g, '');
   // Israeli mobile, landline or 07x number, written 0…, 972… or +972…
-  const check = () => el.phone.setCustomValidity(/^(?:\+?9720?|0)(?:[57]\d{8}|[2-489]\d{7})$/.test(tel()) ? '' : f.dataset.badPhone);
+  // empty is left to `required`, which is off while the form only opens WhatsApp
+  const check = () => el.phone.setCustomValidity(!tel() || /^(?:\+?9720?|0)(?:[57]\d{8}|[2-489]\d{7})$/.test(tel()) ? '' : f.dataset.badPhone);
   el.phone.addEventListener('input', check);
+  // our own messages, in the page language; without JS the browser's stay
+  f.noValidate = true;
+  const why = i => i.type === 'checkbox' ? f.dataset.errConsent : i.type === 'radio' ? f.dataset.errChoose
+    : i.validity.customError ? i.validationMessage : i.name === 'age' && !i.validity.valueMissing ? f.dataset.errAge : f.dataset.errEmpty;
+  const mark = i => {
+    const id = `err-${i.name}`;
+    document.getElementById(id)?.remove();
+    const group = [...f.querySelectorAll(`[name="${i.name}"]`)];
+    group.forEach(x => { x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); });
+    if (i.validity.valid) return;
+    const p = Object.assign(document.createElement('p'), { id, className: 'lf-err', textContent: why(i) });
+    // hidden from the label's name, still read through aria-describedby
+    p.setAttribute('aria-hidden', 'true');
+    if (i.type === 'checkbox') i.closest('label').after(p); else (i.closest('fieldset') || i.closest('label')).append(p);
+    group.forEach(x => { x.setAttribute('aria-invalid', 'true'); x.setAttribute('aria-describedby', id); });
+  };
+  f.addEventListener('input', e => { if (e.target.hasAttribute('aria-invalid')) { check(); mark(e.target); } });
   // a venue card or a schedule venue opens the form with its hall chosen
   document.addEventListener('click', e => {
     const a = e.target.closest('a[data-hall]');
     if (a) el.hall.value = a.dataset.hall;
   });
-  const fill = (tpl, v) => tpl.replace(/\{(\w+)\}/g, (_, k) => v[k]).trim();
+  // a line whose optional value is empty is left out
+  const fill = (tpl, v) => tpl.split('\n').filter(l => !(l.includes('{phone}') && !v.phone)).join('\n').replace(/\{(\w+)\}/g, (_, k) => v[k]).trim();
   const wa = text => f.dataset.wa + '?text=' + encodeURIComponent(text);
   f.addEventListener('submit', e => {
     e.preventDefault();
     check();
-    if (!f.reportValidity()) return;
+    [...el].filter(i => i.willValidate).forEach(mark);
+    const bad = f.querySelector('[aria-invalid]');
+    if (bad) return bad.focus();
     const opt = el.hall.selectedOptions[0], who = f.querySelector('[name=who]:checked').parentNode;
     const v = { name: el.name.value.trim(), phone: el.phone.value.trim(), age: el.age.value, hall: opt.label,
       who: who.querySelector(`[data-l=${L}]`).textContent, message: el.message.value.trim() };

@@ -15,7 +15,7 @@ test('the lead form is on the landing in he, ru and en with its required fields'
     const html = read(`${l}/index.html`);
     assert.ok(html.includes(`<html lang="${l}" dir="${d}"`), l);
     const f = form(html);
-    for (const re of [/<input name="name" required/, /<input name="phone" type="tel" required/, /name="who" value="child" required/, /name="who" value="adult"/,
+    for (const re of [/<input name="name" required/, /<input name="phone" type="tel" /, /name="who" value="child" required/, /name="who" value="adult"/,
       /<input name="age" type="number" required/, /<select name="hall">/, /<textarea name="message"/, /<input type="checkbox" name="consent" value="yes" required>/]) {
       assert.match(f, re, `${l}: ${re}`);
     }
@@ -24,6 +24,9 @@ test('the lead form is on the landing in he, ru and en with its required fields'
     assert.match(f, new RegExp(`<a href="/[^"]*${l}/privacy/">`), `${l}: consent links the privacy page`);
     for (const k of ['data-tpl', 'data-after', 'data-bad-phone']) assert.match(f, new RegExp(` ${k}="[^"]+"`), `${l}: ${k} resolved to one language`);
     assert.match(f, /data-tpl="[^"]*\{hall\}/, l);
+    // a number is asked for only when someone can call back without WhatsApp
+    assert.equal(/name="phone" type="tel" required/.test(f), !!contact.lead_endpoint, l);
+    for (const k of ['data-err-empty', 'data-err-choose', 'data-err-age', 'data-err-consent']) assert.match(f, new RegExp(` ${k}="[^"]+"`), `${l}: ${k}`);
     assert.match(f, /data-after="[^"]*\{hall\}/, l);
   }
 });

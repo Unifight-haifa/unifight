@@ -30,14 +30,14 @@ body.inner > main:has(> .kc) { max-inline-size: none; margin: 0; padding: 0; }
 .kc .c-grid.is-small { --min: 220px; }
 .kc .coach { min-inline-size: 0; }
 .kc .coach img { inline-size: 100%; block-size: auto; border-radius: 14px; background: #e9e6dc; }
-.kc .coach-n { overflow-wrap: anywhere; }
+.kc .coach-n { overflow-wrap: break-word; hyphens: manual; }
 .is-small .coach-n { font-size: 15px; }
 @media (max-width: 599px) {
   .kc .c-grid.is-small { --min: 130px; gap: 14px; }
   /* a full-width portrait at its own ratio would be taller than the screen */
   .kc .coach img { max-inline-size: 190px; align-self: center; }
   .is-small .coach { padding: 8px 8px 14px; box-shadow: 4px 4px 0 var(--ink); }
-  .is-small .coach-n { font-size: 12px; hyphens: auto; }
+  .is-small .coach-n { font-size: 13px; }
   .is-small .coach:has(.bio) { grid-column: 1 / -1; }
 }
 
@@ -107,7 +107,7 @@ html[lang=he] .kc dt { letter-spacing: 0; }
 .club-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--mute); font-size: 13px; font-weight: 700; }
 .club-card-meta bdi { padding: 4px 10px; border-radius: 8px; background: var(--red); color: #fff; font-weight: 800; }
 /* cards without a verified photo get a kanji accent instead of a stand-in picture */
-.club-card-type { position: absolute; inset-block-start: 14px; inset-inline-end: 18px; font-size: 26px; line-height: 1.2; color: rgba(255, 225, 74, .45); pointer-events: none; }
+.club-card-type { position: absolute; inset-block-start: 0; inset-inline-end: 12px; font-size: 56px; line-height: 1.2; color: rgba(255, 255, 255, .07); pointer-events: none; }
 .kc .club-cards.is-olympics { columns: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; }
 .kc .lv-olympics { margin: 0; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 20px 28px; padding: 18px; background: var(--gold); color: var(--ink); border: 0; border-radius: 32px; }
 .lv-olympics img { flex: 0 1 200px; inline-size: 200px; }

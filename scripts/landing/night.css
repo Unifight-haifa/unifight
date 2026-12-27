@@ -135,6 +135,7 @@ bdi[dir=ltr]{white-space:nowrap}
 .js .rail-nav{display:flex}
 .rail-btn{inline-size:48px;block-size:48px;border:1px solid var(--line);background:var(--ink-3);color:var(--gold-2);font:400 28px/1 var(--body);cursor:pointer}
 .rail-btn:hover{border-color:var(--gold)}
+.kom .bone .rail-btn{background:transparent;border-color:var(--ink);color:var(--ink)}
 /* arrows are physical: the left one always moves the strip left, in any language */
 .rail-nav{direction:ltr}
 .rail{list-style:none;padding:4px 0 14px;margin:14px 0 0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,62%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--red) transparent;overscroll-behavior-x:contain}
@@ -143,7 +144,7 @@ bdi[dir=ltr]{white-space:nowrap}
 .rc[hidden]{display:none}
 .rc-ph{aspect-ratio:4/5;overflow:hidden;display:grid;place-items:center;background:var(--ink-2)}
 .rc-ph.has-img{background:linear-gradient(180deg,#f6f1e7,#e4dccd)}
-.rc-tag{justify-self:start;font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--red-3)}
+.rc-tag{justify-self:start;font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--red-3)}
 .rc-n{font:800 19px/1.15 var(--body);text-transform:uppercase;margin:0}
 .rc-bio{color:var(--paper-2);font-size:14px;line-height:1.5}
 @media (min-width:600px){.rail{grid-auto-columns:minmax(200px,40%)}}
@@ -406,6 +407,7 @@ html[lang=he] .role{letter-spacing:0}
 .halls{flex:1 1 320px;min-inline-size:0}
 .vbs{display:none;flex-wrap:wrap;gap:8px}
 .halls .fl-sel{inline-size:100%}
+.vb-city{flex-basis:100%;margin-block-start:6px;font-size:13px;font-weight:700;color:var(--mute)}
 .vb{display:inline-flex;align-items:center;gap:10px;min-block-size:48px;padding-block:4px;padding-inline:16px 8px;border:1px solid rgba(255,255,255,.2);border-radius:16px;background:transparent;color:var(--paper);font:700 15px/1.2 var(--body);text-align:start;cursor:pointer}
 .vb b{display:grid;place-items:center;min-inline-size:28px;block-size:28px;border-radius:10px;background:rgba(255,255,255,.1);font-size:13px}
 .vb[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
@@ -436,7 +438,7 @@ html[lang=he] .role{letter-spacing:0}
 .js .by-venue .day.empty{display:none}
 .day-h{flex:0 0 96px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0;font:600 13px/1.2 var(--body);color:var(--mute)}
 .day-abbr{font:900 30px/1 var(--disp);color:var(--gold);text-transform:uppercase}
-.day-today{display:none;font-size:11px;letter-spacing:.08em;padding:.4em .6em;background:var(--red);color:#fff;border-radius:6px}
+.day-today{display:none;font-size:12px;letter-spacing:.08em;padding:.4em .6em;background:var(--red);color:#fff;border-radius:6px}
 .day.is-today .day-today{display:inline-block}
 .day-b{flex:1 1 260px;min-inline-size:0}
 .day-none{display:none;color:var(--mute);font-size:14px}
@@ -451,26 +453,25 @@ html[lang=he] .role{letter-spacing:0}
 .kom .ses-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:8px;align-items:stretch}
 .kom .ses-xl:empty{display:none}
 .kom .ses-xl{margin-block-end:10px}
-.ses{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr auto auto;grid-template-areas:"time time" "grade grade" "meta meta" "ava wa" "chg chg";align-items:center;gap:6px;padding:12px 12px 4px;border:1px solid rgba(255,255,255,.12);border-block-end:3px solid var(--cc,var(--gold));border-radius:16px;background:#262631}
+.ses{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr auto auto;grid-template-areas:"time time" "grade grade" "meta meta" "ava wa" "chg chg";align-items:center;gap:6px 4px;padding:12px 10px 4px;border:1px solid rgba(255,255,255,.12);border-block-end:3px solid var(--cc,var(--gold));border-radius:16px;background:#262631}
 .ses>.ava{grid-area:ava}
 .ses-time{grid-area:time;font:800 19px/1.1 var(--num);font-variant-numeric:tabular-nums;color:var(--paper);white-space:nowrap}
 .ses-grade{grid-area:grade;justify-self:start;font-size:13px;font-weight:700;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.1)}
 .ses-grade:empty{display:none}
 .ses-meta,.ses-x .ses-venue{grid-area:meta;display:flex;flex-wrap:wrap;align-content:start;gap:4px 8px}
 .ses-venue{color:var(--paper-2);font-size:13.5px}
-.ses-kind{font-size:11.5px;font-weight:600;padding:.15em .5em;border:1px solid var(--line);border-radius:6px;color:var(--paper-2)}
+.ses-kind{font-size:12.5px;font-weight:600;padding:.15em .5em;border:1px solid var(--line);border-radius:6px;color:var(--paper-2)}
 .ses-kind.k-nivheret{border-color:var(--red-3);color:#fff;background:rgba(47,85,255,.35)}
 .ses-kind.k-aud{border-color:var(--gold);color:var(--gold-2)}
 .ses-note{font-size:12.5px;color:var(--mute)}
-.ses-wa{grid-area:wa;justify-self:end;display:grid;place-items:center;inline-size:44px;block-size:44px;color:var(--gold)}
-.ses-wa svg{inline-size:20px;block-size:20px}
+.ses-wa{grid-area:wa;justify-self:end;display:inline-flex;align-items:center;gap:4px;min-block-size:44px;min-inline-size:44px;color:var(--gold);font-size:12.5px;font-weight:700;text-decoration:none}
+.ses-wa svg{inline-size:18px;block-size:18px;flex:none}
 .ses.off{display:none}
 .niv{margin-block:22px 10px;color:var(--paper-2)}
 .sc-vals{color:var(--gold);font-size:14px}
 .sc-others{color:var(--mute);font-size:14px;margin-block-start:6px}
 .sc-none{display:none;padding:18px;border:1px dashed var(--red-3);border-radius:22px}
 .sc-none.on{display:grid;gap:12px}
-@media (max-width:759px){.sc-filters .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-block:2px}.sc-filters .chip{flex:none}}
 
 /* videos */
 .vids{display:flex;flex-wrap:wrap;align-items:flex-start;gap:28px 24px}
@@ -489,6 +490,8 @@ html[lang=he] .role{letter-spacing:0}
 /* first training */
 .kom .giant{font-size:clamp(40px,9vw,128px);line-height:.96;margin:0}
 .join-sec .lead{font-weight:600}
+/* one primary here: the form sends by the longer road, so its button is the quiet one */
+.kom .join-g .lf .btn-wa{background:transparent;color:var(--paper);border:2px solid var(--paper)}
 .fsteps{list-style:none;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 .fs{display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:24px;background:var(--ink);color:var(--paper)}
 .fs-n{font:900 30px/1 var(--disp);color:var(--gold)}
@@ -555,7 +558,6 @@ html[lang=he] .role{letter-spacing:0}
 /* closing band: the form beside the contacts */
 .join-g{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start;margin-block:32px 48px}
 .join-g .lf{margin:0}
-.join-g .btn-wa,.kom .yellow .lf .btn-wa{background:var(--gold);color:var(--ink)}
 .ct-card{min-inline-size:0;padding:clamp(22px,4vw,32px);border-radius:32px;border:2px solid var(--ink)}
 .ct-card .phones{margin-block-start:16px}
 .ct-card .phones a,.ct-card .mail a{color:var(--ink)}
@@ -577,6 +579,22 @@ html[lang=he] .role{letter-spacing:0}
 /* no lone word on a last line */
 :is(.kom,.kc) p{text-wrap:pretty}
 :is(.kom,.kc) :is(h3,h4){text-wrap:balance}
+
+.lf-f .lf-err{flex-basis:100%;margin:0;color:var(--gold);font-size:14px}
+.lf-f>.lf-err{grid-column:1/-1}
+.lf-f [aria-invalid]:not([type=radio],[type=checkbox]){border-color:var(--gold);border-width:2px}
+@media (max-width:359px){.hero-film{font-size:14px;padding-inline:14px;gap:8px}}
+
+/* phones: the home page stays short, so slots, benefits and steps read as rows */
+@media (max-width:599px){
+  .kom .ses-list{grid-template-columns:minmax(0,1fr)}
+  .kom .ses{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto auto;grid-template-areas:"time time wa" "ava grade wa" "meta meta meta" "chg chg chg";padding:8px 10px}
+  .bens{gap:14px}
+  .ben{gap:6px;padding:16px;box-shadow:4px 4px 0 var(--ink)}
+  .ben p{font-size:15px}
+  .fs{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;gap:4px 14px;padding:16px}
+  .fs-n{grid-row:span 2}
+}
 
 /* narrow screens */
 @media (max-width:719px){

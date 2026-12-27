@@ -29,8 +29,8 @@
   let picked = store('uf-venue'), venue = picked ?? first;
   if (venue && ![...sel.options].some(o => o.value === venue)) venue = first;
   // Saturday has no classes, so the week view opens on Sunday
-  const wd = new Date().getDay(), today = wd === 6 ? 0 : wd;
-  let shown = today;
+  const wd = new Date().getDay(), today = wd === 6 ? -1 : wd;
+  let shown = Math.max(today, 0), follow = true;
   const press = (sel, on) => sec.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', on(b)));
   const apply = () => {
     let total = 0;
@@ -46,6 +46,8 @@
     });
     // a filter the default hall can't meet looks across all halls instead
     if (!total && venue && picked == null) { venue = ''; return apply(); }
+    // a new filter moves off a day it left empty; a day the visitor tapped stays
+    if (follow && total && days[shown].classList.contains('empty')) { shown = days.findIndex(d => !d.classList.contains('empty')); return apply(); }
     tabs.forEach((t, i) => t.setAttribute('aria-pressed', i === shown));
     press('[data-grade]', b => +b.dataset.grade === grade);
     press('[data-coach]', b => b.dataset.coach === coach);
@@ -61,6 +63,7 @@
   sec.addEventListener('click', e => {
     const b = e.target.closest('button, .ses-wa');
     if (!b) return;
+    follow = b.dataset.tab === undefined;
     if (b.dataset.grade !== undefined) store('uf-grade', grade = +b.dataset.grade);
     else if (b.dataset.coach !== undefined) store('uf-coach', coach = b.dataset.coach);
     else if (b.dataset.tab !== undefined) shown = +b.dataset.tab;
@@ -83,7 +86,7 @@
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { viewed(); io.disconnect(); } });
     io.observe(sec.querySelector('.week'));
   }
-  sel.addEventListener('change', () => { store('uf-venue', picked = venue = sel.value); apply(); viewed(); });
+  sel.addEventListener('change', () => { follow = true; store('uf-venue', picked = venue = sel.value); apply(); viewed(); });
   apply();
 })();
 

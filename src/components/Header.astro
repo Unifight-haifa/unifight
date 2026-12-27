@@ -1,7 +1,7 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { LANGS, NAMES, t, type Lang } from '../i18n/ui';
-import { phone, site } from '../lib/site';
+import { site, trialHref } from '../lib/site';
 
 interface Props {
   lang: Lang;
@@ -17,7 +17,7 @@ const links = site.nav.map((n) => {
   const to = 'href' in n ? n.href : `#${n.id}`;
   return { id: n.id, label: n[lang], href: `${root}${to}`, current: !home && rest.startsWith(to) };
 });
-const primary = ['news', 'coaches', 'schedule', 'parents', 'camps'].map((id) => links.find((l) => l.id === id)!);
+const primary = ['coaches', 'schedule', 'parents', 'news', 'camps'].map((id) => links.find((l) => l.id === id)!);
 // the menu leads with what a newcomer looks for; everything else follows
 const TOP = ['schedule', 'branches', 'contact', 'parents'];
 const top = TOP.map((id) => links.find((l) => l.id === id)!);
@@ -26,7 +26,7 @@ const cta = site.hero.cta_primary;
 // "#whatsapp" opens the club chat with the free-trial message, as on the home page
 const chat = cta.href === '#whatsapp';
 const ctaHref = chat
-  ? `${phone.wa}?text=${encodeURIComponent(site.kids.first_class.cta.message[lang])}`
+  ? trialHref(lang)
   : cta.href.startsWith('#') ? `${root}${cta.href}` : cta.href;
 const ctaAttrs = chat ? { target: '_blank', rel: 'noopener', 'data-ga': 'whatsapp_click', 'data-ga-placement': 'header' } : {};
 const SHORT = { he: 'עב', ru: 'RU', en: 'EN' };
@@ -64,6 +64,10 @@ const logo = site.images.logo.src;
 
 <script is:inline>
   (function () {
+    // the other language opens at the same section
+    document.querySelectorAll('.lang a').forEach(function (a) {
+      a.addEventListener('click', function () { a.href = a.href.split('#')[0] + location.hash; });
+    });
     var menu = document.querySelector('.menu');
     var close = function () { menu.open = false; };
     menu.addEventListener('click', function (e) { if (e.target.closest('a')) close(); });
@@ -203,11 +207,12 @@ const logo = site.images.logo.src;
   }
   .lang {
     display: flex;
+    gap: 4px;
   }
   .hd .lang a {
     display: grid;
     place-items: center;
-    min-inline-size: 30px;
+    min-inline-size: 44px;
     min-block-size: 44px;
     border-radius: 10px;
     color: var(--mute);
@@ -339,36 +344,34 @@ const logo = site.images.logo.src;
       display: none;
     }
   }
-  @media (max-width: 399px) {
-    html[lang='ru'] .hd .lang a {
-      min-inline-size: 28px;
+  /* phones drop the current language so the other two keep 44px targets beside the trial button */
+  @media (max-width: 599px) {
+    .hd .lang a[aria-current] {
+      display: none;
     }
-    html[lang='ru'] .hd .hd-cta {
+    .hd .hd-cta {
       font-size: 12.5px;
+      line-height: 1.15;
       padding-inline: 0.5em;
+      white-space: normal;
+      text-align: center;
     }
-    html[lang='ru'] .hd-r {
+    .hd-r {
       gap: 4px;
     }
   }
-  /* 320px (400% zoom) has to fit the logo, three languages, the call to action and the menu */
+  /* 320px (400% zoom) */
   @media (max-width: 359px) {
     .hd {
       padding-inline-start: 7px;
       gap: 4px;
     }
-    html[lang] .hd .lang a {
-      min-inline-size: 26px;
-    }
-    html[lang] .hd .hd-cta {
-      font-size: 11.5px;
-      padding-inline: 0.4em;
+    .hd .hd-cta {
+      font-size: 12px;
+      padding-inline: 0.3em;
     }
     .hd .brand {
       min-inline-size: 40px;
-    }
-    html[lang] .hd-r {
-      gap: 2px;
     }
     .hd .menu summary {
       inline-size: 44px;

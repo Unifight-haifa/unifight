@@ -5,7 +5,7 @@ import PageHead from '../../../components/PageHead.astro';
 import JsonLd from '../../../components/JsonLd.astro';
 import VenueMap from '../../../components/VenueMap.astro';
 import { LANGS, t, type Lang } from '../../../i18n/ui';
-import { phone } from '../../../lib/site';
+import { phone, site, trialHref } from '../../../lib/site';
 import { openingHours, schedules, venues } from '../../../lib/changes';
 import { gradeLabel } from '../../../lib/schedule-changes.mjs';
 import geo from '../../../../content/venues-geo.json';
@@ -67,7 +67,7 @@ const perWeek = (n: number) =>
 const halls = used
   .map((o) => {
     const own = sessions.filter((x) => x.s.venue === o);
-    return { id: o, name: venues[o][lang], address: venues[o].address[lang], count: own.length, coaches: [...new Set(own.map((x) => coachOf(x.cid).name[lang]))].join(', ') };
+    return { id: o, name: venues[o][lang], count: own.length };
   })
   .sort((a, b) => b.count - a.count);
 
@@ -79,8 +79,7 @@ const s = {
     sched: 'לוח האימונים', coach: 'מאמן',
     where: 'איך מגיעים', bus: 'בתחבורה ציבורית', cal: 'הוספה ליומן',
     all: 'כל האולמות', counts: 'המספר מראה כמה אימונים יש בשבוע.', group: 'קבוצה',
-    hallGroup: 'קבוצת הוואטסאפ של האולם', join: 'כתבו לנו בוואטסאפ', form: 'השארת פרטים',
-    wa: `שלום, אשמח לפרטים על אימוני הג׳ודו ב${name}`,
+    hallGroup: 'קבוצת הוואטסאפ של האולם', form: 'השארת פרטים',
   },
   ru: {
     title: `Секция дзюдо — ${name}, ${city}`,
@@ -89,8 +88,7 @@ const s = {
     sched: 'Расписание', coach: 'Тренер',
     where: 'Как добраться', bus: 'Общественным транспортом', cal: 'Добавить в календарь',
     all: 'Все залы', counts: 'Цифра показывает, сколько тренировок в неделю.', group: 'Группа',
-    hallGroup: 'Группа зала в WhatsApp', join: 'Написать в WhatsApp', form: 'Оставить заявку',
-    wa: `Здравствуйте, хочу узнать о тренировках по дзюдо: ${name}`,
+    hallGroup: 'Группа зала в WhatsApp', form: 'Оставить заявку',
   },
   en: {
     title: `Judo classes at ${name}, ${city}`,
@@ -99,8 +97,7 @@ const s = {
     sched: 'Schedule', coach: 'Coach',
     where: 'Getting there', bus: 'By public transport', cal: 'Add to calendar',
     all: 'All halls', counts: 'The number shows how many classes a week.', group: 'Group',
-    hallGroup: 'Venue WhatsApp group', join: 'Message us on WhatsApp', form: 'Leave your details',
-    wa: `Hello, I'd like details about judo classes at ${name}`,
+    hallGroup: 'Venue WhatsApp group', form: 'Leave your details',
   },
 }[lang];
 
@@ -136,8 +133,7 @@ const ld = {
         <h1 class="v-h1">{s.h1}</h1>
         <p class="lead">{v.address[lang]}</p>
         <p class="hw v-hw">{rows.length} {perWeek(rows.length)}</p>
-      </div>
-      <div class="v-side">
+        <div class="v-side">
         {coachIds.map((cid) => {
           const c = coachOf(cid);
           return (
@@ -148,10 +144,11 @@ const ld = {
           );
         })}
         <div class="v-act">
-          <a class="btn btn-wa btn-lg" href={`${phone.wa}?text=${encodeURIComponent(s.wa)}`} rel="noopener" data-ga="whatsapp_click" data-ga-placement="venue">{s.join}</a>
+          <a class="btn btn-wa btn-lg" href={trialHref(lang, name)} rel="noopener" data-ga="whatsapp_click" data-ga-placement="venue">{site.hero.cta_primary[lang]}</a>
           <a class="btn btn-ghost btn-lg" href={`${home}#lead`}>{s.form}</a>
           {group && <a class="btn btn-ghost btn-lg" href={group} target="_blank" rel="noopener" data-ga="whatsapp_click" data-ga-placement="venue_group" data-ga-venue={id}>{s.hallGroup}</a>}
           <a class="btn btn-ghost btn-lg" href={`${home}schedule/${id}.ics`}>{s.cal}</a>
+        </div>
         </div>
       </div>
     </div>
@@ -204,8 +201,6 @@ const ld = {
           <li>
             <a href={getRelativeLocaleUrl(lang, `venues/${h.id}/`)} aria-current={h.id === id ? 'page' : undefined}>
               <span class="v-card-h"><strong>{h.name}</strong><b>{h.count}<span class="vh"> {perWeek(h.count)}</span></b></span>
-              <span>{h.address}</span>
-              <span class="v-card-c">{h.coaches}</span>
             </a>
           </li>
         ))}

@@ -279,7 +279,10 @@ def hero_sec():
         f'<figure class="shot c{i} px" style="--k:{k}px">{img("gallery/" + p["photo"], sizes=HALF, eager=True)}{hand(p.get("hand"), "")}</figure>'
         for i, (p, k) in enumerate(zip(hh["photos"], (30, 44)), 2))
     ring = {l: f'{club["name"][l]} · {HOME["join_title"][l]} · ' for l in LANGS}
-    ringt = "".join(f'<text data-l="{l}" direction="ltr"><textPath href="#ring" textLength="350">{esc(ring[l])}</textPath></text>' for l in LANGS)
+    ring["he"] *= 2  # once round is half the circle
+    # textLength would letter-space Hebrew, so it keeps its natural width
+    fit = lambda l: "" if l == "he" else ' textLength="350"'
+    ringt = "".join(f'<text data-l="{l}" direction="ltr"><textPath href="#ring"{fit(l)}>{esc(ring[l])}</textPath></text>' for l in LANGS)
     cta = hero["cta_primary"]
     # "#whatsapp" is the club chat with the free-trial message, so the number stays in contact.json only
     primary = (f'{wa_href(fc["cta"]["message"])} target="_blank" rel="noopener" {ga("whatsapp_click", placement="hero")}'
@@ -385,7 +388,7 @@ def film():
 
 
 BEN_TONES = ("yel", "wht", "blu", "wht", "yel", "ink")
-PARENTS_MORE = {"he": "מה ג׳ודו נותן לילד", "ru": "Что дзюдо даёт ребёнку", "en": "What judo gives a child"}
+PARENTS_MORE = {"he": "משולש ההצלחה", "ru": "Треугольник успеха", "en": "The success triangle"}
 
 
 def parents():
@@ -396,14 +399,14 @@ def parents():
     st = C["success_triangle"]
     nav = nav_label("parents")
     more = f'''
-  <div class="jrow rv">{mos}</div>
-  <div class="bens">{bens}</div>
   <p class="st-intro rv">{t(st["intro"])}</p>
   {TRIANGLE}'''
     return f'''
 <section class="sec bone" id="parents">
  <div class="wrap">
   {head({l: nav[l] for l in LANGS}, kids["title"], kids["intro"])}
+  <div class="jrow rv">{mos}</div>
+  <div class="bens">{bens}</div>
   {fold("parents-more", PARENTS_MORE, more)}
  </div>
 </section>'''
@@ -644,7 +647,7 @@ def schedule():
                 f'{ava(c)}<span class="ses-time">{ltr(s["start"] + "–" + s["end"])}</span><span class="ses-grade">{grade}</span>'
                 + (f'<span class="ses-meta">{meta}</span>' if meta else "") +
                 f'<span class="ses-coach vh">{t(c["name"])}</span>'
-                f'<a class="ses-wa" {href} target="_blank" rel="noopener" {attr("aria-label", U["join"])} {ga("whatsapp_click", placement="schedule", venue=html.escape(s["venue"]))}>{WA_SVG}</a></li>')
+                f'<a class="ses-wa" {href} target="_blank" rel="noopener" {ga("whatsapp_click", placement="schedule", venue=html.escape(s["venue"]))}>{WA_SVG}{t(U["join"])}</a></li>')
 
     at = {}
     for cid, sd in SCHEDS.items():
@@ -652,7 +655,9 @@ def schedule():
             at.setdefault(x["venue"], []).append(cid)
     halls = sorted(at, key=lambda k: -len(at[k]))
     pill = lambda k, label, n: f'<button type="button" class="vb" data-venue="{k}" aria-pressed="{str(not k).lower()}">{t(label)}<b>{n}</b></button>'
-    pills = pill("", U["all"], sum(map(len, at.values()))) + "".join(pill(k, {l: VENUES[k][l] for l in LANGS}, len(at[k])) for k in halls)
+    cities = [(c, sorted((k for k, _ in vs if k in at), key=halls.index)) for c, vs in by_city()]
+    pills = pill("", U["all"], sum(map(len, at.values()))) + "".join(
+        f'<p class="vb-city">{t(c)}</p>' + "".join(pill(k, {l: VENUES[k][l] for l in LANGS}, len(at[k])) for k in ks) for c, ks in cities)
     panels = "".join(venue_panel(k, set(at[k])) for k in halls)
     hs = HOME["schedule"]
     nav = nav_label("schedule")
@@ -678,8 +683,8 @@ def schedule():
         f'<button type="button" class="chip cchip" data-coach="{cid}" {ga("schedule_filter", coach=cid)} aria-pressed="false">{ava(coaches[cid])}{t(first[cid])}</button>' for cid in order)
     # 15 venues don't fit a chip row on a phone; a native select grouped by city does
     vopts = f'<option value="" {attr("label", U["all"])}>{U["all"]["en"]}</option>' + "".join(
-        f'<optgroup {attr("label", c)}>' + "".join(f'<option value="{k}" {attr("label", {l: v[l] for l in LANGS})}>{esc(v["en"])}</option>' for k, v in vs) + '</optgroup>'
-        for c, vs in by_city())
+        f'<optgroup {attr("label", c)}>' + "".join(f'<option value="{k}" {attr("label", {l: VENUES[k][l] for l in LANGS})}>{esc(VENUES[k]["en"])}</option>' for k in ks) + '</optgroup>'
+        for c, ks in cities)
     vals = "".join(f'<span data-l="{l}">{" · ".join(SC["values"][l])}</span>' for l in LANGS)
     msg = "".join(f'<span data-l="{l}" class="wa-msg" hidden>{esc(U["wa_msg"][l])}</span>' for l in LANGS)
     return f'''
@@ -743,9 +748,9 @@ def lead_form():
     return f'''
   <div class="lf rv" id="lead">
    <h3 class="h3">{t(title)}</h3><p class="lead">{t(intro)}</p>
-   <form class="lf-f" id="lead-f" data-endpoint="{html.escape(ep)}" data-wa="{WA}" {attr("data-tpl", U["tpl"])} {attr("data-after", U["after"])} {attr("data-bad-phone", U["bad_phone"])}>
+   <form class="lf-f" id="lead-f" data-endpoint="{html.escape(ep)}" data-wa="{WA}" {attr("data-tpl", U["tpl"])} {attr("data-after", U["after"])} {attr("data-bad-phone", U["bad_phone"])} {attr("data-err-empty", U["err_empty"])} {attr("data-err-choose", U["err_choose"])} {attr("data-err-age", U["err_age"])} {attr("data-err-consent", U["err_consent"])}>
     <label>{t(U["name"])}<input name="name" required maxlength="80" autocomplete="name"></label>
-    <label>{t(U["phone"])}<input name="phone" type="tel" required maxlength="20" autocomplete="tel" dir="ltr"></label>
+    <label>{t(U["phone"] if ep else U["phone_opt"])}<input name="phone" type="tel" {"required " if ep else ""}maxlength="20" autocomplete="tel" dir="ltr"></label>
     <fieldset class="lf-who"><legend>{t(U["who"])}</legend>{radio("child")}{radio("adult")}</fieldset>
     <label>{t(U["age"])}<input name="age" type="number" required min="3" max="99" inputmode="numeric"></label>
     <label class="lf-wide">{t(U["hall"])}<select name="hall">{opts}</select></label>
@@ -769,7 +774,7 @@ def cal(k, cls=""):
 
 
 def join():
-    """The closing band: one WhatsApp button, the form and contacts, then what the first class is like."""
+    """The trial: one WhatsApp button, the form and contacts, then what the first class is like."""
     co = C["contact"]
 
     def step(i, s):
@@ -794,8 +799,8 @@ def join():
     return f'''
 <section class="sec yellow join-sec" id="first-class">
  <div class="wrap">
-  <div class="sh rv">{stick(fc["title"], "ink")}<h2 class="h2 giant">{t(HOME["join_title"])}</h2><p class="lead">{t(fc["who"])}</p></div>
-  {wa(fc["cta"], "first_class", "wa-big", msg=fc["cta"]["message"])}
+  <div class="sh rv"><h2 class="h2">{t(fc["title"])}</h2><p class="lead">{t(fc["who"])}</p></div>
+  {wa(hero["cta_primary"], "first_class", "wa-big", msg=fc["cta"]["message"])}
   <div class="join-g" id="contact">
    {lead_form()}
    <div class="ct-card">
@@ -833,7 +838,7 @@ JS = (HERE / "night.js").read_text() + "\n" + LEAD_JS
 def render(site):
     global SITE, PFX
     SITE, PFX = site, ("%BASE%" if site else "")  # the site build swaps in its base path
-    body = kanji('<main id="main" class="kom">' + hero_sec() + stories() + life() + season() + coaches() + news() + schedule() + film() + proverb() + parents() + join() + "\n</main>", "mincho")
+    body = kanji('<main id="main" class="kom">' + hero_sec() + season() + coaches() + schedule() + join() + parents() + proverb() + stories() + news() + film() + life() + "\n</main>", "mincho")
     return body + kanji_defs(body)
 
 

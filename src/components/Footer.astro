@@ -2,14 +2,13 @@
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { t, type Lang } from '../i18n/ui';
 import { GA_ID } from '../lib/analytics';
-import { phone, site } from '../lib/site';
+import { phone, site, trialHref } from '../lib/site';
 
 interface Props {
   lang: Lang;
-  band?: boolean;
 }
 
-const { lang, band = true } = Astro.props;
+const { lang } = Astro.props;
 const { contact, footer, images } = site;
 const nav = Object.fromEntries(site.nav.map((n) => [n.id, { label: n[lang], to: 'href' in n ? n.href! : `#${n.id}` }]));
 // every section and page of the site, in the order of the design
@@ -23,17 +22,15 @@ const pages = [
 const social = contact.social.filter((s) => !s.placeholder && s.url);
 const logo = images.logo.src;
 ---
-{band && (
   <section class="join" aria-labelledby="join-t">
     <div class="join-in">
       <h2 id="join-t">{t(lang, 'joinTitle')}</h2>
       <div class="join-act">
-        <a class="btn btn-dark btn-lg" href={phone.wa} target="_blank" rel="noopener" data-ga="whatsapp_click" data-ga-placement="closing">{contact.whatsapp_cta.label[lang]} <span aria-hidden="true">{lang === 'he' ? '←' : '→'}</span></a>
+        <a class="btn btn-dark btn-lg" href={trialHref(lang)} target="_blank" rel="noopener" data-ga="whatsapp_click" data-ga-placement="closing">{site.hero.cta_primary[lang]} <span aria-hidden="true">{lang === 'he' ? '←' : '→'}</span></a>
         <a class="join-tel" href={`tel:${phone.tel}`} data-ga="phone_click" data-ga-placement="closing"><bdi dir="ltr">{phone.display}</bdi> · {contact.phones[0].name[lang]}</a>
       </div>
     </div>
   </section>
-)}
 <footer class="site-footer">
   <div class="ft-in">
     <div class="ft-top">
