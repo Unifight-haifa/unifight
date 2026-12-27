@@ -11,6 +11,8 @@ import PageHead from '../../../components/PageHead.astro';
 import { t, type Lang } from '../../../i18n/ui';
 import { achievements, nivheret, nivheretSlots, photo, schedule } from '../../../lib/club';
 import { bidi } from '../../../lib/club-check.mjs';
+import gallery from '../../../../content/gallery.json';
+import squad from '../../../assets/gallery/club/squad-lineup-studio.jpg';
 import '../../../styles/landing.css';
 import '../../../styles/news.css';
 import '../../../styles/club.css';
@@ -21,9 +23,9 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang as Lang;
 const s = {
-  he: { when: 'מתי ואיפה', coach: 'מאמן', grade: (g: number) => `מכיתה ${schedule.grade_letters_he[g]} ומעלה`, wa: 'כתבו לנו בוואטסאפ', results: 'תוצאות של ספורטאי התחרויות שלנו', all: 'כל ההישגים', photos: 'תמונות' },
-  ru: { when: 'Когда и где', coach: 'Тренер', grade: (g: number) => `с ${g}-го класса`, wa: 'Написать в WhatsApp', results: 'Результаты наших спортсменов', all: 'Все достижения', photos: 'Фото' },
-  en: { when: 'When and where', coach: 'Coach', grade: (g: number) => `grade ${g} and up`, wa: 'Message us on WhatsApp', results: 'Results from our competitors', all: 'All achievements', photos: 'Photos' },
+  he: { when: 'מתי ואיפה', coach: 'מאמן', grade: (g: number) => `מכיתה ${schedule.grade_letters_he[g]} ומעלה`, wa: 'כתבו לנו בוואטסאפ', results: 'תוצאות של ספורטאי התחרויות שלנו', all: 'כל ההישגים', photos: 'תמונות', headline: 'אלה שנוסעים להביא מדליות', season: 'אימוני הנבחרת', schedule: 'כל מערכת השעות', map: 'האולם במפה', north: 'לג׳ודוקאים בצפון' },
+  ru: { when: 'Когда и где', coach: 'Тренер', grade: (g: number) => `с ${g}-го класса`, wa: 'Написать в WhatsApp', results: 'Результаты наших спортсменов', all: 'Все достижения', photos: 'Фото', headline: 'Те, кто едет за медалями', season: 'Тренировки сборной', schedule: 'Всё расписание', map: 'Зал на карте', north: 'Для дзюдоистов севера' },
+  en: { when: 'When and where', coach: 'Coach', grade: (g: number) => `grade ${g} and up`, wa: 'Message us on WhatsApp', results: 'Results from our competitors', all: 'All achievements', photos: 'Photos', headline: 'The ones who go for medals', season: 'Squad training', schedule: 'Full timetable', map: 'The hall on a map', north: 'For judoka in the north' },
 }[lang];
 
 const n = nivheret;
@@ -33,46 +35,75 @@ const venue = (id: string) => venues[id as keyof typeof venues];
 const slots = nivheretSlots.map((x) => ({ ...x, day: schedule.days[lang][x.day], venue: venue(x.venue) }));
 const brief = `${slots.map((x) => x.day).join(' / ')} ${slots[0].start}, ${slots[0].venue[lang]}`;
 const wa = `${phone.wa}?text=${encodeURIComponent(n.join.message[lang].replace('{slots}', brief))}`;
+const squadAlt = gallery.flatMap((x) => x.photos).find((p) => p.file === 'club/squad-lineup-studio.jpg')!.alt[lang];
+const halls = [...new Set(nivheretSlots.map((x) => x.venue))].map((id) => ({ id, name: venue(id)[lang] }));
 // adults only: cards that name a person, recent first
 const results = achievements.filter((c) => !('minor' in c) && 'person' in c && c.person && Math.max(...c.years) >= 2022).slice(0, 4);
 ---
 <Base lang={lang} title={title} description={desc}>
   <Fragment slot="head"><PageHead lang={lang} path="nivheret/" title={title} desc={desc} /></Fragment>
-  <div class="news club">
-    <PageKanji lang={lang} word="稽古" />
-    <h1 class="h2">{n.title[lang]}</h1>
-    <p class="lead" set:html={bidi(lang, site.schedule.nivheret_note[lang])} />
-    <section aria-labelledby="when">
-      <h2 class="h3" id="when">{s.when}</h2>
-      <ul class="club-slots">
+  <div class="news club sp nv">
+    <header class="sp-hero">
+      <div class="np">
+        <div class="np-hero">
+          <PageKanji lang={lang} word="稽古" label={false} />
+          <p class="pg-kicker"><span class="kicker">{n.title[lang]}</span></p>
+          <h1 class="h2 ln"><span>{s.headline}</span></h1>
+          <p class="np-lead rise" set:html={bidi(lang, site.schedule.nivheret_note[lang])} />
+          <p class="hw rise">{schedule.slogan[lang]}</p>
+        </div>
+        <Image class="sp-photo rise" src={squad} alt={squadAlt} widths={[480, 800, 1200]} sizes="(min-width: 900px) 580px, 100vw" loading="eager" />
+      </div>
+    </header>
+    <ul class="sp-band nv-values">
+      {schedule.values[lang].map((v) => <li>{v}</li>)}
+    </ul>
+    <section class="sp-band" aria-labelledby="when">
+      <p class="sp-tag">{s.season} · <bdi dir="ltr">{schedule.season}</bdi></p>
+      <div class="sp-head">
+        <h2 class="h2" id="when">{s.when}</h2>
+        <p>{s.coach}: {coach.name[lang]}</p>
+      </div>
+      <ul class="nv-slots">
         {slots.map((x) => (
-          <li>
-            <strong>{x.day}</strong>
-            <bdi dir="ltr" class="club-time">{x.start}–{x.end}</bdi>
-            <span>{x.venue[lang]}, <span set:html={bidi(lang, x.venue.address[lang])} /></span>
-            <span>{s.grade(x.grades[0])}</span>
+          <li class="rv">
+            <p class="nv-day"><strong>{x.day}</strong> <bdi dir="ltr">{x.start}–{x.end}</bdi></p>
+            <span class="tr-chip">{schedule.kinds.nivheret[lang]}</span>
+            <p>{x.venue[lang]}, <span set:html={bidi(lang, x.venue.address[lang])} /></p>
+            <p class="nv-grade">{s.grade(x.grades[0]!)}</p>
           </li>
         ))}
       </ul>
-      <p>{s.coach}: {coach.name[lang]}</p>
+      <p class="sp-actions">
+        <a class="btn btn-wa" href={`${getRelativeLocaleUrl(lang)}#schedule`}>{s.schedule} <span class="arrow" aria-hidden="true">→</span></a>
+        {halls.map((h) => <a class="btn btn-ghost" href={getRelativeLocaleUrl(lang, `venues/${h.id}/`)}>{halls.length > 1 ? h.name : s.map}</a>)}
+      </p>
     </section>
-    <section class="club-join" aria-labelledby="join">
-      <h2 class="h3" id="join">{n.join.title[lang]}</h2>
-      <p set:html={bidi(lang, n.join.text[lang])} />
-      <a class="btn btn-wa" href={wa} target="_blank" rel="noopener" data-ga="whatsapp_click" data-ga-placement="nivheret">{s.wa}</a>
-    </section>
-    <section aria-labelledby="results">
-      <h2 class="h3" id="results">{s.results}</h2>
-      <ul class="club-results">
-        {results.map((c) => <li><bdi dir="ltr">{c.year}</bdi> · <span set:html={bidi(lang, c.title[lang])} /></li>)}
-      </ul>
-      <a class="news-back" href={getRelativeLocaleUrl(lang, 'achievements/')}>{s.all} <span class="arrow" aria-hidden="true">→</span></a>
-    </section>
-    <section aria-labelledby="photos">
-      <h2 class="h3" id="photos">{s.photos}</h2>
-      <div class="club-photos">
-        {n.photos.map((p) => <Image src={photo(p.src)} alt={p.alt[lang]} widths={[400, 800]} sizes="(min-width: 900px) 300px, 100vw" />)}
+    <section class="sp-band" aria-labelledby="photos">
+      <h2 class="vh" id="photos">{s.photos}</h2>
+      <div class="nv-strip">
+        {n.photos.map((p) => {
+          const img = photo(p.src);
+          return <div style={`--ar:${img.width / img.height}`}><Image src={img} alt={p.alt[lang]} widths={[400, 800, 1200]} sizes="(min-width: 900px) 440px, 100vw" /></div>;
+        })}
       </div>
+    </section>
+    <section class="sp-band" aria-labelledby="join">
+      <div class="nv-join">
+        <div>
+          <p class="sp-tag">{s.north}</p>
+          <h2 class="h2" id="join">{n.join.title[lang]}</h2>
+          <p set:html={bidi(lang, n.join.text[lang])} />
+        </div>
+        <a class="btn btn-wa btn-lg" href={wa} target="_blank" rel="noopener" data-ga="whatsapp_click" data-ga-placement="nivheret">{s.wa}</a>
+      </div>
+    </section>
+    <section class="sp-band" aria-labelledby="results">
+      <h2 class="h2" id="results">{s.results}</h2>
+      <ul class="club-results">
+        {results.map((c) => <li><bdi dir="ltr">{c.year}</bdi> <span set:html={bidi(lang, c.title[lang])} /></li>)}
+      </ul>
+      <a class="btn btn-ghost" href={getRelativeLocaleUrl(lang, 'achievements/')}>{s.all} <span class="arrow" aria-hidden="true">→</span></a>
     </section>
   </div>
 </Base>

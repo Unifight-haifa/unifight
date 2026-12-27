@@ -5,9 +5,11 @@ import PageKanji from '../../../components/PageKanji.astro';
 import Belt from '../../../components/Belt.astro';
 import JsonLd from '../../../components/JsonLd.astro';
 import PageHead from '../../../components/PageHead.astro';
+import { phone } from '../../../lib/site';
 import { t, type Lang } from '../../../i18n/ui';
 import { belts as b } from '../../../lib/club';
 import { bidi } from '../../../lib/club-check.mjs';
+import { getRelativeLocaleUrl } from 'astro:i18n';
 import '../../../styles/landing.css';
 import '../../../styles/news.css';
 import '../../../styles/club.css';
@@ -18,9 +20,9 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang as Lang;
 const s = {
-  he: { kyu: (n: number) => `קיו ${n}`, dan: (n: number) => `דאן ${n}` },
-  ru: { kyu: (n: number) => `${n} кю`, dan: (n: number) => `${n} дан` },
-  en: { kyu: (n: number) => `kyu ${n}`, dan: (n: number) => `${n}${['st', 'nd', 'rd'][n - 1] ?? 'th'} dan` },
+  he: { kyu: (n: number) => `קיו ${n}`, dan: (n: number) => `דאן ${n}`, headline: 'מלבנה לשחורה', fed: 'איגוד', club: 'מועדון', order: 'הסדר', exams: 'מבחנים', road: 'המסלול', ages: 'לא להתבלבל', news: 'חדש', ask: 'לשאול את המאמן' },
+  ru: { kyu: (n: number) => `${n} кю`, dan: (n: number) => `${n} дан`, headline: 'От белого до чёрного', fed: 'федерация', club: 'клуб', order: 'Порядок', exams: 'Экзамены', road: 'Маршрут', ages: 'Не путать', news: 'Новое', ask: 'Спросить тренера' },
+  en: { kyu: (n: number) => `kyu ${n}`, dan: (n: number) => `${n}${['st', 'nd', 'rd'][n - 1] ?? 'th'} dan`, headline: 'From white to black', fed: 'federation', club: 'club', order: 'The order', exams: 'Exams', road: 'The road', ages: 'Don’t mix them up', news: 'New', ask: 'Ask the coach' },
 }[lang];
 const fill = (colours: string[]) => colours.map((c) => b.colours[c as keyof typeof b.colours]);
 const title = `${b.title[lang]} · ${t(lang, 'siteName')}`;
@@ -41,47 +43,46 @@ const hebrew = (x: string) => (/[֐-׿]/.test(x) ? 'he' : 'en');
     <PageHead lang={lang} path="belts/" title={title} desc={desc} />
     <JsonLd data={ld} />
   </Fragment>
-  <div class="news club belts">
-    <PageKanji lang={lang} word="帯" />
-    <h1 class="h2">{b.title[lang]}</h1>
-    <p class="lead" set:html={bidi(lang, b.intro[lang])} />
+  <div class="news club sp belts">
+    <header class="sp-hero">
+      <div class="np">
+        <div class="np-hero">
+          <PageKanji lang={lang} word="帯" label={false} />
+          <p class="pg-kicker"><span class="kicker">{t(lang, 'belts')}</span></p>
+          <h1 class="h2 ln"><span>{s.headline}</span></h1>
+          <p class="np-lead rise" set:html={bidi(lang, b.intro[lang])} />
+        </div>
+      </div>
+    </header>
 
-    <section aria-labelledby="ladder">
-      <h2 class="h3" id="ladder">{b.ladder.title[lang]}</h2>
-      <p class="bl-text" set:html={bidi(lang, b.ladder.text[lang])} />
-      <ul class="bl-legend">
-        <li><span class="bl-key" aria-hidden="true"></span>{b.ladder.legend_official[lang]}</li>
-        <li><span class="bl-key is-club" aria-hidden="true"></span>{b.ladder.legend_club[lang]}</li>
-      </ul>
+    <section class="sp-band is-bone bl-wrap" aria-labelledby="ladder">
+      <div>
+        <p class="sp-tag">{s.order}</p>
+        <h2 class="h2" id="ladder">{b.ladder.title[lang]}</h2>
+        <p class="bl-text" set:html={bidi(lang, b.ladder.text[lang])} />
+        <ul class="bl-legend">
+          <li><span class="bl-badge">{s.fed}</span>{b.ladder.legend_official[lang]}</li>
+          <li><span class="bl-badge is-club">{s.club}</span>{b.ladder.legend_club[lang]}</li>
+        </ul>
+        <p class="bl-small">{b.ladder.drawing_note[lang]}</p>
+      </div>
       <ol class="bl-ladder">
         {b.ladder.steps.map((x, i) => (
           <li class:list={['bl-step', { 'is-club': !x.official }]}>
-            <span class="bl-n" aria-hidden="true">{i + 1}</span>
+            <span class="bl-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
             <Belt fill={fill(x.colours)} id={x.id} />
             <span class="bl-name">{x.name[lang]}</span>
-            <span class="bl-grade" set:html={bidi(lang, `${x.dan ? s.dan(x.dan) : s.kyu(x.kyu!)}${x.official ? '' : ` · ${b.ladder.legend_club[lang]}`}`)} />
+            <span class="bl-grade">{x.dan ? s.dan(x.dan) : s.kyu(x.kyu!)}</span>
+            <span class:list={['bl-badge', { 'is-club': !x.official }]}>{x.official ? s.fed : s.club}</span>
             {x.note && <span class="bl-note" set:html={bidi(lang, x.note[lang])} />}
           </li>
         ))}
       </ol>
-      <p class="bl-small">{b.ladder.drawing_note[lang]}</p>
     </section>
 
-    <section aria-labelledby="road">
-      <h2 class="h3" id="road">{b.road.title[lang]}</h2>
-      <ol class="tl club-tl">
-        {b.road.items.map((x) => (
-          <li class="tl-i">
-            <span class="tl-y" set:html={bidi(lang, x.when[lang])} />
-            <h3 class="h3 tl-t" set:html={bidi(lang, x.title[lang])} />
-            <p set:html={bidi(lang, x.text[lang])} />
-          </li>
-        ))}
-      </ol>
-    </section>
-
-    <section aria-labelledby="exams">
-      <h2 class="h3" id="exams">{b.exams.title[lang]}</h2>
+    <section class="sp-band" aria-labelledby="exams">
+      <p class="sp-tag">{s.exams}</p>
+      <h2 class="h2" id="exams">{b.exams.title[lang]}</h2>
       <div class="bl-cards">
         {b.exams.cards.map((c) => (
           <details class="bl-card">
@@ -105,8 +106,23 @@ const hebrew = (x: string) => (/[֐-׿]/.test(x) ? 'he' : 'en');
       </div>
     </section>
 
-    <section aria-labelledby="ages">
-      <h2 class="h3" id="ages">{b.ages.title[lang]}</h2>
+    <section class="sp-band is-yellow" aria-labelledby="road">
+      <p class="sp-tag">{s.road}</p>
+      <h2 class="h2" id="road">{b.road.title[lang]}</h2>
+      <ol class="bl-road">
+        {b.road.items.map((x) => (
+          <li class="rv">
+            <span class="bl-when" set:html={bidi(lang, x.when[lang])} />
+            <h3 class="h4" set:html={bidi(lang, x.title[lang])} />
+            <p set:html={bidi(lang, x.text[lang])} />
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="sp-band" aria-labelledby="ages">
+      <p class="sp-tag">{s.ages}</p>
+      <h2 class="h2" id="ages">{b.ages.title[lang]}</h2>
       <div class="bl-vs">
         {[b.ages.grade, b.ages.category].map((x) => (
           <div><h3 class="h4">{x.title[lang]}</h3><p set:html={bidi(lang, x.text[lang])} /></div>
@@ -119,19 +135,26 @@ const hebrew = (x: string) => (/[֐-׿]/.test(x) ? 'he' : 'en');
       {b.ages.notes.map((n) => <p class="bl-text" set:html={bidi(lang, n[lang])} />)}
     </section>
 
-    <section class="club-join" aria-labelledby="ijf">
-      <h2 class="h3" id="ijf">{b.ijf.title[lang]}</h2>
+    <section class="sp-band" aria-labelledby="ijf">
+      <div class="bl-new">
+      <p class="sp-tag">{s.news}</p>
+      <h2 class="h2" id="ijf">{b.ijf.title[lang]}</h2>
       <p set:html={bidi(lang, b.ijf.text[lang])} />
+      </div>
     </section>
 
-    <section class="club-sources" aria-labelledby="sources">
+    <section class="sp-band club-sources" aria-labelledby="sources">
       <h2 class="h3" id="sources">{b.sources_title[lang]}</h2>
       <ol>
         {b.sources.map((x) => (
-          <li><a href={x.url} rel="noopener"><bdi lang={hebrew(x.title)}>{x.title}</bdi></a> · <bdi dir="ltr">{x.date}</bdi></li>
+          <li><a class="sp-src" href={x.url} rel="noopener"><bdi lang={hebrew(x.title)}>{x.title}</bdi></a> · <bdi dir="ltr">{x.date}</bdi></li>
         ))}
       </ol>
       <p>{b.disclaimer[lang]}</p>
+      <p class="sp-actions">
+        <a class="btn btn-wa" href={getRelativeLocaleUrl(lang, 'techniques/')}>{t(lang, 'techniques')} <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href={phone.wa} target="_blank" rel="noopener" data-ga="whatsapp_click" data-ga-placement="belts">{s.ask}</a>
+      </p>
     </section>
   </div>
 </Base>
